@@ -73,14 +73,19 @@
 
   /* Indicadores */
   .kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:22px}
-  .kpi{background:var(--card);border-radius:var(--radius);box-shadow:var(--shadow);padding:16px 20px;border-top:4px solid var(--pink)}
+  .kpi{background:var(--card);border-radius:var(--radius);box-shadow:var(--shadow);padding:16px 20px;border:0;border-top:4px solid var(--pink);text-align:left;font:inherit;color:inherit;min-width:0}
   .kpi:nth-child(2){border-top-color:var(--mint)}
-  .kpi:nth-child(3){border-top-color:var(--rose)}
+  .kpi:nth-child(3){border-top-color:var(--sage)}
   .kpi:nth-child(4){border-top-color:var(--choc)}
-  .kpi .label{color:var(--muted);font-size:11.5px;text-transform:uppercase;letter-spacing:1.5px;font-weight:600}
-  .kpi .value{font-family:var(--title);font-size:32px;font-weight:600;margin-top:4px;color:var(--choc)}
-  .kpi .sub{color:var(--muted);font-size:12px;margin-top:2px}
-  .kpi.alert .value{color:var(--danger)}
+  .kpi .label{color:var(--muted);font-size:13px;font-weight:500}
+  .kpi .value{font-family:var(--title);font-size:30px;font-weight:600;margin-top:2px;color:var(--choc);line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-variant-numeric:tabular-nums}
+  .kpi .sub{color:var(--muted);font-size:12.5px;margin-top:2px}
+  .kpi .sub .alert{color:var(--danger);font-weight:600}
+  .kpi-link{cursor:pointer}
+  .kpi-link:hover{box-shadow:0 0 0 2px var(--pink),var(--shadow)}
+  .kpi-link:focus-visible{outline:2px solid var(--choc);outline-offset:2px}
+  .bar{height:6px;border-radius:999px;background:var(--peach);overflow:hidden;margin-top:8px}
+  .bar i{display:block;height:100%;width:0;background:var(--ok);border-radius:inherit}
 
   .grid{display:grid;grid-template-columns:1fr 340px;gap:20px}
   .card{background:var(--card);border-radius:var(--radius);box-shadow:var(--shadow);padding:22px}
@@ -91,9 +96,9 @@
   /* Faixa de dias */
   .strip-wrap{display:flex;align-items:center;gap:8px;margin-bottom:18px}
   .strip{display:grid;grid-template-columns:repeat(14,1fr);gap:6px;flex:1}
-  .day{border:1px solid var(--line);background:#FFFBF8;border-radius:14px;padding:6px 2px;text-align:center;cursor:pointer;position:relative;min-width:0;transition:.15s}
+  .day{font:inherit;color:inherit;border:1px solid var(--line);background:#FFFBF8;border-radius:14px;padding:6px 2px;text-align:center;cursor:pointer;position:relative;min-width:0;transition:.15s}
   .day:hover{border-color:var(--pink)}
-  .day .wd{font-size:10.5px;color:var(--muted);text-transform:uppercase;letter-spacing:.6px;font-weight:600}
+  .day .wd{font-size:11.5px;color:var(--muted);font-weight:600}
   .day .dn{font-family:var(--title);font-size:19px;font-weight:600;color:var(--choc)}
   .day .cnt{font-size:11px;font-weight:700;color:#fff;background:var(--pink);border-radius:999px;display:inline-block;min-width:20px;padding:0 6px;margin-top:2px}
   .day .cnt.zero{background:transparent;color:var(--rose);font-weight:400}
@@ -105,18 +110,36 @@
   .arrow{border:1px solid var(--line);background:#fff;border-radius:14px;width:34px;height:60px;color:var(--choc);font-size:18px}
   .arrow:hover{border-color:var(--pink)}
 
-  .deliv-list{display:flex;flex-direction:column;gap:10px}
-  .deliv{display:grid;grid-template-columns:72px 1fr auto;gap:14px;align-items:start;border:1px solid var(--line);border-left:6px solid var(--p1);border-radius:14px;padding:12px 14px;background:#FFFDFB}
-  .deliv.prod-1{border-left-color:var(--p2)}.deliv.prod-2{border-left-color:var(--p3)}.deliv.prod-3{border-left-color:var(--p4)}.deliv.prod-4{border-left-color:var(--p5)}
-  .deliv.done{opacity:.5}
-  .deliv .time{font-family:var(--title);font-size:21px;font-weight:600;color:var(--choc)}
-  .deliv .time small{display:block;font-family:"Montserrat",sans-serif;font-size:10.5px;color:var(--muted);font-weight:500;text-transform:uppercase;letter-spacing:.8px}
-  .deliv .who{font-weight:600;font-size:15.5px;color:var(--choc)}
-  .deliv .what{margin-top:2px}
-  .deliv .meta{color:var(--muted);font-size:12.5px;margin-top:4px;display:flex;gap:14px;flex-wrap:wrap}
-  .deliv .side{display:flex;flex-direction:column;align-items:flex-end;gap:6px}
   .money-due{font-size:12.5px;font-weight:600;color:var(--danger)}
   .money-ok{font-size:12.5px;color:var(--ok);font-weight:500}
+  .deliv-list{display:flex;flex-direction:column}
+  .day-stats{display:flex;gap:6px 28px;flex-wrap:wrap;padding:2px 2px 14px;font-size:12.5px;color:var(--muted)}
+  .day-stats b{display:block;font-family:var(--title);font-size:19px;font-weight:600;color:var(--choc);font-variant-numeric:tabular-nums}
+  .day-stats .due b{color:var(--danger)}
+  .prep{background:var(--peach);border-radius:14px;padding:14px 16px;margin-bottom:16px}
+  .prep h3{font-size:16px;margin-bottom:8px}
+  .prep-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px 22px}
+  .prep-prod .pn{display:flex;align-items:baseline;gap:8px;font-weight:600;color:var(--choc);border-bottom:1px solid #EBCBB4;padding-bottom:3px;margin-bottom:3px}
+  .prep-prod .pn::before{content:"";width:9px;height:9px;border-radius:50%;background:var(--c);flex:none;align-self:center}
+  .prep-prod .pn b{margin-left:auto;font-family:var(--title);font-size:17px;font-variant-numeric:tabular-nums}
+  .prep-prod ul{list-style:none;margin:0;padding:0;font-size:13px}
+  .prep-prod li{display:flex;gap:10px;padding:1px 0}
+  .prep-prod li b{min-width:30px;text-align:right;color:var(--choc);font-variant-numeric:tabular-nums}
+  .empty .btn{margin-top:10px}
+  .week{display:block;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--line);padding:9px 0;font:inherit;color:inherit;cursor:pointer}
+  .week:last-child{border-bottom:0}
+  .week:hover .wl{color:var(--pink)}
+  .week .row{display:flex;align-items:baseline;gap:8px}
+  .week .wl{font-weight:600;color:var(--choc)}
+  .week .wl small{font-weight:500;color:var(--muted);margin-left:6px}
+  .week .wv{margin-left:auto;font-variant-numeric:tabular-nums;font-weight:600;color:var(--choc)}
+  .week .wn{font-size:12px;color:var(--muted)}
+  .week .bar{margin-top:5px;height:8px}
+  .week .bar i{background:var(--pink)}
+  .week.now .bar i{background:var(--choc)}
+  .prod-card .bar{margin-top:5px;height:5px}
+  .prod-card .bar i{background:var(--c)}
+  .prod-card .info{flex:1;min-width:0}
   .empty{color:var(--muted);text-align:center;padding:30px 10px;border:1.5px dashed var(--rose);border-radius:14px;background:#FFFBF8}
 
   .chip{display:inline-block;padding:3px 11px;border-radius:999px;font-size:11.5px;font-weight:600;white-space:nowrap}
@@ -228,15 +251,12 @@
     .kpis{gap:10px}
     .kpi{padding:12px 14px}
     .kpi .value{font-size:24px}
-    .kpi .label{font-size:10px;letter-spacing:1px}
+    .kpi .label{font-size:12px}
     .card{padding:16px 14px}
     .strip-wrap{gap:4px}
     .arrow{width:24px}
     .strip{gap:4px}
     .day .dn{font-size:16px}
-    .deliv{grid-template-columns:1fr;gap:6px}
-    .deliv .time{display:flex;gap:8px;align-items:baseline}
-    .deliv .side{flex-direction:row;align-items:center;justify-content:space-between;flex-wrap:wrap}
     .form{grid-template-columns:1fr}
     .c2,.c3,.c4,.c6{grid-column:span 1}
     .modal{padding:18px 16px}
@@ -247,6 +267,9 @@
     .summary{display:grid;grid-template-columns:1fr 1fr;gap:10px 14px}
     .summary .clear{grid-column:1 / -1;justify-self:start;margin-left:0}
     .summary b{font-size:16px}
+    .day-stats{gap:6px 16px}
+    .day-stats b{font-size:16px}
+    .kpi .value{font-size:24px}
     .order-top{grid-template-columns:1fr auto;grid-template-areas:"who money" "when when" "act act";padding:12px}
     .o-who{grid-area:who}.o-money{grid-area:money}
     .o-when{grid-area:when;font-family:"Montserrat",sans-serif;font-size:12.5px;font-weight:600;display:flex;gap:8px}
@@ -273,7 +296,8 @@
     main{padding:0}
     .grid{display:block}
     .card{box-shadow:none;padding:0}
-    .deliv{break-inside:avoid}
+    .order{break-inside:avoid}
+    .prep{break-inside:avoid;border:1px solid #EBCBB4}
   }
   /* Itens do pedido */
   ul.what{list-style:none;padding:0;margin:2px 0 0}
@@ -352,10 +376,11 @@
   <!-- DASHBOARD -->
   <section class="view active" id="view-dashboard">
     <div class="kpis">
-      <div class="kpi"><div class="label">Entregas hoje</div><div class="value" id="k-hoje">0</div><div class="sub" id="k-hoje-sub"></div></div>
-      <div class="kpi"><div class="label">Próximos 7 dias</div><div class="value" id="k-semana">0</div><div class="sub">entregas programadas</div></div>
-      <div class="kpi" id="k-atraso-box"><div class="label">Atrasados</div><div class="value" id="k-atraso">0</div><div class="sub">data passou e não foi entregue</div></div>
-      <div class="kpi"><div class="label">A receber</div><div class="value" id="k-receber">R$ 0</div><div class="sub">de pedidos em aberto</div></div>
+      <button type="button" class="kpi kpi-link" id="k-prox-box"><div class="label">Próxima entrega</div><div class="value" id="k-prox">—</div><div class="sub" id="k-prox-sub"></div></button>
+      <div class="kpi"><div class="label">Próximos 7 dias</div><div class="value" id="k-semana">0</div><div class="sub" id="k-semana-sub"></div></div>
+      <div class="kpi" id="k-aberto-box"><div class="label">Pedidos em aberto</div><div class="value" id="k-aberto">0</div><div class="sub" id="k-aberto-sub"></div></div>
+      <div class="kpi"><div class="label">A receber</div><div class="value" id="k-receber">R$ 0</div>
+        <div class="bar" aria-hidden="true"><i id="k-receber-bar"></i></div><div class="sub" id="k-receber-sub"></div></div>
     </div>
 
     <div class="grid">
@@ -372,10 +397,16 @@
           <div class="strip" id="strip"></div>
           <button class="arrow" id="strip-next" title="Próxima semana">›</button>
         </div>
+        <div class="day-stats" id="day-stats"></div>
+        <div class="prep" id="prep"></div>
         <div class="deliv-list" id="deliv-list"></div>
       </div>
 
       <div class="side-col" style="display:flex;flex-direction:column;gap:20px">
+        <div class="card">
+          <div class="card-head"><h2>Próximas semanas</h2><span class="muted">pedidos por semana de entrega</span></div>
+          <div id="weeks"></div>
+        </div>
         <div class="card">
           <div class="card-head"><h2>Por produto</h2><span class="muted">pedidos em aberto</span></div>
           <div id="prod-summary"></div>
@@ -686,85 +717,130 @@ async function replaceAll(novos){
 /* ================= Render: Dashboard ================= */
 function render(){ renderDashboard(); renderTable(); }
 
+function diasAte(d){ return Math.round((parseYmd(d) - parseYmd(today())) / 864e5); }
+function quandoTxt(d){ const n = diasAte(d); return n === 0 ? 'hoje' : n === 1 ? 'amanhã' : n > 1 ? `em ${n} dias` : `há ${-n} dias`; }
+function plural(n, um, varios){ return `${n} ${n === 1 ? um : varios}`; }
+function irParaDia(d){
+  selDay = d;
+  if (d < stripStart || d > addDays(stripStart, 13)) stripStart = d < today() ? d : (addDays(d, -3) < today() ? today() : addDays(d, -3));
+  renderDashboard();
+}
+
 function renderDashboard(){
   const t = today(), in7 = addDays(t, 7);
   const ativos = pedidos.filter(p => p.status !== 'Cancelado');
-  const hoje = ativos.filter(p => p.dataEntrega === t);
-  const hojeFalta = hoje.filter(p => p.status !== 'Entregue').length;
-  $('#k-hoje').textContent = hoje.length;
-  $('#k-hoje-sub').textContent = hoje.length ? `${hojeFalta} ainda por entregar` : 'nenhuma entrega hoje';
-  $('#k-semana').textContent = ativos.filter(p => p.dataEntrega >= t && p.dataEntrega <= in7).length;
-  const late = pedidos.filter(p => aberto(p) && p.dataEntrega && p.dataEntrega < t).sort(byDelivery);
-  $('#k-atraso').textContent = late.length;
-  $('#k-atraso-box').classList.toggle('alert', late.length > 0);
-  $('#k-receber').textContent = fmtMoney(pedidos.filter(aberto).reduce((s,p)=>s+falta(p),0));
+  const abertos = pedidos.filter(aberto);
+  const late = abertos.filter(p => p.dataEntrega && p.dataEntrega < t).sort(byDelivery);
+
+  // indicadores
+  const futuros = abertos.filter(p => p.dataEntrega >= t).sort(byDelivery);
+  const prox = futuros[0];
+  if (prox){
+    const doDia = futuros.filter(p => p.dataEntrega === prox.dataEntrega);
+    const dt = parseYmd(prox.dataEntrega);
+    $('#k-prox').textContent = diasAte(prox.dataEntrega) === 0 ? 'Hoje' : diasAte(prox.dataEntrega) === 1 ? 'Amanhã' : `${dt.getDate()} de ${MES[dt.getMonth()].slice(0,3)}.`;
+    $('#k-prox-sub').textContent = (doDia.length > 1 ? plural(doDia.length, 'pedido', 'pedidos') : prox.cliente) + ' · ' + (diasAte(prox.dataEntrega) > 1 ? quandoTxt(prox.dataEntrega) : WD_LONG[dt.getDay()]);
+    $('#k-prox-box').onclick = () => irParaDia(prox.dataEntrega);
+    $('#k-prox-box').disabled = false;
+  } else {
+    $('#k-prox').textContent = '—'; $('#k-prox-sub').textContent = 'nenhuma entrega marcada'; $('#k-prox-box').disabled = true;
+  }
+  const semana = ativos.filter(p => p.dataEntrega >= t && p.dataEntrega <= in7);
+  $('#k-semana').textContent = semana.length;
+  $('#k-semana-sub').textContent = semana.length ? `${semana.length === 1 ? 'pedido' : 'pedidos'} · ${fmtMoney(semana.reduce((s,p)=>s+total(p),0))}` : 'nenhum pedido';
+  $('#k-aberto').textContent = abertos.length;
+  $('#k-aberto-sub').innerHTML = late.length ? `<span class="alert">${plural(late.length, 'atrasado', 'atrasados')}</span> · veja em Atenção`
+    : `${fmtMoney(abertos.reduce((s,p)=>s+total(p),0))} em pedidos`;
+  const totAb = abertos.reduce((s,p)=>s+total(p),0), recAb = abertos.reduce((s,p)=>s+Math.min(Number(p.sinal)||0, total(p)),0);
+  $('#k-receber').textContent = fmtMoney(totAb - recAb);
+  $('#k-receber-bar').style.width = (totAb ? Math.round(recAb / totAb * 100) : 0) + '%';
+  $('#k-receber-sub').textContent = totAb ? `${fmtMoney(recAb)} já recebido (${Math.round(recAb / totAb * 100)}%)` : 'nenhum pedido em aberto';
 
   // faixa de dias
   const strip = $('#strip'); strip.innerHTML = '';
   for (let i = 0; i < 14; i++){
     const d = addDays(stripStart, i), dt = parseYmd(d);
     const n = ativos.filter(p => p.dataEntrega === d).length;
-    const el = document.createElement('div');
+    const el = document.createElement('button');
+    el.type = 'button';
     el.className = 'day' + (d===t?' today':'') + (d===selDay?' sel':'') + ([0,6].includes(dt.getDay())?' weekend':'');
     el.innerHTML = `<div class="wd">${WD[dt.getDay()]}</div><div class="dn">${dt.getDate()}</div><div class="cnt ${n?'':'zero'}">${n||'–'}</div>`;
-    el.title = fmtDate(d);
+    el.title = fmtDate(d) + (n ? ` · ${plural(n, 'pedido', 'pedidos')}` : '');
+    el.setAttribute('aria-pressed', d === selDay);
     el.onclick = () => { selDay = d; renderDashboard(); };
     strip.appendChild(el);
   }
 
-  // lista do dia
+  // dia selecionado
   const sd = parseYmd(selDay);
   const rel = selDay === t ? 'Hoje' : selDay === addDays(t,1) ? 'Amanhã' : selDay === addDays(t,-1) ? 'Ontem' : '';
-  $('#day-title').textContent = (rel ? rel + ' · ' : '') + `${sd.getDate()} de ${MES[sd.getMonth()]}`;
+  $('#day-title').textContent = (rel ? rel + ', ' : '') + `${sd.getDate()} de ${MES[sd.getMonth()]}`;
+  $('#day-sub').textContent = WD_LONG[sd.getDay()];
   const list = pedidos.filter(p => p.dataEntrega === selDay).sort(byDelivery);
-  const qtd = {};
-  list.filter(p => p.status !== 'Cancelado').forEach(p => p.itens.forEach(it => qtd[it.produto] = (qtd[it.produto]||0) + (Number(it.quantidade)||1)));
-  $('#day-sub').textContent = WD_LONG[sd.getDay()] + (list.length ? ` — ${list.length} pedido(s): ` + Object.entries(qtd).map(([k,v])=>`${v}× ${k}`).join(', ') : '');
+  const valem = list.filter(p => p.status !== 'Cancelado');
   const box = $('#deliv-list');
-  if (!list.length){ box.innerHTML = `<div class="empty">Nenhuma entrega programada para este dia.</div>`; }
-  else box.innerHTML = list.map(p => {
-    const f = falta(p), tot = total(p), wa = waLink(p.telefone);
-    return `<div class="deliv prod-${prodIdx(p)} ${FECHADOS.includes(p.status)?'done':''}">
-      <div class="time">${esc(p.horario||'--:--')}<small>${esc(p.modalidade)}</small></div>
-      <div>
-        <div class="who">${esc(p.cliente)}</div>
-        <ul class="what">${p.itens.map(it => `<li>${itemLine(it)}</li>`).join('')}</ul>
-        <div class="meta">
-          ${p.telefone?`<span>📞 ${wa?`<a href="${wa}" target="_blank" rel="noopener">${esc(p.telefone)}</a>`:esc(p.telefone)}</span>`:''}
-          ${p.modalidade==='Entrega'&&p.endereco?`<span>📍 ${esc(p.endereco)}</span>`:''}
-          ${p.obs?`<span>📝 ${esc(p.obs)}</span>`:''}
-        </div>
-      </div>
-      <div class="side">
-        <select class="status-select no-print" data-id="${p.id}">${STATUS.map(s=>`<option ${s===p.status?'selected':''}>${s}</option>`).join('')}</select>
-        ${tot ? (f>0 ? `<span class="money-due">Falta ${fmtMoney(f)}</span>` : `<span class="money-ok">✔ Pago ${fmtMoney(tot)}</span>`) : ''}
-        <button class="btn small no-print" data-edit="${p.id}">Editar</button>
-      </div>
-    </div>`;
-  }).join('');
+  if (!list.length){
+    $('#day-stats').innerHTML = ''; $('#prep').innerHTML = ''; $('#prep').hidden = true;
+    const prox2 = futuros.find(p => p.dataEntrega > selDay) || futuros[0];
+    box.innerHTML = `<div class="empty">Nenhuma entrega neste dia.${prox2 && prox2.dataEntrega !== selDay ? `<br><button type="button" class="btn small" id="ir-prox">Ver próximo dia com entregas: ${fmtDate(prox2.dataEntrega).slice(0,5)}</button>` : ''}</div>`;
+    if ($('#ir-prox')) $('#ir-prox').onclick = () => irParaDia(prox2.dataEntrega);
+  } else {
+    const tot = valem.reduce((s,p)=>s+total(p),0), f = valem.reduce((s,p)=>s+falta(p),0);
+    $('#day-stats').innerHTML = `<span><b>${valem.length}</b>${valem.length === 1 ? 'pedido' : 'pedidos'}</span><span><b>${fmtMoney(tot)}</b>valor do dia</span>`
+      + `<span class="${f ? 'due' : ''}"><b>${fmtMoney(f)}</b>a receber na entrega</span>`;
+    // o que produzir: soma por produto e por detalhe
+    const porProd = new Map();
+    valem.filter(p => p.status !== 'Entregue').forEach(p => p.itens.forEach(it => {
+      const g = porProd.get(it.produto) || { total: 0, det: new Map() };
+      const q = Number(it.quantidade) || 1, k = (it.detalhes || '').trim() || 'sem detalhes';
+      g.total += q; g.det.set(k, (g.det.get(k) || 0) + q); porProd.set(it.produto, g);
+    }));
+    const ordem = [...porProd.keys()].sort((a,b) => (PRODUTOS.indexOf(a)+99)%99 - (PRODUTOS.indexOf(b)+99)%99);
+    $('#prep').hidden = !porProd.size;
+    $('#prep').innerHTML = porProd.size ? `<h3>Para produzir</h3><div class="prep-grid">${ordem.map(nome => {
+      const g = porProd.get(nome), i = Math.max(0, PRODUTOS.indexOf(nome));
+      return `<div class="prep-prod" style="--c:var(--p${i+1})"><div class="pn">${esc(nome)}<b>${fmtQtd(g.total)}</b></div>
+        <ul>${[...g.det].map(([d,q]) => `<li><b>${fmtQtd(q)}</b><span>${esc(d)}</span></li>`).join('')}</ul></div>`;
+    }).join('')}</div>` : '';
+    box.innerHTML = list.map(p => orderHtml(p, false)).join('');
+  }
 
-  // por produto
-  const abertos = pedidos.filter(aberto);
-  const mes = t.slice(0,7);
-  $('#prod-summary').innerHTML = PRODUTOS.map((nome,i) => {
+  // próximas semanas (começando na segunda-feira desta semana)
+  const seg = addDays(t, -((parseYmd(t).getDay() + 6) % 7));
+  const semanas = [0,1,2,3,4].map(w => {
+    const ini = addDays(seg, w*7), fim = addDays(ini, 6);
+    const ps = ativos.filter(p => p.dataEntrega >= ini && p.dataEntrega <= fim);
+    return { ini, fim, ps, v: ps.reduce((s,p)=>s+total(p),0) };
+  });
+  const maxV = Math.max(1, ...semanas.map(s => s.v));
+  const dm = d => { const x = parseYmd(d); return `${x.getDate()} ${MES[x.getMonth()].slice(0,3)}`; };
+  $('#weeks').innerHTML = semanas.map((s, w) => `<button type="button" class="week ${w===0?'now':''}" data-ini="${s.ini}" data-first="${s.ps.length ? s.ps.map(p=>p.dataEntrega).sort()[0] : ''}">
+      <div class="row"><span class="wl">${w===0 ? 'Esta semana' : w===1 ? 'Próxima semana' : dm(s.ini) + ' – ' + dm(s.fim)}${w<2 ? `<small>${dm(s.ini)} – ${dm(s.fim)}</small>` : ''}</span>
+      <span class="wv">${s.v ? fmtMoney(s.v) : ''}</span></div>
+      <div class="wn">${s.ps.length ? plural(s.ps.length, 'pedido', 'pedidos') : 'sem pedidos'}</div>
+      <div class="bar"><i style="width:${Math.round(s.v / maxV * 100)}%"></i></div>
+    </button>`).join('');
+
+  // por produto (pedidos em aberto)
+  const prods = PRODUTOS.map((nome,i) => {
     const its = abertos.flatMap(p => p.itens.filter(it => it.produto === nome));
-    const nPed = abertos.filter(p => p.itens.some(it => it.produto === nome)).length;
-    const un = its.reduce((s,it)=>s+(Number(it.quantidade)||1),0);
-    const fatMes = pedidos.filter(p => p.status!=='Cancelado' && (p.dataEntrega||'').startsWith(mes))
-      .flatMap(p => p.itens).filter(it => it.produto === nome).reduce((s,it)=>s+(Number(it.valor)||0),0);
-    return `<div class="prod-card"><div class="prod-swatch" style="background:var(--p${i+1})"></div>
-      <div><div class="name">${nome}</div><div class="nums">${nPed} pedido(s) · ${fmtMoney(fatMes)} no mês</div></div>
-      <div class="big">${un}<small>unidades</small></div></div>`;
-  }).join('');
+    return { nome, i, nPed: abertos.filter(p => p.itens.some(it => it.produto === nome)).length,
+      un: its.reduce((s,it)=>s+(Number(it.quantidade)||1),0), v: its.reduce((s,it)=>s+(Number(it.valor)||0),0) };
+  });
+  const maxP = Math.max(1, ...prods.map(p => p.v));
+  $('#prod-summary').innerHTML = prods.map(p => `<div class="prod-card" style="--c:var(--p${p.i+1})"><div class="prod-swatch" style="background:var(--c)"></div>
+      <div class="info"><div class="name">${p.nome}</div><div class="nums">${plural(p.nPed, 'pedido', 'pedidos')} · ${fmtMoney(p.v)}</div>
+        <div class="bar"><i style="width:${Math.round(p.v / maxP * 100)}%"></i></div></div>
+      <div class="big">${fmtQtd(p.un)}<small>${p.un === 1 ? 'unidade' : 'unidades'}</small></div></div>`).join('');
 
   // atenção: atrasados e sem data
-  const semData = pedidos.filter(p => aberto(p) && !p.dataEntrega);
+  const semData = abertos.filter(p => !p.dataEntrega);
   const resumo = p => esc(p.itens.map(it => it.produto).join(', '));
   $('#late-list').innerHTML =
-    late.slice(0,8).map(p => `<div class="late-item" data-edit="${p.id}"><div class="d">${fmtDate(p.dataEntrega)} · ${esc(p.status)}</div>${esc(p.cliente)} — ${resumo(p)}</div>`).join('')
+    late.slice(0,8).map(p => `<div class="late-item" data-edit="${p.id}"><div class="d">Era para ${fmtDate(p.dataEntrega).slice(0,5)} · ${esc(p.status)}</div>${esc(p.cliente)} — ${resumo(p)}</div>`).join('')
     + (late.length>8 ? `<div class="count-line">+${late.length-8} outros atrasados</div>` : '')
     + semData.map(p => `<div class="late-item" data-edit="${p.id}"><div class="d" style="color:var(--choc)">Sem data de entrega</div>${esc(p.cliente)} — ${resumo(p)}</div>`).join('')
-    || `<div class="empty" style="padding:16px">Tudo em dia 🎉</div>`;
+    || `<div class="empty" style="padding:16px">Nada atrasado e todos os pedidos têm data.</div>`;
 }
 
 /* ================= Render: Tabela ================= */
@@ -798,14 +874,14 @@ function renderTable(){
     $('#order-list').innerHTML = `<div class="empty" style="margin-top:18px">${pedidos.length ? 'Nenhum pedido com esses filtros.' : 'Nenhum pedido ainda. Use “+ Novo pedido” para incluir o primeiro.'}</div>`;
     return;
   }
-  if (sk !== 'data'){ $('#order-list').innerHTML = `<div class="day-group">${rows.map(orderHtml).join('')}</div>`; return; }
+  if (sk !== 'data'){ $('#order-list').innerHTML = `<div class="day-group">${rows.map(p => orderHtml(p, true)).join('')}</div>`; return; }
   const grupos = [];
   rows.forEach(p => { const g = grupos[grupos.length-1]; if (g && g.d === p.dataEntrega) g.ps.push(p); else grupos.push({ d: p.dataEntrega, ps: [p] }); });
   $('#order-list').innerHTML = grupos.map(g => {
     const soma = g.ps.filter(p=>p.status!=='Cancelado').reduce((s,p)=>s+total(p),0);
     return `<section class="day-group">
       <div class="day-head">${dayTitle(g.d)}<span class="sum">${g.ps.length} ${g.ps.length===1?'pedido':'pedidos'} · ${fmtMoney(soma)}</span></div>
-      ${g.ps.map(orderHtml).join('')}
+      ${g.ps.map(p => orderHtml(p, false)).join('')}
     </section>`;
   }).join('');
 }
@@ -829,21 +905,21 @@ function dayTitle(d){
 }
 function unitOf(it){ const q = Number(it.quantidade)||1; return it.unitario != null && it.unitario !== '' ? Number(it.unitario) : (Number(it.valor)||0) / q; }
 function fmtQtd(n){ return (Number(n)||1).toLocaleString('pt-BR'); }
-function orderHtml(p){
+function orderHtml(p, comData){
   const tot = total(p), pago = Number(p.sinal)||0, f = falta(p);
   const pay = !tot ? '<span class="pay none">sem valor</span>'
     : f <= 0 ? '<span class="pay ok">✓ Pago</span>'
     : pago > 0 ? `<span class="pay due">Falta ${fmtMoney(f)}</span>` : `<span class="pay due">Nada pago ainda</span>`;
   const wa = waLink(p.telefone);
   const tel = p.telefone ? (wa ? `<a href="${wa}" target="_blank" rel="noopener">${esc(p.telefone)}</a>` : esc(p.telefone)) : '';
-  const quando = $('#f-sort').value === 'data' ? '' : `${p.dataEntrega ? fmtDate(p.dataEntrega).slice(0,5) : 'Sem data'} `;
+  const quando = !comData ? '' : `${p.dataEntrega ? fmtDate(p.dataEntrega).slice(0,5) : 'Sem data'} `;
   return `<article class="order prod-${prodIdx(p)} ${aberto(p) ? '' : 'closed'}">
     <div class="order-top">
       <div class="o-when">${quando}${esc(p.horario) || (quando ? '' : '<span class="nt">sem horário</span>')}<small>${esc(p.modalidade)}</small></div>
       <div class="o-who"><div class="name">${esc(p.cliente)}</div>
         <div class="sub">${tel ? `<span>${tel}</span>` : ''}${p.modalidade === 'Entrega' && p.endereco ? `<span>📍 ${esc(p.endereco)}</span>` : ''}</div></div>
       <div class="o-money"><div class="tot">${tot ? fmtMoney(tot) : '—'}</div>${pay}</div>
-      <div class="o-act">
+      <div class="o-act no-print">
         <select class="status-select" data-id="${p.id}" aria-label="Status de ${esc(p.cliente)}">${STATUS.map(s=>`<option ${s===p.status?'selected':''}>${s}</option>`).join('')}</select>
         <button class="btn small" data-edit="${p.id}">Editar</button>
       </div>
@@ -994,6 +1070,7 @@ $('#summary').addEventListener('click', e => {
 $('#strip-prev').onclick = () => { stripStart = addDays(stripStart,-7); renderDashboard(); };
 $('#strip-next').onclick = () => { stripStart = addDays(stripStart, 7); renderDashboard(); };
 $('#btn-hoje').onclick = () => { selDay = stripStart = today(); renderDashboard(); };
+$('#weeks').addEventListener('click', e => { const w = e.target.closest('.week'); if (!w) return; const d = w.dataset.first || (w.dataset.ini < today() ? today() : w.dataset.ini); irParaDia(d); });
 $('#btn-print').onclick = () => window.print();
 
 /* Excel: cópia de segurança */
