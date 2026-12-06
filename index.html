@@ -204,6 +204,11 @@
   .prep-row:last-child{border-bottom:0}
   .prep-row .v{margin-left:auto;font-weight:600;color:var(--choc);font-variant-numeric:tabular-nums;white-space:nowrap}
   .prep-row .c{font-size:12px;color:var(--muted)}
+  .sab-row>span:first-child{flex:1;min-width:0}
+  .sab-bar{display:block;height:4px;border-radius:4px;background:var(--rose);margin-top:4px}
+  .sab-row.sem{color:#B4535F}
+  .prep-row.tot-row{border-top:2px solid var(--rose);border-bottom:0;margin-top:4px;padding-top:8px}
+  .prep-row.tot-row .v{font-size:16px}
   table.tb{width:100%;border-collapse:collapse;font-size:13.5px}
   .tb th{font-size:12px;font-weight:600;color:var(--muted);text-align:left;padding:6px 10px;border-bottom:2px solid var(--rose);white-space:nowrap}
   .tb td{padding:7px 10px;border-bottom:1px solid var(--line);vertical-align:top}
@@ -1472,7 +1477,7 @@ function fmtN(v){ return (Number(v) || 0).toLocaleString('pt-BR'); }
 const RECEITAS = {
   'Torre de Brigadeiros': { brigadeiros: 60, nota: '60 brigadeiros por torre; pode ser 50% de um sabor e 50% de outro' },
   'Guirlanda de Brownie': { brigadeiros: 5, saborFixo: 'Tradicional', itens: [['Brownie (base da guirlanda)', 1, 'un'], ['Fruta', 200, 'g'], ['Cobertura de chocolate', 200, 'g']] },
-  'Bolo de Creme Brûlée': { itens: [['Massa de bolo', 1, 'un'], ['Creme brûlée', 1000, 'g'], ['Redução de morango', 200, 'g']] }
+  'Bolo de Creme Brûlée': { itens: [['Massa de bolo', 1, 'un'], ['Creme brûlée', 1100, 'g'], ['Redução de morango', 200, 'g']] }
 };
 const NAO_BRIGADEIRO = /brownie|trufa|bombo|bem.?casad|cupcake|cookie|macaron|alfajor|pao de mel|palha|bolo|torta/;
 let prPeriodo = 'todos';
@@ -1516,10 +1521,22 @@ function pedidosProducao(){
   });
 }
 
+/* Um nome só por sabor: "Ninho c/ Nutella" = "Ninho com Nutella", "70% cacau" = "Meio amargo", "Uva" = "Surpresa de uva" (nomes do catálogo) */
+const ALIAS_SABOR = { 'uva': 'Surpresa de uva', 'morango': 'Moranguinho', '70% cacau': 'Meio amargo', 'cacau 70%': 'Meio amargo', '70 cacau': 'Meio amargo',
+  'chocolate 70%': 'Meio amargo', 'tradicionais': 'Tradicional' };
+function saboresConhecidos(){ return [...new Set(CATALOGO.flatMap(p => (p.dados?.grupos || []).filter(g => g.sabor).flatMap(g => (g.opcoes || []).map(o => o.nome))))]; }
+function saborCanonico(s){
+  const n = semAcento(String(s || '').toLowerCase()).replace(/\bc\/\s*/g, 'com ').replace(/\s+/g, ' ').trim();
+  const lista = saboresConhecidos();
+  const igual = lista.find(x => semAcento(x.toLowerCase()) === n); if (igual) return igual;
+  const al = ALIAS_SABOR[n]; if (al && (!lista.length || lista.includes(al))) return al;
+  return s;
+}
 function calcularProducao(lista){
   const prods = new Map(PRODUTOS.map(n => [n, { qtd: 0, pedidos: new Set(), det: new Map() }]));
   const sabores = new Map();            // chave sem acento → { sabor, torre, guirlanda, avulso }
   const somaSabor = (sabor, origem, n) => {
+    sabor = saborCanonico(sabor);
     const k = semAcento(sabor.toLowerCase());
     const s = sabores.get(k) || { sabor, torre: 0, guirlanda: 0, avulso: 0 };
     s[origem] += n; sabores.set(k, s);
@@ -1602,11 +1619,13 @@ function renderProducao(){
     const linha = (nome, valor, extra = '') => `<div class="prep-row"><span>${nome}${extra ? `<div class="c">${extra}</div>` : ''}</span><span class="v">${valor}</span></div>`;
     const c = n => r.comp.get(n) || { q: 0 };
     const nT = r.prods.get('Torre de Brigadeiros')?.qtd || 0, nG = r.prods.get('Guirlanda de Brownie')?.qtd || 0, nB = r.prods.get('Bolo de Creme Brûlée')?.qtd || 0;
-    let html = `<div class="prep-sec" style="--c:var(--p1)"><h3>Brigadeiros</h3>
-      ${linha('Para as torres', fmtN(nT * 60), nT ? `${fmtN(nT)} × 60` : '')}
-      ${linha('Para as guirlandas (tradicional)', fmtN(nG * 5), nG ? `${fmtN(nG)} × 5` : '')}
-      ${linha('Avulsos', fmtN(totBrig - nT * 60 - nG * 5))}
-      ${linha('<b>Total de brigadeiros</b>', fmtN(totBrig), 'sabores no quadro abaixo')}</div>`;
+    const brT = r.sabores.reduce((a, s) => a + s.torre, 0), brG = r.sabores.reduce((a, s) => a + s.guirlanda, 0), brA = r.sabores.reduce((a, s) => a + s.avulso, 0);
+    const origem = s => [s.torre && `${fmtN(s.torre)} p/ torres`, s.guirlanda && `${fmtN(s.guirlanda)} p/ guirlandas`, s.avulso && `${fmtN(s.avulso)} avulsos`].filter(Boolean).join(' · ');
+    const maxS = Math.max(1, ...r.sabores.map(s => s.torre + s.guirlanda + s.avulso));
+    let html = totBrig ? `<div class="prep-sec" style="--c:var(--p1)"><h3>Brigadeiros por sabor</h3>
+      ${r.sabores.map(s => { const t = s.torre + s.guirlanda + s.avulso;
+        return `<div class="prep-row sab-row${s.sabor === 'Sabor não informado' ? ' sem' : ''}"><span>${esc(s.sabor)}<div class="c">${origem(s)}</div><i class="sab-bar" style="width:${Math.round(t / maxS * 100)}%"></i></span><span class="v">${fmtN(t)}</span></div>`; }).join('')}
+      <div class="prep-row tot-row"><span><b>Total de brigadeiros</b><div class="c">${[brT && `${fmtN(brT)} para ${plural(nT, 'torre', 'torres')}`, brG && `${fmtN(brG)} para ${plural(nG, 'guirlanda', 'guirlandas')}`, brA && `${fmtN(brA)} avulsos`].filter(Boolean).join(' · ')}</div></span><span class="v">${fmtN(totBrig)}</span></div></div>` : '';
     if (nG) html += `<div class="prep-sec" style="--c:var(--p2)"><h3>Guirlandas de brownie</h3>
       ${linha('Brownie (base)', fmtN(c('Brownie (base da guirlanda)').q) + ' un')}
       ${linha('Fruta', fmtPeso(c('Fruta').q), [...r.frutas].map(([d, q]) => `${fmtN(q)}× ${esc(d)}`).join(' · '))}
@@ -1644,7 +1663,7 @@ function renderProducao(){
   $('#pr-receitas').innerHTML = `<div class="rc">
     <div><h3>Torre de Brigadeiros</h3><ul><li>60 brigadeiros</li><li>Até 2 sabores (50% / 50%)</li></ul></div>
     <div><h3>Guirlanda de Brownie</h3><ul><li>1 brownie</li><li>5 brigadeiros tradicionais</li><li>200 g de fruta</li><li>200 g de cobertura de chocolate</li></ul></div>
-    <div><h3>Bolo de Creme Brûlée</h3><ul><li>1 massa</li><li>1 kg de creme brûlée</li><li>200 g de redução de morango</li></ul></div>
+    <div><h3>Bolo de Creme Brûlée</h3><ul><li>1 massa</li><li>1,1 kg de creme brûlée</li><li>200 g de redução de morango</li></ul></div>
     <div><h3>Brigadeiro gourmet</h3><ul><li>Contados pela quantidade do pedido</li><li>Sabores marcados no pedido, divididos igualmente</li><li>Pedidos antigos: sabores lidos dos detalhes</li></ul></div>
   </div>`;
 }
