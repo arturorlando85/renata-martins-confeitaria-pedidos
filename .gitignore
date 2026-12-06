@@ -1,0 +1,6 @@
+# Planilhas e cópias com dados de clientes nunca vão para o GitHub
+*.xlsx
+*.xls
+*.csv
+.env*
+.vercel
