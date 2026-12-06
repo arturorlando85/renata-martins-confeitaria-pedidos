@@ -302,10 +302,20 @@
     .c2,.c3,.c4,.c6{grid-column:span 2}
     .brand .tag{display:none}
   }
+  @media (max-width:360px){ header nav{gap:2px} header nav button{font-size:11.5px;padding:7px 0;letter-spacing:-.1px} }
+  .form-top{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:16px}
+  .form-top h2{margin:0}
+  .form-top .btn{margin-left:auto}
   @media (max-width:640px){
-    header{position:static;padding:10px 14px;gap:10px 12px}
-    .brand img{height:46px}
-    .excel-pill{display:none}
+    /* celular: logo + Novo pedido + Sair na 1ª linha; abas na 2ª, ocupando a largura da tela */
+    header{position:static;padding:8px 12px 10px;gap:8px}
+    .brand{order:1}
+    .brand img{height:42px}
+    #btn-novo{order:2;margin-left:auto;padding:7px 14px;font-size:13px}
+    #btn-sair{order:3}
+    nav{order:4;flex:1 1 100%;min-width:0}
+    nav button{flex:1 1 0;min-width:0;padding:7px 2px;font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .excel-pill,#btn-excel,#btn-voz{display:none}
     header .spacer{display:none}
     main{padding:16px 12px 50px}
     .kpis{gap:10px}
@@ -666,7 +676,7 @@
 <!-- Modal pedido -->
 <div class="overlay" id="ov-form">
   <div class="modal">
-    <h2 id="form-title">Novo pedido</h2>
+    <div class="form-top"><h2 id="form-title">Novo pedido</h2><button type="button" class="btn ghost small" id="form-voz" title="Ditar o pedido falando">🎤 Ditar pedido</button></div>
     <div class="voz-ref" id="voz-ref" hidden><b>Preenchido pelo ditado. Confira antes de salvar.</b><span id="voz-ref-txt"></span></div>
     <form id="form" class="form" autocomplete="off">
       <h3 class="fsec">Cliente</h3>
@@ -1428,6 +1438,7 @@ function openForm(id){
   const p = id ? pedidos.find(x => x.id === id)
                : { status:'Pendente', modalidade:'Retirada', dataPedido: today(), dataEntrega: selDay >= today() ? selDay : today(), sinal:'', itens:[{ produto: PRODUTOS[0], quantidade:1 }] };
   $('#form-title').textContent = id ? 'Editar pedido' : 'Novo pedido';
+  $('#form-voz').hidden = !!id;
   $('#form-del').style.display = id ? '' : 'none';
   ['cliente','telefone','dataPedido','dataEntrega','horario','modalidade','endereco','sinal','status','obs'].forEach(k => form[k].value = p[k] ?? '');
   if (id && !p.sinal) form.sinal.value = '';
@@ -1939,7 +1950,7 @@ const Reconhecedor = window.SpeechRecognition || window.webkitSpeechRecognition;
 let rec = null, ouvindo = false, textoBase = '';
 function vozStatus(t, err){ const e = $('#voz-status'); e.textContent = t; e.className = 'voz-status' + (err ? ' err' : ''); }
 function pararOuvir(){ ouvindo = false; if (rec) try { rec.stop(); } catch (e) {} $('#voz-mic').classList.remove('on'); $('#voz-mic').setAttribute('aria-pressed', 'false'); $('#voz-mic-txt').textContent = 'Tocar para falar'; }
-$('#btn-voz').onclick = () => {
+$('#btn-voz').onclick = $('#form-voz').onclick = () => {
   $('#voz-texto').value = ''; vozStatus(Reconhecedor ? '' : 'Este navegador não ouve direto: toque na caixa e use o microfone do teclado.');
   $('#voz-mic').hidden = !Reconhecedor;
   open('#ov-voz');
