@@ -303,6 +303,35 @@
     .brand .tag{display:none}
   }
   @media (max-width:360px){ header nav{gap:2px} header nav button{font-size:11.5px;padding:7px 0;letter-spacing:-.1px} }
+  /* Pedido em passos */
+  #form.wz{display:block}
+  .wz-nav{list-style:none;margin:0 0 18px;padding:0;display:grid;grid-template-columns:repeat(4,1fr);gap:6px;counter-reset:none}
+  .wz-nav li{position:relative}
+  .wz-nav button{width:100%;display:flex;align-items:center;gap:8px;background:none;border:0;border-bottom:3px solid var(--line);padding:6px 2px 9px;color:var(--muted);font-weight:500;font-size:13.5px;text-align:left}
+  .wz-nav .n{flex:none;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;border:1.5px solid var(--rose);font-weight:700;font-size:12.5px;background:#fff}
+  .wz-nav button.feito{color:var(--choc);border-bottom-color:var(--rose)}
+  .wz-nav button.feito .n{background:var(--rose);border-color:var(--rose);color:var(--choc)}
+  .wz-nav button.on{color:var(--choc);font-weight:700;border-bottom-color:var(--pink)}
+  .wz-nav button.on .n{background:var(--pink);border-color:var(--pink);color:#fff}
+  .wz-nav button:focus-visible{outline:2px solid var(--pink);border-radius:8px}
+  .wz-step{min-height:120px}
+  .pg-cond{background:#FDF4EE;border:1px solid var(--rose);border-radius:14px;padding:12px 14px;display:flex;flex-direction:column;gap:6px;align-items:stretch}
+  .pg-t{font-size:12.5px;color:var(--muted);font-weight:600}
+  .pg-l{display:flex;gap:12px;font-size:13.5px}
+  .pg-l b{margin-left:auto;color:var(--choc);white-space:nowrap}
+  .pg-cond .btn{align-self:flex-start;margin-top:2px}
+  .wz-fim{text-align:center;padding:10px 6px 4px}
+  .ok-ico{width:54px;height:54px;border-radius:50%;background:var(--mint);color:var(--choc);display:grid;place-items:center;font-size:28px;font-weight:700;margin:0 auto 10px}
+  .wz-fim h3{font-size:20px;margin:0 0 6px}
+  .wz-fim p{margin:0 0 16px;color:var(--ink);font-size:14px;line-height:1.5}
+  .fim-acoes{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+  .wz-fim .fim-dica{font-size:12px;color:var(--muted);margin:14px 0 0}
+  @media (max-width:640px){
+    .wz-nav{gap:4px}
+    .wz-nav button{flex-direction:column;gap:3px;align-items:center;text-align:center;font-size:11.5px;padding:2px 0 7px}
+    .fim-acoes .btn{flex:1 1 100%}
+    #form-foot{flex-wrap:wrap}
+  }
   .form-top{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:16px}
   .form-top h2{margin:0}
   .form-top .btn{margin-left:auto}
@@ -677,39 +706,73 @@
 <div class="overlay" id="ov-form">
   <div class="modal">
     <div class="form-top"><h2 id="form-title">Novo pedido</h2><button type="button" class="btn ghost small" id="form-voz" title="Ditar o pedido falando">🎤 Ditar pedido</button></div>
+    <ol class="wz-nav" id="wz-nav" aria-label="Etapas do pedido">
+      <li><button type="button" data-go="1"><span class="n">1</span><span class="t">Cliente</span></button></li>
+      <li><button type="button" data-go="2"><span class="n">2</span><span class="t">Itens</span></button></li>
+      <li><button type="button" data-go="3"><span class="n">3</span><span class="t">Entrega</span></button></li>
+      <li><button type="button" data-go="4"><span class="n">4</span><span class="t">Pagamento</span></button></li>
+    </ol>
     <div class="voz-ref" id="voz-ref" hidden><b>Preenchido pelo ditado. Confira antes de salvar.</b><span id="voz-ref-txt"></span></div>
-    <form id="form" class="form" autocomplete="off">
-      <h3 class="fsec">Cliente</h3>
-      <div class="f c4"><label for="f-cliente">Nome *</label><input id="f-cliente" name="cliente" required></div>
-      <div class="f c2"><label for="f-tel">Telefone / WhatsApp</label><input id="f-tel" name="telefone" inputmode="tel" placeholder="(11) 99999-9999"></div>
+    <form id="form" class="wz" autocomplete="off">
+      <div class="wz-step form" data-step="1">
+        <h3 class="fsec">Dados do cliente</h3>
+        <div class="f c4"><label for="f-cliente">Nome *</label><input id="f-cliente" name="cliente" required></div>
+        <div class="f c2"><label for="f-tel">Telefone / WhatsApp</label><input id="f-tel" name="telefone" inputmode="tel" placeholder="(12) 99999-9999"></div>
+      </div>
 
-      <h3 class="fsec">Itens</h3>
-      <div class="f c6">
-        <div class="item-head" aria-hidden="true"><span>Produto</span><span>Detalhes (sabor, decoração…)</span><span class="r">Qtd.</span><span class="r">Valor unit.</span><span class="r">Subtotal</span><span></span></div>
-        <div id="items"></div>
-        <div class="items-foot">
-          <button type="button" class="btn small" id="add-item">+ Adicionar item</button>
-          <span class="tot">Total do pedido <b id="calc-total">R$ 0,00</b></span>
+      <div class="wz-step form" data-step="2" hidden>
+        <h3 class="fsec">Itens do pedido</h3>
+        <div class="f c6">
+          <div class="item-head" aria-hidden="true"><span>Produto</span><span>Detalhes (sabor, decoração…)</span><span class="r">Qtd.</span><span class="r">Valor unit.</span><span class="r">Subtotal</span><span></span></div>
+          <div id="items"></div>
+          <div class="items-foot">
+            <button type="button" class="btn small" id="add-item">+ Adicionar item</button>
+            <span class="tot">Total do pedido <b id="calc-total">R$ 0,00</b></span>
+          </div>
         </div>
       </div>
 
-      <h3 class="fsec">Entrega</h3>
-      <div class="f c2"><label for="f-entrega">Data de entrega</label><input id="f-entrega" name="dataEntrega" type="date"></div>
-      <div class="f c2"><label for="f-hora">Horário</label><input id="f-hora" name="horario" type="time"></div>
-      <div class="f c2"><label for="f-mod">Modalidade</label><select id="f-mod" name="modalidade"><option>Retirada</option><option>Entrega</option></select></div>
-      <div class="f c6" id="endereco-f"><label for="f-end">Endereço de entrega</label><input id="f-end" name="endereco"></div>
+      <div class="wz-step form" data-step="3" hidden>
+        <h3 class="fsec">Dados de entrega</h3>
+        <div class="f c2"><label for="f-entrega">Data de entrega</label><input id="f-entrega" name="dataEntrega" type="date"></div>
+        <div class="f c2"><label for="f-hora">Horário</label><input id="f-hora" name="horario" type="time"></div>
+        <div class="f c2"><label for="f-mod">Modalidade</label><select id="f-mod" name="modalidade"><option>Retirada</option><option>Entrega</option></select></div>
+        <div class="f c6" id="endereco-f"><label for="f-end">Endereço de entrega</label><input id="f-end" name="endereco"></div>
+      </div>
 
-      <h3 class="fsec">Pagamento e andamento</h3>
-      <div class="f c2"><label for="f-sinal">Valor já pago (R$)</label><input id="f-sinal" name="sinal" type="number" min="0" step="0.01" inputmode="decimal"></div>
-      <div class="f c2"><label>Falta receber</label><div class="calc" id="calc-falta">R$ 0,00</div></div>
-      <div class="f c2"><label for="f-st">Status</label><select id="f-st" name="status"></select></div>
-      <div class="f c4"><label for="f-obs">Observações</label><textarea id="f-obs" name="obs" rows="2"></textarea></div>
-      <div class="f c2"><label for="f-dped">Pedido feito em</label><input id="f-dped" name="dataPedido" type="date"></div>
+      <div class="wz-step form" data-step="4" hidden>
+        <h3 class="fsec">Detalhes do pagamento</h3>
+        <div class="pg-cond c6" id="pg-cond"></div>
+        <div class="f c2"><label for="f-sinal">Valor já pago (R$)</label><input id="f-sinal" name="sinal" type="number" min="0" step="0.01" inputmode="decimal"></div>
+        <div class="f c2"><label>Falta receber</label><div class="calc" id="calc-falta">R$ 0,00</div></div>
+        <div class="f c2"><label for="f-st">Status</label><select id="f-st" name="status"></select></div>
+        <div class="f c4"><label for="f-obs">Observações</label><textarea id="f-obs" name="obs" rows="2"></textarea></div>
+        <div class="f c2"><label for="f-dped">Pedido feito em</label><input id="f-dped" name="dataPedido" type="date"></div>
+      </div>
     </form>
-    <div class="modal-foot">
+
+    <div class="wz-fim" id="wz-fim" hidden>
+      <div class="ok-ico" aria-hidden="true">✓</div>
+      <h3 id="fim-titulo">Pedido salvo</h3>
+      <p id="fim-resumo"></p>
+      <div class="fim-acoes">
+        <button type="button" class="btn primary" id="fim-whats">Enviar PDF pelo WhatsApp</button>
+        <button type="button" class="btn" id="fim-pdf">Baixar PDF</button>
+      </div>
+      <p class="fim-dica">No celular, “Enviar” abre a lista de apps: escolha o WhatsApp e a conversa do cliente.</p>
+    </div>
+
+    <div class="modal-foot" id="form-foot">
       <button class="btn danger" id="form-del" style="margin-right:auto;display:none">Excluir pedido</button>
-      <button class="btn" data-close>Cancelar</button>
+      <button class="btn" id="form-pdf" type="button" hidden>PDF</button>
+      <button class="btn" id="wz-voltar" type="button">Voltar</button>
+      <button class="btn" data-close id="wz-cancelar">Cancelar</button>
+      <button class="btn primary" id="wz-prox" type="button">Próximo</button>
       <button class="btn primary" id="form-save">Salvar pedido</button>
+    </div>
+    <div class="modal-foot" id="fim-foot" hidden>
+      <button class="btn" id="fim-novo" type="button" style="margin-right:auto">+ Outro pedido</button>
+      <button class="btn primary" data-close>Fechar</button>
     </div>
   </div>
 </div>
@@ -941,6 +1004,7 @@ async function loadAll(){
   pedidos = data.map(fromRow);
   $('#erro-banner').classList.add('hidden');
   syncOk(); render();
+  setTimeout(() => carregarJsPdf().catch(() => {}), 1500);   // PDF pronto para o botão "PDF" dos pedidos
   return true;
 }
 async function savePedido(p){
@@ -1173,6 +1237,7 @@ function orderHtml(p, comData){
       <div class="o-money"><div class="tot">${tot ? fmtMoney(tot) : '—'}</div>${pay}</div>
       <div class="o-act no-print">
         <select class="status-select" data-id="${p.id}" aria-label="Status de ${esc(p.cliente)}">${STATUS.map(s=>`<option ${s===p.status?'selected':''}>${s}</option>`).join('')}</select>
+        <button class="btn small" data-pdf="${p.id}" title="Enviar o resumo em PDF para o cliente">PDF</button>
         <button class="btn small" data-edit="${p.id}">Editar</button>
       </div>
     </div>
@@ -1415,15 +1480,24 @@ function updCalc(){
   const tot = readItems().reduce((s,it)=>s+it.valor,0);
   $('#calc-total').textContent = fmtMoney(tot);
   $('#calc-falta').textContent = fmtMoney(Math.max(0, tot - (+form.sinal.value||0)));
+  const metade = round2(tot / 2);
+  $('#pg-cond').innerHTML = `<div class="pg-t">Condições de pagamento (vão no PDF do cliente)</div>
+    <div class="pg-l"><span>50% via PIX para confirmação do pedido</span><b>${fmtMoney(metade)}</b></div>
+    <div class="pg-l"><span>50% pago na ${form.modalidade.value === 'Entrega' ? 'entrega' : 'retirada'}</span><b>${fmtMoney(round2(tot - metade))}</b></div>
+    <div class="pg-l"><span>Chave PIX</span><b>${PAGAMENTO.pix}</b></div>
+    ${tot && (+form.sinal.value || 0) !== metade ? `<button type="button" class="btn small" id="pg-sinal">Marcar os 50% do PIX como pagos</button>` : ''}`;
 }
+/* Condições de pagamento do menu (aparecem no PDF do cliente) */
+const PAGAMENTO = { pix: '12 981349562', whats: '12 98134 9562', insta: '@remartinsconfeitaria' };
 form.sinal.oninput = updCalc;
+$('#pg-cond').addEventListener('click', e => { if (e.target.id === 'pg-sinal'){ form.sinal.value = round2(readItems().reduce((s, it) => s + it.valor, 0) / 2).toFixed(2); updCalc(); } });
 $('#items').addEventListener('input', e => {
   const r = e.target.closest('.item-row');
   // quantidade ou valor unitário mudou → recalcula o subtotal do item
   if (r && e.target.matches('.it-qtd,.it-unit')){ calcSub(r); if (e.target.matches('.it-qtd')) atualizaOpcoes(r); }
   updCalc();
 });
-form.modalidade.onchange = () => { $('#endereco-f').hidden = form.modalidade.value !== 'Entrega'; };
+form.modalidade.onchange = () => { $('#endereco-f').hidden = form.modalidade.value !== 'Entrega'; updCalc(); };
 $('#items').addEventListener('click', e => {
   const b = e.target.closest('.it-del'); if (!b) return;
   if (document.querySelectorAll('#items .item-row').length > 1) b.closest('.item-row').remove();
@@ -1432,24 +1506,68 @@ $('#items').addEventListener('click', e => {
 });
 $('#add-item').onclick = () => { addItem({}, true); document.querySelector('#items .item-row:last-child .it-prod').focus(); };
 
+/* ----- Pedido em passos (wizard): 1 Cliente · 2 Itens · 3 Entrega · 4 Pagamento ----- */
+let passo = 1, ultimoSalvo = null;
+const PASSOS = 4;
+function irPasso(n){
+  passo = Math.max(1, Math.min(PASSOS, n));
+  document.querySelectorAll('#form .wz-step').forEach(s => s.hidden = +s.dataset.step !== passo);
+  document.querySelectorAll('#wz-nav button').forEach(b => {
+    const k = +b.dataset.go;
+    b.classList.toggle('on', k === passo); b.classList.toggle('feito', k < passo);
+    b.setAttribute('aria-current', k === passo ? 'step' : 'false');
+  });
+  const novo = !editingId;
+  $('#wz-voltar').hidden = passo === 1;
+  $('#wz-cancelar').hidden = passo > 1;
+  $('#wz-prox').hidden = passo === PASSOS;
+  // novo pedido: salva só no último passo; editando: pode salvar em qualquer passo
+  $('#form-save').hidden = novo && passo < PASSOS;
+  $('#form-save').textContent = novo ? 'Salvar pedido' : 'Salvar alterações';
+  $('#form-voz').hidden = !novo || passo !== 1;
+  if (passo === 4) updCalc();
+  const alvo = document.querySelector(`#form .wz-step[data-step="${passo}"]`);
+  $('#ov-form .modal').scrollTop = 0; $('#ov-form').scrollTop = 0;
+  setTimeout(() => { if (matchMedia('(min-width:641px)').matches) alvo.querySelector('input,select,textarea')?.focus(); }, 30);
+}
+function passoValido(n){
+  if (n === 1 && !form.cliente.value.trim()){ irPasso(1); form.cliente.value = ''; form.cliente.reportValidity(); return false; }
+  if (n === 2 && !readItems().length){ irPasso(2); toast('Inclua pelo menos um item', true); return false; }
+  return true;
+}
+$('#wz-prox').onclick = () => { if (passoValido(passo)) irPasso(passo + 1); };
+$('#wz-voltar').onclick = () => irPasso(passo - 1);
+$('#wz-nav').addEventListener('click', e => {
+  const b = e.target.closest('[data-go]'); if (!b) return;
+  const n = +b.dataset.go;
+  if (n > passo && !editingId){ for (let k = passo; k < n; k++) if (!passoValido(k)) return; }
+  irPasso(n);
+});
+
 function openForm(id){
   editingId = id || null;
   $('#voz-ref').hidden = true;
   const p = id ? pedidos.find(x => x.id === id)
                : { status:'Pendente', modalidade:'Retirada', dataPedido: today(), dataEntrega: selDay >= today() ? selDay : today(), sinal:'', itens:[{ produto: PRODUTOS[0], quantidade:1 }] };
   $('#form-title').textContent = id ? 'Editar pedido' : 'Novo pedido';
-  $('#form-voz').hidden = !!id;
   $('#form-del').style.display = id ? '' : 'none';
+  $('#form-pdf').hidden = !id;
   ['cliente','telefone','dataPedido','dataEntrega','horario','modalidade','endereco','sinal','status','obs'].forEach(k => form[k].value = p[k] ?? '');
   if (id && !p.sinal) form.sinal.value = '';
   $('#items').innerHTML = ''; p.itens.forEach(it => addItem(it, !id));
   form.modalidade.onchange();
-  updCalc(); open('#ov-form'); setTimeout(()=>form.cliente.focus(), 50);
+  mostrarFim(false);
+  updCalc(); open('#ov-form'); irPasso(1);
+  carregarJsPdf().catch(() => {});   // já deixa pronto para o PDF (o compartilhar do celular precisa ser rápido)
+}
+function mostrarFim(sim){
+  ['#form', '#wz-nav', '#form-foot'].forEach(s => $(s).hidden = sim);
+  $('#wz-fim').hidden = $('#fim-foot').hidden = !sim;
+  if (sim){ $('#form-voz').hidden = true; $('#voz-ref').hidden = true; }
 }
 async function saveForm(){
-  if (!form.reportValidity()) return;
+  if (!passoValido(1) || !passoValido(2)) return;
   const itens = readItems();
-  if (!itens.length) return toast('Inclua pelo menos um item', true);
   const data = Object.fromEntries(new FormData(form));
   data.cliente = data.cliente.trim();
   data.sinal = Number(data.sinal) || 0;
@@ -1458,8 +1576,18 @@ async function saveForm(){
   if (editingId){ const i = pedidos.findIndex(x => x.id === editingId); p = pedidos[i] = { ...pedidos[i], ...data }; }
   else { p = normPedido({ id: uid(), ...data }); pedidos.push(p); }
   const eraEdicao = !!editingId;
-  close('#ov-form'); render();
-  if (await savePedido(p)) toast(eraEdicao ? 'Pedido atualizado' : 'Pedido incluído');
+  render();
+  if (eraEdicao){ close('#ov-form'); if (await savePedido(p)) toast('Pedido atualizado'); return; }
+  // pedido novo: tela final com o PDF para o cliente
+  ultimoSalvo = p.id; editingId = p.id;
+  $('#form-title').textContent = 'Pedido de ' + p.cliente.split(' ')[0];
+  $('#fim-resumo').innerHTML = `${esc(p.cliente)} · ${p.itens.map(it => `${fmtQtd(it.quantidade)}× ${esc(it.produto)}`).join(', ')}<br>`
+    + `${p.modalidade === 'Entrega' ? 'Entrega' : 'Retirada'}: ${p.dataEntrega ? fmtDate(p.dataEntrega) : 'data a combinar'}${p.horario ? ' às ' + esc(p.horario) : ''} · Total <b>${fmtMoney(total(p))}</b>`;
+  $('#fim-titulo').textContent = 'Salvando…';
+  mostrarFim(true);
+  const ok = await savePedido(p);
+  $('#fim-titulo').textContent = ok ? 'Pedido salvo!' : 'Pedido guardado só neste aparelho';
+  if (ok) toast('Pedido incluído');
 }
 let pendingDel = null;
 function askDelete(id){
@@ -2124,13 +2252,179 @@ $('#pd-form').addEventListener('submit', e => e.preventDefault());
 $('#pd-save').onclick = salvarProduto;
 $('#pd-del').onclick = excluirProduto;
 
+/* ================= PDF do pedido (para o cliente) ================= */
+function carregarJsPdf(){
+  if (window.jspdf) return Promise.resolve();
+  if (!carregarJsPdf._p) carregarJsPdf._p = new Promise((ok, erro) => {
+    const s = document.createElement('script');
+    s.src = 'https://cdn.jsdelivr.net/npm/jspdf@2.5.2/dist/jspdf.umd.min.js';
+    s.onload = () => ok(); s.onerror = () => { carregarJsPdf._p = null; erro(new Error('sem internet')); };
+    document.head.appendChild(s);
+  });
+  return carregarJsPdf._p;
+}
+function nomeArquivoPdf(p){
+  const nome = semAcento(p.cliente || 'cliente').replace(/[^\w ]+/g, '').trim().replace(/\s+/g, '-');
+  return `Pedido-${nome}${p.dataEntrega ? '-' + fmtDate(p.dataEntrega).slice(0, 5).replace('/', '-') : ''}.pdf`;
+}
+async function gerarPdf(p){
+  await carregarJsPdf();
+  const { jsPDF } = window.jspdf;
+  const doc = new jsPDF({ unit: 'mm', format: 'a4' });
+  const W = 210, M = 18, R = W - M;
+  const CHOC = [134, 79, 48], INK = [90, 52, 32], MUTED = [154, 123, 107], PINK = [253, 156, 175], PEACH = [245, 224, 205], ROSE = [226, 202, 198], LINE = [239, 225, 218];
+  const cor = c => doc.setTextColor(...c);
+  const fonte = (tam, peso = 'normal') => { doc.setFont('helvetica', peso); doc.setFontSize(tam); };
+  let y = 0;
+  const rodape = () => {
+    doc.setDrawColor(...ROSE); doc.setLineWidth(0.3); doc.line(M, 284, R, 284);
+    fonte(8.5); cor(MUTED);
+    doc.text(`Renata Martins Confeitaria  ·  WhatsApp ${PAGAMENTO.whats}  ·  ${PAGAMENTO.insta}`, W / 2, 289, { align: 'center' });
+  };
+  const novaPagina = () => { rodape(); doc.addPage(); doc.setFillColor(...PINK); doc.rect(0, 0, W, 3, 'F'); y = 16; };
+  const cabe = h => { if (y + h > 276) novaPagina(); };
+
+  // topo
+  doc.setFillColor(...PINK); doc.rect(0, 0, W, 3, 'F');
+  const logo = document.querySelector('.brand img')?.src;
+  if (logo) try { doc.addImage(logo, 'PNG', M, 9, 44, 21.1); } catch (e) {}
+  fonte(18, 'bold'); cor(CHOC); doc.text('Resumo do pedido', R, 18, { align: 'right' });
+  fonte(9.5); cor(MUTED);
+  doc.text(`Pedido feito em ${fmtDate(p.dataPedido || today())}`, R, 24, { align: 'right' });
+  y = 36;
+  doc.setDrawColor(...ROSE); doc.setLineWidth(0.4); doc.line(M, y, R, y); y += 8;
+
+  // cliente e entrega (duas colunas)
+  const meio = M + (R - M) / 2 + 4;
+  const bloco = (x, titulo, linhas, larg) => {
+    let yy = y;
+    fonte(8.5, 'bold'); cor(MUTED); doc.text(titulo, x, yy); yy += 5.5;
+    linhas.filter(Boolean).forEach(([t, forte]) => {
+      fonte(forte ? 11.5 : 10, forte ? 'bold' : 'normal'); cor(forte ? INK : INK);
+      doc.splitTextToSize(t, larg).forEach(l => { doc.text(l, x, yy); yy += forte ? 5.6 : 5; });
+    });
+    return yy;
+  };
+  const dEnt = p.dataEntrega ? `${fmtDate(p.dataEntrega)} (${WD_LONG[parseYmd(p.dataEntrega).getDay()]})` : 'Data a combinar';
+  const y1 = bloco(M, 'CLIENTE', [[p.cliente || '', true], p.telefone ? [fmtTel(String(p.telefone).replace(/\D/g, '')) || p.telefone] : null], meio - M - 8);
+  const y2 = bloco(meio, p.modalidade === 'Entrega' ? 'ENTREGA' : 'RETIRADA', [
+    [dEnt + (p.horario ? ` às ${p.horario}` : ''), true],
+    [p.modalidade === 'Entrega' ? 'Entrega no endereço:' : 'Retirada na confeitaria'],
+    p.modalidade === 'Entrega' && p.endereco ? [p.endereco] : null
+  ], R - meio);
+  y = Math.max(y1, y2) + 6;
+
+  // itens
+  const cQ = 128, cU = 156, cS = R;
+  doc.setFillColor(...PEACH); doc.roundedRect(M, y, R - M, 8, 1.5, 1.5, 'F');
+  fonte(9, 'bold'); cor(CHOC);
+  doc.text('Produto', M + 3, y + 5.4); doc.text('Qtd.', cQ, y + 5.4, { align: 'right' });
+  doc.text('Valor unit.', cU, y + 5.4, { align: 'right' }); doc.text('Subtotal', cS - 3, y + 5.4, { align: 'right' });
+  y += 13;
+  p.itens.forEach(it => {
+    const det = doc.splitTextToSize(detalheItem(it), cQ - 18 - M);
+    fonte(10.5, 'bold');
+    const nome = doc.splitTextToSize(it.produto || '', cQ - 18 - M);
+    const h = nome.length * 5 + det.length * 4.4 + 4;
+    cabe(h);
+    cor(INK); nome.forEach((l, i) => doc.text(l, M + 3, y + i * 5));
+    fonte(10); cor(INK);
+    doc.text(fmtQtd(it.quantidade), cQ, y, { align: 'right' });
+    doc.text(it.valor ? fmtMoney(unitOf(it)) : '—', cU, y, { align: 'right' });
+    fonte(10.5, 'bold'); doc.text(it.valor ? fmtMoney(it.valor) : '—', cS - 3, y, { align: 'right' });
+    fonte(9); cor(MUTED);
+    det.forEach((l, i) => doc.text(l, M + 3, y + nome.length * 5 + i * 4.4));
+    y += h;
+    doc.setDrawColor(...LINE); doc.setLineWidth(0.3); doc.line(M, y - 2.5, R, y - 2.5);
+    y += 3;
+  });
+
+  // totais
+  const tot = total(p), pago = Number(p.sinal) || 0, falta = Math.max(0, tot - pago);
+  cabe(24);
+  fonte(10); cor(MUTED); doc.text('Total do pedido', cU, y + 1, { align: 'right' });
+  fonte(14, 'bold'); cor(CHOC); doc.text(fmtMoney(tot), cS - 3, y + 1.5, { align: 'right' });
+  y += 7;
+  if (pago){
+    fonte(10); cor(MUTED); doc.text('Já pago', cU, y, { align: 'right' }); cor(INK); doc.text(fmtMoney(pago), cS - 3, y, { align: 'right' }); y += 5.5;
+    fonte(10, 'bold'); cor(MUTED); doc.text('Falta pagar', cU, y, { align: 'right' }); cor(CHOC); doc.text(fmtMoney(falta), cS - 3, y, { align: 'right' }); y += 5.5;
+  }
+  y += 6;
+
+  // pagamento
+  const metade = round2(tot / 2);
+  const linhasPg = [
+    ['50% via PIX para confirmação do pedido', fmtMoney(metade)],
+    [`50% pago na ${p.modalidade === 'Entrega' ? 'entrega' : 'retirada'}`, fmtMoney(round2(tot - metade))]
+  ];
+  const hPg = 40 + (pago ? 6 : 0);
+  cabe(hPg);
+  doc.setFillColor(253, 244, 238); doc.setDrawColor(...PINK); doc.setLineWidth(0.5);
+  doc.roundedRect(M, y, R - M, hPg, 3, 3, 'FD');
+  let yp = y + 8;
+  fonte(12, 'bold'); cor(CHOC); doc.text('Pagamento', M + 6, yp); yp += 7.5;
+  linhasPg.forEach(([t, v]) => { fonte(10.5); cor(INK); doc.text(t, M + 6, yp); fonte(10.5, 'bold'); doc.text(v, R - 6, yp, { align: 'right' }); yp += 6.5; });
+  doc.setDrawColor(...ROSE); doc.setLineWidth(0.3); doc.line(M + 6, yp - 2.5, R - 6, yp - 2.5);
+  yp += 4;
+  fonte(12.5, 'bold'); cor(CHOC); doc.text(`CHAVE PIX: ${PAGAMENTO.pix}`, M + 6, yp);
+  if (pago){ yp += 6.5; fonte(9.5); cor(MUTED); doc.text(`Já recebemos ${fmtMoney(pago)}. Falta pagar ${fmtMoney(falta)}.`, M + 6, yp); }
+  y += hPg + 8;
+
+  // observações
+  if (p.obs){
+    const ob = doc.splitTextToSize(p.obs, R - M);
+    cabe(8 + ob.length * 4.8);
+    fonte(8.5, 'bold'); cor(MUTED); doc.text('OBSERVAÇÕES', M, y); y += 5.5;
+    fonte(10); cor(INK); ob.forEach(l => { doc.text(l, M, y); y += 4.8; });
+  }
+  rodape();
+  return doc.output('blob');
+}
+function salvarBlob(blob, nome){
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = nome;
+  document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+}
+async function pdfDoPedido(id){
+  const p = pedidos.find(x => x.id === id); if (!p) return null;
+  try { return { p, blob: await gerarPdf(p) }; }
+  catch (e){ toast('Não consegui gerar o PDF' + (e.message === 'sem internet' ? ': sem internet.' : '.'), true); return null; }
+}
+async function baixarPdf(id){
+  const r = await pdfDoPedido(id); if (!r) return;
+  salvarBlob(r.blob, nomeArquivoPdf(r.p)); toast('PDF baixado');
+}
+async function enviarPdf(id){
+  const r = await pdfDoPedido(id); if (!r) return;
+  const { p, blob } = r, nome = nomeArquivoPdf(p);
+  const texto = `Olá, ${(p.cliente || '').split(' ')[0]}! Segue o resumo do seu pedido na Renata Martins Confeitaria. Para confirmar, o pagamento de 50% é via PIX (chave ${PAGAMENTO.pix}).`;
+  const arq = new File([blob], nome, { type: 'application/pdf' });
+  if (navigator.canShare && navigator.canShare({ files: [arq] })){
+    try { await navigator.share({ files: [arq], text: texto, title: nome }); return; }
+    catch (e){ if (e.name === 'AbortError') return; }
+  }
+  // computador (ou navegador sem compartilhar arquivo): baixa o PDF e abre a conversa no WhatsApp
+  salvarBlob(blob, nome);
+  const w = waLink(p.telefone);
+  if (w) window.open(w + '?text=' + encodeURIComponent(texto + ' (PDF em anexo)'), '_blank', 'noopener');
+  toast(w ? 'PDF baixado: anexe o arquivo na conversa que abriu no WhatsApp' : 'PDF baixado. Sem telefone no pedido para abrir o WhatsApp.');
+}
+
 /* ================= Eventos ================= */
 $('#btn-novo').onclick = () => openForm();
 $('#form-save').onclick = saveForm;
-form.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.tagName !== 'TEXTAREA' && e.target.tagName !== 'BUTTON'){ e.preventDefault(); saveForm(); } });
+form.addEventListener('keydown', e => {
+  if (e.key !== 'Enter' || e.target.tagName === 'TEXTAREA' || e.target.tagName === 'BUTTON') return;
+  e.preventDefault();
+  if (passo < PASSOS && !editingId) $('#wz-prox').click(); else saveForm();
+});
+$('#fim-novo').onclick = () => openForm();
+$('#fim-pdf').onclick = () => baixarPdf(ultimoSalvo);
+$('#fim-whats').onclick = () => enviarPdf(ultimoSalvo);
+$('#form-pdf').onclick = () => enviarPdf(editingId);
 $('#form-del').onclick = () => askDelete(editingId);
 
 document.body.addEventListener('click', e => {
+  const pd = e.target.closest('[data-pdf]'); if (pd) return enviarPdf(pd.dataset.pdf);
   const ed = e.target.closest('[data-edit]'); if (ed) return openForm(ed.dataset.edit);
   const dl = e.target.closest('[data-del]'); if (dl) return askDelete(dl.dataset.del);
 });
