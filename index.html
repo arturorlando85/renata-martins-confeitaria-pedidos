@@ -24,6 +24,7 @@
     --title:"Cocomat","Quicksand","Montserrat",sans-serif;
   }
   *{box-sizing:border-box}
+  [hidden]{display:none!important}
   body{margin:0;background:var(--bg);color:var(--ink);font:14.5px/1.5 "Montserrat",system-ui,sans-serif}
   h1,h2,h3{font-family:var(--title);font-weight:600;margin:0;color:var(--choc)}
   button{font:inherit;cursor:pointer}
@@ -138,26 +139,67 @@
   .late-item:last-child{border-bottom:0}
   .late-item .d{color:var(--danger);font-size:12px;font-weight:600}
 
-  /* Tabela de pedidos */
-  .toolbar{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px;align-items:center}
+  /* Lista de pedidos */
+  .toolbar{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
   .toolbar input,.toolbar select{border:1px solid var(--line);border-radius:999px;padding:8px 14px;background:#FFFBF8}
   .toolbar input[type=search]{flex:1;min-width:220px}
-  table{width:100%;border-collapse:collapse;font-size:13.5px}
-  th{text-align:left;color:var(--muted);font-weight:600;font-size:11px;text-transform:uppercase;letter-spacing:1px;padding:10px 8px;border-bottom:2px solid var(--rose);white-space:nowrap;cursor:pointer;user-select:none}
-  td{padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:top}
-  tr:hover td{background:#FFF8F5}
-  td.num{text-align:right;white-space:nowrap}
-  .actions{white-space:nowrap;text-align:right}
+  .toolbar input:focus,.toolbar select:focus{outline:2px solid #FFD3DC;border-color:var(--pink)}
+  .seg{display:flex;gap:6px;flex-wrap:wrap;margin-top:12px}
+  .seg button{border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:999px;padding:5px 13px;font-size:12.5px;font-weight:500}
+  .seg button:hover{border-color:var(--pink)}
+  .seg button.on{background:var(--choc);border-color:var(--choc);color:#fff}
+  .seg button .n{margin-left:5px;font-size:11.5px;opacity:.65;font-variant-numeric:tabular-nums}
+  .summary{display:flex;gap:6px 26px;flex-wrap:wrap;align-items:baseline;margin-top:16px;padding:12px 2px;border-top:1px solid var(--line);border-bottom:2px solid var(--rose);font-size:12.5px;color:var(--muted)}
+  .summary b{display:block;color:var(--choc);font-family:var(--title);font-size:19px;font-weight:600;font-variant-numeric:tabular-nums}
+  .summary .due b{color:var(--danger)}
+  .summary .clear{margin-left:auto;align-self:center}
+  .link-btn{border:0;background:none;color:var(--choc);text-decoration:underline;text-underline-offset:3px;font-size:12.5px;padding:4px}
+
+  .day-group{margin-top:22px}
+  .day-head{display:flex;align-items:baseline;gap:10px;padding:0 2px 8px;flex-wrap:wrap}
+  .day-head h3{font-size:19px}
+  .day-head .wd{color:var(--muted);font-size:13px}
+  .rel{font-size:11.5px;font-weight:600;padding:2px 9px;border-radius:999px;background:var(--pink);color:#fff;align-self:center}
+  .rel.late{background:#FFE1E7;color:var(--danger)}
+  .rel.none{background:var(--rose);color:var(--choc)}
+  .day-head .sum{margin-left:auto;color:var(--muted);font-size:12.5px;font-variant-numeric:tabular-nums}
+
+  .order{border:1px solid var(--line);border-left:6px solid var(--p1);border-radius:14px;background:#FFFDFB;margin-bottom:10px;overflow:hidden}
+  .order.prod-1{border-left-color:var(--p2)}.order.prod-2{border-left-color:var(--p3)}.order.prod-3{border-left-color:var(--p4)}.order.prod-4{border-left-color:var(--p5)}
+  .order.closed{opacity:.6}
+  .order-top{display:grid;grid-template-columns:92px minmax(0,1fr) auto auto;gap:6px 18px;align-items:center;padding:12px 16px}
+  .o-when{font-family:var(--title);font-size:19px;font-weight:600;color:var(--choc);line-height:1.15}
+  .o-when small{display:block;font-family:"Montserrat",sans-serif;font-size:11.5px;font-weight:500;color:var(--muted)}
+  .o-who .name{font-weight:600;font-size:15.5px;color:var(--choc)}
+  .o-who .sub{font-size:12.5px;color:var(--muted);display:flex;gap:4px 12px;flex-wrap:wrap}
+  .o-who .sub a{color:var(--muted)}
+  .o-money{text-align:right;line-height:1.25}
+  .o-money .tot{font-family:var(--title);font-size:19px;font-weight:600;color:var(--choc);font-variant-numeric:tabular-nums}
+  .pay{font-size:12px;font-weight:600;white-space:nowrap}
+  .pay.ok{color:var(--ok)}.pay.due{color:var(--danger)}.pay.none{color:var(--muted);font-weight:500}
+  .o-act{display:flex;gap:8px;align-items:center}
+
+  table.items{width:100%;table-layout:fixed;border-collapse:collapse;font-size:13px;background:#FFF8F3;border-top:1px dashed var(--rose)}
+  .items th{font-size:11.5px;font-weight:600;color:var(--muted);text-align:left;padding:7px 16px 3px;white-space:nowrap}
+  .items td{padding:6px 16px;border-top:1px solid #F5E8E1;vertical-align:top}
+  .items tr:first-child td{border-top:0}
+  .items .num{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+  .items .prod{font-weight:600;color:var(--choc)}
+  .items th:nth-child(1){width:26%}.items th:nth-child(3){width:64px}.items th:nth-child(4),.items th:nth-child(5){width:118px}
+  .o-when .nt{font-size:13px;color:var(--muted);font-weight:500}
+  .items .det:empty::before{content:"—";color:#CDB3A6}
+  .items .m-only{display:none}
+  .order-obs{padding:7px 16px 9px;font-size:12.5px;color:var(--muted);background:#FFF8F3;border-top:1px solid #F5E8E1}
   .count-line{color:var(--muted);font-size:12.5px;margin-top:10px}
 
   /* Janelas */
   .overlay{position:fixed;inset:0;background:rgba(90,52,32,.4);display:none;align-items:flex-start;justify-content:center;padding:40px 16px;overflow:auto;z-index:50}
   .overlay.open{display:flex}
-  .modal{background:var(--card);border-radius:22px;width:100%;max-width:760px;padding:24px 26px;box-shadow:0 20px 60px rgba(90,52,32,.25);border-top:6px solid var(--pink)}
+  .modal{background:var(--card);border-radius:22px;width:100%;max-width:860px;padding:24px 26px;box-shadow:0 20px 60px rgba(90,52,32,.25);border-top:6px solid var(--pink)}
   .modal h2{font-size:24px;margin-bottom:16px}
   .form{display:grid;grid-template-columns:repeat(6,1fr);gap:12px 14px}
   .f{display:flex;flex-direction:column;gap:4px}
-  .f label{font-size:11px;color:var(--muted);font-weight:600;text-transform:uppercase;letter-spacing:.8px}
+  .f label{font-size:12.5px;color:var(--muted);font-weight:500}
   .f input,.f select,.f textarea{border:1px solid var(--line);border-radius:12px;padding:8px 11px;background:#FFFBF8;width:100%}
   .f input:focus,.f select:focus,.f textarea:focus{outline:2px solid #FFD3DC;border-color:var(--pink)}
   .c2{grid-column:span 2}.c3{grid-column:span 3}.c4{grid-column:span 4}.c6{grid-column:span 6}
@@ -198,6 +240,28 @@
     .form{grid-template-columns:1fr}
     .c2,.c3,.c4,.c6{grid-column:span 1}
     .modal{padding:18px 16px}
+    .toolbar input[type=search]{min-width:0;flex-basis:100%}
+    .toolbar select{flex:1 1 140px;min-width:0}
+    .seg{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-right:-14px}
+    .seg button{flex:none}
+    .summary{display:grid;grid-template-columns:1fr 1fr;gap:10px 14px}
+    .summary .clear{grid-column:1 / -1;justify-self:start;margin-left:0}
+    .summary b{font-size:16px}
+    .order-top{grid-template-columns:1fr auto;grid-template-areas:"who money" "when when" "act act";padding:12px}
+    .o-who{grid-area:who}.o-money{grid-area:money}
+    .o-when{grid-area:when;font-family:"Montserrat",sans-serif;font-size:12.5px;font-weight:600;display:flex;gap:8px}
+    .o-when small{display:inline;font-size:12.5px}
+    .o-act{grid-area:act;justify-content:space-between}
+    .items thead{display:none}
+    .items tr{display:grid;grid-template-columns:1fr auto;gap:0 10px;padding:7px 12px;border-top:1px solid #F5E8E1}
+    .items tr:first-child{border-top:0}
+    .items td{padding:0;border:0}
+    .items .prod{width:auto}
+    .items .det{grid-column:1 / -1;grid-row:2;font-size:12.5px}
+    .items .det:empty{display:none}
+    .items .q,.items .u{display:none}
+    .items .m-only{display:block;font-weight:400;font-size:12.5px;color:var(--muted)}
+    .order-obs{padding:7px 12px 9px}
   }
 
   /* Impressão: só a lista do dia, com a logo */
@@ -214,16 +278,33 @@
   /* Itens do pedido */
   ul.what{list-style:none;padding:0;margin:2px 0 0}
   ul.what li{padding:1px 0}
-  .item-head,.item-row{display:grid;grid-template-columns:minmax(150px,2fr) 64px 3fr 100px 34px;gap:6px;align-items:center}
-  .item-head span{font-size:10.5px;color:var(--muted);text-transform:uppercase;letter-spacing:.6px}
+  .item-head,.item-row{display:grid;grid-template-columns:minmax(140px,1.3fr) minmax(0,2fr) 66px 104px 98px 34px;gap:6px;align-items:center}
+  .item-head span{font-size:12px;color:var(--muted);font-weight:500}
+  .item-head .r,.it-sub{text-align:right}
   #items{display:flex;flex-direction:column;gap:6px;margin:4px 0 8px}
   .item-row select,.item-row input{border:1px solid var(--line);border-radius:12px;padding:7px 9px;background:#FFFBF8;width:100%;min-width:0}
   .item-row select:focus,.item-row input:focus{outline:2px solid #FFD3DC;border-color:var(--pink)}
+  .item-row .mini{display:contents}
+  .item-row .mini span{display:none}
+  .it-qtd,.it-unit{text-align:right}
+  .it-sub{font-weight:600;color:var(--choc);font-variant-numeric:tabular-nums;padding-right:4px;white-space:nowrap}
   .it-del{padding:5px 0!important}
+  .items-foot{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+  .items-foot .tot{margin-left:auto;font-size:13px;color:var(--muted);padding-right:44px}
+  .items-foot .tot b{font-family:var(--title);font-size:18px;color:var(--choc);margin-left:8px;font-variant-numeric:tabular-nums}
+  .fsec{grid-column:1 / -1;font-size:16px;margin-top:8px;padding-bottom:4px;border-bottom:1px solid var(--line)}
+  .fsec:first-child{margin-top:0}
   @media (max-width:640px){
     .item-head{display:none}
-    .item-row{grid-template-columns:1fr 64px;border:1px solid var(--line);border-radius:12px;padding:8px}
+    .item-row{grid-template-columns:1fr 1fr 1fr 34px;border:1px solid var(--line);border-radius:12px;padding:8px;background:#FFFDFB}
+    .item-row .it-prod{grid-column:1 / 4}
     .item-row .it-det{grid-column:1 / -1}
+    .item-row .mini{display:flex;flex-direction:column;justify-content:flex-end;gap:2px;min-width:0;align-self:end}
+    .item-row .mini span{display:block;font-size:11.5px;color:var(--muted)}
+    .item-row .mini.sub{grid-column:3 / -1;text-align:right}
+    .item-row .it-del{grid-column:4;grid-row:1}
+    .it-sub{padding:7px 4px}
+    .items-foot .tot{padding-right:0}
   }
 </style>
 </head>
@@ -313,31 +394,23 @@
       <div class="toolbar">
         <input type="search" id="q" placeholder="Buscar cliente, telefone, detalhes…">
         <select id="f-prod"><option value="">Todos os produtos</option></select>
-        <select id="f-status"><option value="">Todos os status</option><option value="__abertos">Em aberto</option></select>
-        <select id="f-periodo">
+        <select id="f-periodo" aria-label="Data de entrega">
           <option value="">Qualquer data</option>
           <option value="hoje">Entrega hoje</option>
           <option value="7">Próximos 7 dias</option>
           <option value="30">Próximos 30 dias</option>
           <option value="passado">Já passaram</option>
         </select>
+        <select id="f-sort" aria-label="Ordenar">
+          <option value="data">Ordenar por data</option>
+          <option value="cliente">Ordenar por cliente</option>
+          <option value="total">Ordenar por maior valor</option>
+          <option value="falta">Ordenar por valor a receber</option>
+        </select>
       </div>
-      <div style="overflow:auto">
-        <table>
-          <thead><tr>
-            <th data-sort="dataEntrega">Entrega</th>
-            <th data-sort="cliente">Cliente</th>
-            <th>Itens</th>
-            <th data-sort="modalidade">Modalidade</th>
-            <th data-sort="total" style="text-align:right">Total</th>
-            <th style="text-align:right">Falta</th>
-            <th data-sort="status">Status</th>
-            <th></th>
-          </tr></thead>
-          <tbody id="tbody"></tbody>
-        </table>
-      </div>
-      <div class="count-line" id="count-line"></div>
+      <div class="seg" id="f-status" role="group" aria-label="Status"></div>
+      <div class="summary" id="summary"></div>
+      <div id="order-list"></div>
     </div>
   </section>
 </main>
@@ -347,29 +420,32 @@
   <div class="modal">
     <h2 id="form-title">Novo pedido</h2>
     <form id="form" class="form" autocomplete="off">
-      <div class="f c4"><label>Cliente *</label><input name="cliente" required></div>
-      <div class="f c2"><label>Telefone / WhatsApp</label><input name="telefone" placeholder="(11) 99999-9999"></div>
+      <h3 class="fsec">Cliente</h3>
+      <div class="f c4"><label for="f-cliente">Nome *</label><input id="f-cliente" name="cliente" required></div>
+      <div class="f c2"><label for="f-tel">Telefone / WhatsApp</label><input id="f-tel" name="telefone" inputmode="tel" placeholder="(11) 99999-9999"></div>
 
+      <h3 class="fsec">Itens</h3>
       <div class="f c6">
-        <label>Itens do pedido *</label>
-        <div class="item-head"><span>Produto</span><span>Qtd.</span><span>Detalhes (sabor, tamanho, decoração…)</span><span>Valor (R$)</span><span></span></div>
+        <div class="item-head" aria-hidden="true"><span>Produto</span><span>Detalhes (sabor, tamanho, decoração…)</span><span class="r">Qtd.</span><span class="r">Valor unit.</span><span class="r">Subtotal</span><span></span></div>
         <div id="items"></div>
-        <div><button type="button" class="btn small" id="add-item">+ Adicionar item</button></div>
+        <div class="items-foot">
+          <button type="button" class="btn small" id="add-item">+ Adicionar item</button>
+          <span class="tot">Total do pedido <b id="calc-total">R$ 0,00</b></span>
+        </div>
       </div>
 
-      <div class="f c2"><label>Data do pedido</label><input name="dataPedido" type="date"></div>
-      <div class="f c2"><label>Data de entrega</label><input name="dataEntrega" type="date"></div>
-      <div class="f c2"><label>Horário</label><input name="horario" type="time"></div>
+      <h3 class="fsec">Entrega</h3>
+      <div class="f c2"><label for="f-entrega">Data de entrega</label><input id="f-entrega" name="dataEntrega" type="date"></div>
+      <div class="f c2"><label for="f-hora">Horário</label><input id="f-hora" name="horario" type="time"></div>
+      <div class="f c2"><label for="f-mod">Modalidade</label><select id="f-mod" name="modalidade"><option>Retirada</option><option>Entrega</option></select></div>
+      <div class="f c6" id="endereco-f"><label for="f-end">Endereço de entrega</label><input id="f-end" name="endereco"></div>
 
-      <div class="f c2"><label>Modalidade</label><select name="modalidade"><option>Retirada</option><option>Entrega</option></select></div>
-      <div class="f c4"><label>Endereço de entrega</label><input name="endereco"></div>
-
-      <div class="f c2"><label>Total do pedido</label><div class="calc" id="calc-total">R$ 0,00</div></div>
-      <div class="f c2"><label>Valor já pago (R$)</label><input name="sinal" type="number" min="0" step="0.01"></div>
+      <h3 class="fsec">Pagamento e andamento</h3>
+      <div class="f c2"><label for="f-sinal">Valor já pago (R$)</label><input id="f-sinal" name="sinal" type="number" min="0" step="0.01" inputmode="decimal"></div>
       <div class="f c2"><label>Falta receber</label><div class="calc" id="calc-falta">R$ 0,00</div></div>
-
-      <div class="f c2"><label>Status</label><select name="status"></select></div>
-      <div class="f c4"><label>Observações</label><textarea name="obs" rows="1"></textarea></div>
+      <div class="f c2"><label for="f-st">Status</label><select id="f-st" name="status"></select></div>
+      <div class="f c4"><label for="f-obs">Observações</label><textarea id="f-obs" name="obs" rows="2"></textarea></div>
+      <div class="f c2"><label for="f-dped">Pedido feito em</label><input id="f-dped" name="dataPedido" type="date"></div>
     </form>
     <div class="modal-foot">
       <button class="btn danger" id="form-del" style="margin-right:auto;display:none">Excluir pedido</button>
@@ -419,12 +495,12 @@ const FECHADOS = ['Entregue', 'Cancelado'];
    "Total do Pedido" e "Valor Pago" aparecem só na 1ª linha de cada pedido (para as somas no Excel ficarem certas). */
 const XL_COLS = [
   ['id','Pedido'], ['cliente','Cliente'], ['telefone','Telefone'], ['produto','Produto'],
-  ['quantidade','Quantidade'], ['detalhes','Detalhes'], ['valorItem','Valor do Item'],
+  ['quantidade','Quantidade'], ['valorUnit','Valor Unitário'], ['detalhes','Detalhes'], ['valorItem','Valor do Item'],
   ['total','Total do Pedido'], ['sinal','Valor Pago'], ['dataPedido','Data do Pedido'],
   ['dataEntrega','Data de Entrega'], ['horario','Horário'], ['modalidade','Modalidade'],
   ['endereco','Endereço'], ['status','Status'], ['obs','Observações']
 ];
-const XL_DATE = ['dataPedido','dataEntrega'], XL_MONEY = ['valorItem','total','sinal'];
+const XL_DATE = ['dataPedido','dataEntrega'], XL_MONEY = ['valorUnit','valorItem','total','sinal'];
 
 const WD = ['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'];
 const WD_LONG = ['domingo','segunda-feira','terça-feira','quarta-feira','quinta-feira','sexta-feira','sábado'];
@@ -467,7 +543,7 @@ let pedidos = [];
 let editingId = null;
 let selDay = today();
 let stripStart = today();
-let sortKey = 'dataEntrega', sortDir = 1;
+let fStatus = '';
 
 /* ================= Excel ================= */
 const XL_EPOCH = Date.UTC(1899, 11, 30);
@@ -511,7 +587,7 @@ function toWorkbook(){
   const aoa = [XL_COLS.map(c => c[1])];
   [...pedidos].sort(byDelivery).forEach(p => p.itens.forEach((it, i) => {
     const row = { ...p, produto: it.produto, quantidade: Number(it.quantidade)||1, detalhes: it.detalhes||'',
-      valorItem: Number(it.valor)||0, total: i === 0 ? total(p) : '', sinal: i === 0 ? (Number(p.sinal)||0) : '' };
+      valorUnit: it.valor ? round2(unitOf(it)) : '', valorItem: Number(it.valor)||0, total: i === 0 ? total(p) : '', sinal: i === 0 ? (Number(p.sinal)||0) : '' };
     aoa.push(XL_COLS.map(([k]) => XL_DATE.includes(k) ? (row[k] ? ymdToSerial(row[k]) : '') : (row[k] ?? '')));
   }));
   const ws = XLSX.utils.aoa_to_sheet(aoa);
@@ -522,7 +598,7 @@ function toWorkbook(){
       if (XL_MONEY.includes(k)) cell.z = '"R$" #,##0.00';
     });
   }
-  ws['!cols'] = [10,22,16,22,11,50,13,15,12,13,14,9,11,28,12,50].map(w => ({wch:w}));
+  ws['!cols'] = [10,22,16,22,11,13,50,13,15,12,13,14,9,11,28,12,50].map(w => ({wch:w}));
   ws['!autofilter'] = { ref: XLSX.utils.encode_range({s:{r:0,c:0}, e:{r:aoa.length-1, c:XL_COLS.length-1}}) };
   const wb = XLSX.utils.book_new();
   XLSX.utils.book_append_sheet(wb, ws, 'Pedidos');
@@ -693,62 +769,125 @@ function renderDashboard(){
 
 /* ================= Render: Tabela ================= */
 function renderTable(){
-  const q = norm($('#q').value), fp = $('#f-prod').value, fs = $('#f-status').value, per = $('#f-periodo').value, t = today();
-  let rows = pedidos.filter(p => {
-    if (q && !norm([p.cliente,p.telefone,p.obs,p.endereco,...p.itens.map(it=>it.produto+' '+it.detalhes)].join(' ')).includes(q)) return false;
-    if (fp && !p.itens.some(it => it.produto === fp)) return false;
-    if (fs === '__abertos' ? !aberto(p) : (fs && p.status !== fs)) return false;
-    if (per === 'hoje' && p.dataEntrega !== t) return false;
-    if ((per === '7' || per === '30') && !(p.dataEntrega >= t && p.dataEntrega <= addDays(t, +per))) return false;
-    if (per === 'passado' && !(p.dataEntrega && p.dataEntrega < t)) return false;
-    if (per === 'semdata' && p.dataEntrega) return false;
-    return true;
-  });
+  const rows = pedidos.filter(p => passa(p));
+  const sk = $('#f-sort').value;
   rows.sort((a,b) => {
-    if (sortKey === 'dataEntrega') return byDelivery(a,b) * sortDir;
-    if (sortKey === 'total') return (total(a) - total(b)) * sortDir;
-    return String(a[sortKey]||'').localeCompare(String(b[sortKey]||''), 'pt-BR') * sortDir;
+    if (sk === 'cliente') return a.cliente.localeCompare(b.cliente, 'pt-BR') || byDelivery(a,b);
+    if (sk === 'total') return total(b) - total(a) || byDelivery(a,b);
+    if (sk === 'falta') return (aberto(b)?falta(b):0) - (aberto(a)?falta(a):0) || byDelivery(a,b);
+    return byDelivery(a,b);
   });
-  document.querySelectorAll('th[data-sort]').forEach(th => {
-    th.textContent = th.textContent.replace(/ [▲▼]$/, '') + (th.dataset.sort === sortKey ? (sortDir>0?' ▲':' ▼') : '');
-  });
-  $('#tbody').innerHTML = rows.map(p => `<tr>
-    <td style="white-space:nowrap"><b>${fmtDate(p.dataEntrega)}</b><br><span style="color:var(--muted);font-size:12px">${esc(p.horario||'')}</span></td>
-    <td><b>${esc(p.cliente)}</b><br><span style="color:var(--muted);font-size:12px">${esc(p.telefone)}</span></td>
-    <td><ul class="what">${p.itens.map(it => `<li>${itemLine(it)}${it.valor?` <span style="color:var(--muted)">· ${fmtMoney(it.valor)}</span>`:''}</li>`).join('')}</ul></td>
-    <td>${esc(p.modalidade)}</td>
-    <td class="num">${total(p)?fmtMoney(total(p)):'—'}</td>
-    <td class="num" style="${falta(p)>0&&aberto(p)?'color:var(--danger);font-weight:600':''}">${total(p)?fmtMoney(falta(p)):'—'}</td>
-    <td><span class="chip st-${STATUS.indexOf(p.status)}">${esc(p.status)}</span></td>
-    <td class="actions"><button class="btn small" data-edit="${p.id}">Editar</button> <button class="btn small danger" data-del="${p.id}">Excluir</button></td>
-  </tr>`).join('') || `<tr><td colspan="8"><div class="empty">Nenhum pedido encontrado.</div></td></tr>`;
-  $('#count-line').textContent = `${rows.length} de ${pedidos.length} pedido(s) · total ${fmtMoney(rows.filter(p=>p.status!=='Cancelado').reduce((s,p)=>s+total(p),0))}`;
+
+  // contagem por status (respeitando os outros filtros)
+  const base = pedidos.filter(p => passa(p, {semStatus:true}));
+  $('#f-status').innerHTML = [['', 'Todos', base.length], ['__abertos', 'Em aberto', base.filter(aberto).length],
+    ...STATUS.map(s => [s, s, base.filter(p => p.status === s).length])]
+    .map(([v, t, n]) => `<button type="button" data-st="${v}" class="${v === fStatus ? 'on' : ''}" aria-pressed="${v === fStatus}">${t}<span class="n">${n}</span></button>`).join('');
+
+  const vale = rows.filter(p => p.status !== 'Cancelado');
+  const tot = vale.reduce((s,p)=>s+total(p),0), pago = vale.reduce((s,p)=>s+Math.min(Number(p.sinal)||0, total(p)),0);
+  const filtrando = $('#q').value || $('#f-prod').value || $('#f-periodo').value || fStatus;
+  $('#summary').innerHTML = `
+    <span><b>${rows.length}</b>${rows.length === 1 ? 'pedido' : 'pedidos'}${rows.length !== pedidos.length ? ` de ${pedidos.length}` : ''}</span>
+    <span><b>${fmtMoney(tot)}</b>valor total</span>
+    <span><b>${fmtMoney(pago)}</b>já recebido</span>
+    <span class="due"><b>${fmtMoney(tot - pago)}</b>falta receber</span>
+    ${filtrando ? '<button type="button" class="link-btn clear" id="limpar">Limpar filtros</button>' : ''}`;
+
+  if (!rows.length){
+    $('#order-list').innerHTML = `<div class="empty" style="margin-top:18px">${pedidos.length ? 'Nenhum pedido com esses filtros.' : 'Nenhum pedido ainda. Use “+ Novo pedido” para incluir o primeiro.'}</div>`;
+    return;
+  }
+  if (sk !== 'data'){ $('#order-list').innerHTML = `<div class="day-group">${rows.map(orderHtml).join('')}</div>`; return; }
+  const grupos = [];
+  rows.forEach(p => { const g = grupos[grupos.length-1]; if (g && g.d === p.dataEntrega) g.ps.push(p); else grupos.push({ d: p.dataEntrega, ps: [p] }); });
+  $('#order-list').innerHTML = grupos.map(g => {
+    const soma = g.ps.filter(p=>p.status!=='Cancelado').reduce((s,p)=>s+total(p),0);
+    return `<section class="day-group">
+      <div class="day-head">${dayTitle(g.d)}<span class="sum">${g.ps.length} ${g.ps.length===1?'pedido':'pedidos'} · ${fmtMoney(soma)}</span></div>
+      ${g.ps.map(orderHtml).join('')}
+    </section>`;
+  }).join('');
+}
+
+function passa(p, o = {}){
+  const q = norm($('#q').value), fp = $('#f-prod').value, per = $('#f-periodo').value, t = today();
+  if (q && !norm([p.cliente,p.telefone,p.obs,p.endereco,...p.itens.map(it=>it.produto+' '+it.detalhes)].join(' ')).includes(q)) return false;
+  if (fp && !p.itens.some(it => it.produto === fp)) return false;
+  if (!o.semStatus && (fStatus === '__abertos' ? !aberto(p) : (fStatus && p.status !== fStatus))) return false;
+  if (per === 'hoje' && p.dataEntrega !== t) return false;
+  if ((per === '7' || per === '30') && !(p.dataEntrega >= t && p.dataEntrega <= addDays(t, +per))) return false;
+  if (per === 'passado' && !(p.dataEntrega && p.dataEntrega < t)) return false;
+  if (per === 'semdata' && p.dataEntrega) return false;
+  return true;
+}
+function dayTitle(d){
+  if (!d) return `<h3>Sem data de entrega</h3><span class="rel none">definir data</span>`;
+  const dt = parseYmd(d), t = today(), diff = Math.round((dt - parseYmd(t)) / 864e5);
+  const rel = diff === 0 ? '<span class="rel">Hoje</span>' : diff === 1 ? '<span class="rel">Amanhã</span>' : diff < 0 ? '<span class="rel late">Já passou</span>' : '';
+  return `<h3>${dt.getDate()} de ${MES[dt.getMonth()]}</h3><span class="wd">${WD_LONG[dt.getDay()]}${dt.getFullYear() !== parseYmd(t).getFullYear() ? ' · ' + dt.getFullYear() : ''}</span>${rel}`;
+}
+function unitOf(it){ const q = Number(it.quantidade)||1; return it.unitario != null && it.unitario !== '' ? Number(it.unitario) : (Number(it.valor)||0) / q; }
+function fmtQtd(n){ return (Number(n)||1).toLocaleString('pt-BR'); }
+function orderHtml(p){
+  const tot = total(p), pago = Number(p.sinal)||0, f = falta(p);
+  const pay = !tot ? '<span class="pay none">sem valor</span>'
+    : f <= 0 ? '<span class="pay ok">✓ Pago</span>'
+    : pago > 0 ? `<span class="pay due">Falta ${fmtMoney(f)}</span>` : `<span class="pay due">Nada pago ainda</span>`;
+  const wa = waLink(p.telefone);
+  const tel = p.telefone ? (wa ? `<a href="${wa}" target="_blank" rel="noopener">${esc(p.telefone)}</a>` : esc(p.telefone)) : '';
+  const quando = $('#f-sort').value === 'data' ? '' : `${p.dataEntrega ? fmtDate(p.dataEntrega).slice(0,5) : 'Sem data'} `;
+  return `<article class="order prod-${prodIdx(p)} ${aberto(p) ? '' : 'closed'}">
+    <div class="order-top">
+      <div class="o-when">${quando}${esc(p.horario) || (quando ? '' : '<span class="nt">sem horário</span>')}<small>${esc(p.modalidade)}</small></div>
+      <div class="o-who"><div class="name">${esc(p.cliente)}</div>
+        <div class="sub">${tel ? `<span>${tel}</span>` : ''}${p.modalidade === 'Entrega' && p.endereco ? `<span>📍 ${esc(p.endereco)}</span>` : ''}</div></div>
+      <div class="o-money"><div class="tot">${tot ? fmtMoney(tot) : '—'}</div>${pay}</div>
+      <div class="o-act">
+        <select class="status-select" data-id="${p.id}" aria-label="Status de ${esc(p.cliente)}">${STATUS.map(s=>`<option ${s===p.status?'selected':''}>${s}</option>`).join('')}</select>
+        <button class="btn small" data-edit="${p.id}">Editar</button>
+      </div>
+    </div>
+    <table class="items">
+      <thead><tr><th>Produto</th><th>Detalhes</th><th class="num">Qtd.</th><th class="num">Valor unit.</th><th class="num">Subtotal</th></tr></thead>
+      <tbody>${p.itens.map(it => `<tr>
+        <td class="prod">${esc(it.produto)}${(Number(it.quantidade)||1) > 1 ? `<span class="m-only">${fmtQtd(it.quantidade)}${it.valor ? ` × ${fmtMoney(unitOf(it))}` : ' un.'}</span>` : ''}</td>
+        <td class="det">${esc(it.detalhes)}</td>
+        <td class="num q">${fmtQtd(it.quantidade)}</td>
+        <td class="num u">${it.valor ? fmtMoney(unitOf(it)) : '—'}</td>
+        <td class="num s">${it.valor ? fmtMoney(it.valor) : '—'}</td>
+      </tr>`).join('')}</tbody>
+    </table>
+    ${p.obs ? `<div class="order-obs">Obs.: ${esc(p.obs)}</div>` : ''}
+  </article>`;
 }
 
 /* ================= Formulário ================= */
 const form = $('#form');
 form.status.innerHTML = STATUS.map(s=>`<option>${s}</option>`).join('');
 $('#f-prod').innerHTML += PRODUTOS.map(p=>`<option>${p}</option>`).join('');
-$('#f-status').innerHTML += STATUS.map(s=>`<option>${s}</option>`).join('');
 $('#f-periodo').insertAdjacentHTML('beforeend', '<option value="semdata">Sem data de entrega</option>');
 
 function itemRowHtml(it = {}){
   const extra = it.produto && !PRODUTOS.includes(it.produto) ? `<option selected>${esc(it.produto)}</option>` : '';
-  return `<div class="item-row">
+  const valor = Number(it.valor) || 0, unit = valor ? round2(unitOf(it)).toFixed(2) : '';
+  return `<div class="item-row" data-valor="${valor}">
     <select class="it-prod" aria-label="Produto">${PRODUTOS.map(p=>`<option ${p===it.produto?'selected':''}>${p}</option>`).join('')}${extra}</select>
-    <input class="it-qtd" type="number" min="1" step="1" value="${esc(it.quantidade ?? 1)}" aria-label="Quantidade">
-    <input class="it-det" placeholder="Ex.: com nozes, 30 coco + 30 tradicionais…" value="${esc(it.detalhes || '')}" aria-label="Detalhes">
-    <input class="it-val" type="number" min="0" step="0.01" placeholder="0,00" value="${it.valor ? esc(it.valor) : ''}" aria-label="Valor do item">
-    <button type="button" class="btn small danger it-del" title="Remover item">✕</button>
+    <input class="it-det" placeholder="Detalhes: sabor, tamanho, decoração…" value="${esc(it.detalhes || '')}" aria-label="Detalhes">
+    <label class="mini"><span>Qtd.</span><input class="it-qtd" type="number" min="1" step="1" inputmode="numeric" value="${esc(it.quantidade ?? 1)}" aria-label="Quantidade"></label>
+    <label class="mini"><span>Valor unit.</span><input class="it-unit" type="number" min="0" step="0.01" inputmode="decimal" placeholder="0,00" value="${unit}" aria-label="Valor unitário"></label>
+    <div class="mini sub"><span>Subtotal</span><div class="it-sub" aria-live="polite">${fmtMoney(valor)}</div></div>
+    <button type="button" class="btn small danger it-del" title="Remover item" aria-label="Remover item">✕</button>
   </div>`;
 }
+function round2(n){ return Math.round((Number(n)||0) * 100) / 100; }
 function addItem(it){ $('#items').insertAdjacentHTML('beforeend', itemRowHtml(it)); updCalc(); }
 function readItems(){
   return [...document.querySelectorAll('#items .item-row')].map(r => ({
     produto: r.querySelector('.it-prod').value,
     quantidade: Number(r.querySelector('.it-qtd').value) || 1,
     detalhes: r.querySelector('.it-det').value.trim(),
-    valor: Number(r.querySelector('.it-val').value) || 0
+    valor: Number(r.dataset.valor) || 0
   }));
 }
 function updCalc(){
@@ -757,7 +896,17 @@ function updCalc(){
   $('#calc-falta').textContent = fmtMoney(Math.max(0, tot - (+form.sinal.value||0)));
 }
 form.sinal.oninput = updCalc;
-$('#items').addEventListener('input', updCalc);
+$('#items').addEventListener('input', e => {
+  const r = e.target.closest('.item-row');
+  // quantidade ou valor unitário mudou → recalcula o subtotal do item
+  if (r && e.target.matches('.it-qtd,.it-unit')){
+    const q = Number(r.querySelector('.it-qtd').value) || 1, u = r.querySelector('.it-unit').value;
+    r.dataset.valor = u === '' ? 0 : round2(q * Number(u));
+    r.querySelector('.it-sub').textContent = fmtMoney(r.dataset.valor);
+  }
+  updCalc();
+});
+form.modalidade.onchange = () => { $('#endereco-f').hidden = form.modalidade.value !== 'Entrega'; };
 $('#items').addEventListener('click', e => {
   const b = e.target.closest('.it-del'); if (!b) return;
   if (document.querySelectorAll('#items .item-row').length > 1) b.closest('.item-row').remove();
@@ -775,6 +924,7 @@ function openForm(id){
   ['cliente','telefone','dataPedido','dataEntrega','horario','modalidade','endereco','sinal','status','obs'].forEach(k => form[k].value = p[k] ?? '');
   if (id && !p.sinal) form.sinal.value = '';
   $('#items').innerHTML = ''; p.itens.forEach(addItem);
+  form.modalidade.onchange();
   updCalc(); open('#ov-form'); setTimeout(()=>form.cliente.focus(), 50);
 }
 async function saveForm(){
@@ -834,11 +984,12 @@ document.querySelectorAll('nav button').forEach(b => b.onclick = () => {
   document.querySelectorAll('nav button').forEach(x => x.classList.toggle('active', x===b));
   document.querySelectorAll('.view').forEach(v => v.classList.toggle('active', v.id === 'view-'+b.dataset.view));
 });
-document.querySelectorAll('th[data-sort]').forEach(th => th.onclick = () => {
-  if (sortKey === th.dataset.sort) sortDir *= -1; else { sortKey = th.dataset.sort; sortDir = 1; }
-  renderTable();
+['#q','#f-prod','#f-periodo','#f-sort'].forEach(s => $(s).addEventListener('input', renderTable));
+$('#f-status').addEventListener('click', e => { const b = e.target.closest('[data-st]'); if (!b) return; fStatus = b.dataset.st; renderTable(); });
+$('#summary').addEventListener('click', e => {
+  if (!e.target.closest('#limpar')) return;
+  $('#q').value = $('#f-prod').value = $('#f-periodo').value = ''; fStatus = ''; renderTable();
 });
-['#q','#f-prod','#f-status','#f-periodo'].forEach(s => $(s).addEventListener('input', renderTable));
 
 $('#strip-prev').onclick = () => { stripStart = addDays(stripStart,-7); renderDashboard(); };
 $('#strip-next').onclick = () => { stripStart = addDays(stripStart, 7); renderDashboard(); };

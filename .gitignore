@@ -4,3 +4,5 @@
 *.csv
 .env*
 .vercel
+# Ferramentas locais de pré-visualização
+.claude/
