@@ -209,6 +209,34 @@
   .sab-row.sem{color:#B4535F}
   .prep-row.tot-row{border-top:2px solid var(--rose);border-bottom:0;margin-top:4px;padding-top:8px}
   .prep-row.tot-row .v{font-size:16px}
+  /* Para Produzir × Já Produzido */
+  .px-row{display:grid;grid-template-columns:minmax(0,1fr) 104px 124px;gap:4px 12px;align-items:center;padding:6px 0;border-bottom:1px dashed var(--line);font-size:13.5px}
+  .prep-sec .px-row:last-child{border-bottom:0}
+  .px-n .c{font-size:12px;color:var(--muted)}
+  .px-a,.px-f{text-align:right;font-variant-numeric:tabular-nums}
+  .px-a b,.px-f b{display:block;color:var(--choc);font-size:15px;font-weight:600}
+  .px-a small,.px-f small{display:block;font-size:11.5px;color:var(--muted);min-height:1px}
+  .px-f label{display:flex;align-items:center;justify-content:flex-end;gap:5px}
+  .px-f input{width:80px;text-align:right;border:1px solid var(--line);border-radius:10px;padding:5px 8px;background:#FFFBF8;font:inherit;font-size:14px;font-variant-numeric:tabular-nums;color:var(--choc)}
+  .px-f input:focus{outline:2px solid #FFD3DC;border-color:var(--pink);background:#fff}
+  .px-f label span{font-size:11.5px;color:var(--muted);width:16px;text-align:left}
+  .px-row.ok .px-a b{color:var(--sage)}
+  .px-row.ok .px-a b::before{content:"✓ ";font-size:12px}
+  .px-row.sem .px-n{color:#B4535F}
+  .px-h{border-bottom:2px solid var(--rose);padding:0 0 6px;margin-bottom:6px;font-size:11.5px;font-weight:700;color:var(--muted)}
+  .px-h span:not(.px-n){text-align:right}
+  .px-t{border-top:2px solid var(--rose);border-bottom:0;margin-top:2px;padding-top:8px}
+  .px-t .px-f{padding-right:21px}
+  .px-tot{border-top:2px solid var(--choc);border-bottom:0;margin-top:6px;padding-top:10px;font-weight:600;color:var(--choc)}
+  .px-tot .px-f{padding-right:21px}
+  .px-tot .px-semp{grid-column:1 / -1;font-weight:400}
+  @media (max-width:640px){
+    .px-row{grid-template-columns:1fr 1fr;gap:4px 10px}
+    .px-row>.px-n,.px-row>span:first-child{grid-column:1 / -1}
+    .px-h>.px-n{display:none}
+    .px-a{text-align:left}
+    .px-h span:nth-child(2){text-align:left}
+  }
   table.tb{width:100%;border-collapse:collapse;font-size:13.5px}
   .tb th{font-size:12px;font-weight:600;color:var(--muted);text-align:left;padding:6px 10px;border-bottom:2px solid var(--rose);white-space:nowrap}
   .tb td{padding:7px 10px;border-bottom:1px solid var(--line);vertical-align:top}
@@ -302,7 +330,7 @@
     .c2,.c3,.c4,.c6{grid-column:span 2}
     .brand .tag{display:none}
   }
-  @media (max-width:360px){ header nav{gap:2px} header nav button{font-size:11.5px;padding:7px 0;letter-spacing:-.1px} }
+  @media (max-width:360px){ header nav{gap:2px} header nav button{font-size:10.5px;padding:7px 0;letter-spacing:-.2px} }
   /* Pedido em passos */
   #form.wz{display:block}
   .wz-nav{list-style:none;margin:0 0 18px;padding:0;display:grid;grid-template-columns:repeat(4,1fr);gap:6px;counter-reset:none}
@@ -343,7 +371,7 @@
     #btn-novo{order:2;margin-left:auto;padding:7px 14px;font-size:13px}
     #btn-sair{order:3}
     nav{order:4;flex:1 1 100%;min-width:0}
-    nav button{flex:1 1 0;min-width:0;padding:7px 2px;font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    nav button{flex:1 1 auto;min-width:0;padding:7px 3px;font-size:12px;letter-spacing:-.15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
     .excel-pill,#btn-excel,#btn-voz{display:none}
     header .spacer{display:none}
     main{padding:16px 12px 50px}
@@ -448,8 +476,9 @@
   }
 
   @media (min-width:641px) and (max-width:1400px){
-    header{gap:14px}
-    nav button{padding:7px 13px}
+    header{gap:10px}
+    nav button{padding:7px 11px}
+    #sync-label{display:none}
   }
 
   /* Aba Produtos */
@@ -470,6 +499,19 @@
   .pd-g b{font-weight:600}
   .pd-uso{font-size:11.5px;color:var(--sage);font-weight:600}
   .pd-ajuda{font-size:12px;color:var(--muted);margin:0}
+  .rc-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:10px}
+  .rc-item{display:flex;flex-direction:column;gap:8px;background:#FFFDFB;border:1px solid var(--line);border-left:5px solid var(--sage);border-radius:14px;padding:12px 14px}
+  .rc-item.vazio{border-left-color:var(--pink)}
+  .rc-nome{font-family:var(--title);font-weight:700;font-size:16px;color:var(--choc)}
+  .rc-comp{margin:0;padding-left:18px;font-size:12.5px;color:var(--muted);line-height:1.5}
+  .rc-campos{display:flex;flex-direction:column;gap:6px}
+  .rc-campo{display:flex;align-items:center;gap:10px;font-size:13px}
+  .rc-campo>span:first-child{flex:1;min-width:0}
+  .rc-in{display:flex;align-items:center;gap:5px}
+  .rc-in input{width:90px;text-align:right;border:1px solid var(--line);border-radius:10px;padding:6px 8px;background:#fff;font:inherit;font-size:14px;color:var(--choc);font-variant-numeric:tabular-nums}
+  .rc-in input:focus{outline:2px solid #FFD3DC;border-color:var(--pink)}
+  .rc-in i{font-style:normal;font-size:12px;color:var(--muted)}
+  .rc-dica{margin:0;font-size:12px;color:var(--muted)}
   .f.pd-ativo{flex-direction:row;align-items:center;gap:8px;font-size:13.5px}
   .f.pd-ativo input{width:auto}
   #pd-grupos{display:flex;flex-direction:column;gap:12px}
@@ -505,6 +547,7 @@
     <button data-view="pedidos">Pedidos</button>
     <button data-view="producao">Produção</button>
     <button data-view="produtos">Produtos</button>
+    <button data-view="receitas">Receitas</button>
   </nav>
   <div class="spacer"></div>
   <div class="excel-pill"><span class="dot" id="sync-dot"></span><span id="sync-label">Conectando…</span></div>
@@ -640,7 +683,8 @@
         <div id="pr-produtos"></div>
       </div>
       <div class="card">
-        <div class="card-head"><h2>Para preparar</h2><span class="muted">pela receita de cada produto</span></div>
+        <div class="card-head"><h2>Para Produzir</h2><span class="muted">pela receita, já descontado o que foi feito</span>
+          <div class="spacer"></div><button class="btn small ghost no-print" id="pr-zerar" type="button" title="Zerar todas as quantidades de Já Produzido">Zerar Já Produzido</button></div>
         <div id="pr-preparar"></div>
       </div>
     </div>
@@ -671,6 +715,15 @@
       </div>
       <input type="search" id="pd-q" class="pd-busca" placeholder="Buscar produto ou opção…">
       <div id="pd-lista"></div>
+    </div>
+  </section>
+
+  <!-- RECEITAS -->
+  <section class="view" id="view-receitas">
+    <div class="card">
+      <div class="card-head"><h2>Receitas</h2><span class="muted">peso final de cada produto, usado na soma em gramas da Produção</span></div>
+      <p class="pd-ajuda">Digite o peso de uma unidade pronta. Nos bolos, o peso é por tamanho. Salva sozinho.</p>
+      <div id="rc-lista"></div>
     </div>
   </section>
 </main>
@@ -991,13 +1044,13 @@ function fromRow(r){
 }
 function setSync(state, text){
   $('#sync-dot').className = 'dot' + (state === 'on' ? ' on' : state === 'err' ? ' err' : '');
-  $('#sync-label').textContent = text;
+  $('#sync-label').textContent = text; $('.excel-pill').title = text;
 }
 function syncOk(){ setSync('on', `${pedidos.length} pedido(s) · salvo online`); }
 function showError(msg){ $('#erro-texto').textContent = '⚠️ ' + msg; $('#erro-banner').classList.remove('hidden'); setSync('err', 'Erro de conexão'); }
 async function loadAll(){
   setSync('', 'Carregando…');
-  const [{ data, error }, prods] = await Promise.all([sb.from('pedidos').select('*'), sb.from('produtos').select('*')]);
+  const [{ data, error }, prods] = await Promise.all([sb.from('pedidos').select('*'), sb.from('produtos').select('*'), carregarFeito()]);
   if (error){ showError('Não consegui carregar os pedidos (' + error.message + ').'); return false; }
   if (prods.error) toast('Não consegui carregar a lista de produtos: ' + prods.error.message, true);
   else { CATALOGO = prods.data.map(p => ({ ...p, dados: p.dados || {} })); ordenarCatalogo(); }
@@ -1031,7 +1084,7 @@ async function replaceAll(novos){
 }
 
 /* ================= Render: Dashboard ================= */
-function render(){ atualizarListaProdutos(); renderDashboard(); renderTable(); if (typeof renderProducao === "function") renderProducao(); if (typeof renderProdutos === "function") renderProdutos(); }
+function render(){ atualizarListaProdutos(); renderDashboard(); renderTable(); if (typeof renderProducao === "function") renderProducao(); if (typeof renderProdutos === "function") renderProdutos(); if (typeof renderReceitas === "function") renderReceitas(); }
 
 function diasAte(d){ return Math.round((parseYmd(d) - parseYmd(today())) / 864e5); }
 function quandoTxt(d){ const n = diasAte(d); return n === 0 ? 'hoje' : n === 1 ? 'amanhã' : n > 1 ? `em ${n} dias` : `há ${-n} dias`; }
@@ -1716,7 +1769,9 @@ function calcularProducao(lista){
         const di = detalheItem(it);
         const k = it.produto === 'Outros bolos' && !/^bolo/i.test(det) ? 'Bolo ' + (det ? det.charAt(0).toLowerCase() + det.slice(1) : '')
                 : LEGADO.includes(it.produto) || it.produto === 'Outros' ? (det || it.produto) : [it.produto, di].filter(Boolean).join(' — ');
-        outrosDoces.set(k, (outrosDoces.get(k) || 0) + q);
+        const od = outrosDoces.get(k) || { q: 0, g: 0, semPeso: 0 }, pg = pesoItem(it);
+        od.q += q; if (pg) od.g += pg * q; else od.semPeso += q;
+        outrosDoces.set(k, od);
         d.outros.push(`${fmtN(q)} ${k}`);
       }
     });
@@ -1743,7 +1798,7 @@ function renderProducao(){
 
   if (!lista.length){
     const vazio = `<div class="empty">Nenhum pedido para produzir neste período.</div>`;
-    ['#pr-produtos', '#pr-preparar', '#pr-sabores', '#pr-dias'].forEach(s => $(s).innerHTML = vazio);
+    ['#pr-produtos', '#pr-sabores', '#pr-dias'].forEach(s => $(s).innerHTML = vazio);
   } else {
     // produtos vendidos
     $('#pr-produtos').innerHTML = PRODUTOS.filter(n => r.prods.get(n)?.qtd).map((nome, i) => {
@@ -1754,28 +1809,6 @@ function renderProducao(){
         ${p.qtd ? `<ul>${dets.map(([d, q]) => `<li><b>${fmtN(q)}</b><span>${esc(d)}</span></li>`).join('')}</ul>` : ''}</div>`;
     }).join('');
 
-    // para preparar
-    const linha = (nome, valor, extra = '') => `<div class="prep-row"><span>${nome}${extra ? `<div class="c">${extra}</div>` : ''}</span><span class="v">${valor}</span></div>`;
-    const c = n => r.comp.get(n) || { q: 0 };
-    const nT = r.prods.get('Torre de Brigadeiros')?.qtd || 0, nG = r.prods.get('Guirlanda de Brownie')?.qtd || 0, nB = r.prods.get('Bolo de Creme Brûlée')?.qtd || 0;
-    const brT = r.sabores.reduce((a, s) => a + s.torre, 0), brG = r.sabores.reduce((a, s) => a + s.guirlanda, 0), brA = r.sabores.reduce((a, s) => a + s.avulso, 0);
-    const origem = s => [s.torre && `${fmtN(s.torre)} p/ torres`, s.guirlanda && `${fmtN(s.guirlanda)} p/ guirlandas`, s.avulso && `${fmtN(s.avulso)} avulsos`].filter(Boolean).join(' · ');
-    const maxS = Math.max(1, ...r.sabores.map(s => s.torre + s.guirlanda + s.avulso));
-    let html = totBrig ? `<div class="prep-sec" style="--c:var(--p1)"><h3>Brigadeiros por sabor</h3>
-      ${r.sabores.map(s => { const t = s.torre + s.guirlanda + s.avulso;
-        return `<div class="prep-row sab-row${s.sabor === 'Sabor não informado' ? ' sem' : ''}"><span>${esc(s.sabor)}<div class="c">${origem(s)}</div><i class="sab-bar" style="width:${Math.round(t / maxS * 100)}%"></i></span><span class="v">${fmtN(t)}</span></div>`; }).join('')}
-      <div class="prep-row tot-row"><span><b>Total de brigadeiros</b><div class="c">${[brT && `${fmtN(brT)} para ${plural(nT, 'torre', 'torres')}`, brG && `${fmtN(brG)} para ${plural(nG, 'guirlanda', 'guirlandas')}`, brA && `${fmtN(brA)} avulsos`].filter(Boolean).join(' · ')}</div></span><span class="v">${fmtN(totBrig)}</span></div></div>` : '';
-    if (nG) html += `<div class="prep-sec" style="--c:var(--p2)"><h3>Guirlandas de brownie</h3>
-      ${linha('Brownie (base)', fmtN(c('Brownie (base da guirlanda)').q) + ' un')}
-      ${linha('Fruta', fmtPeso(c('Fruta').q), [...r.frutas].map(([d, q]) => `${fmtN(q)}× ${esc(d)}`).join(' · '))}
-      ${linha('Cobertura de chocolate', fmtPeso(c('Cobertura de chocolate').q))}</div>`;
-    if (nB) html += `<div class="prep-sec" style="--c:var(--p3)"><h3>Bolos de creme brûlée</h3>
-      ${linha('Massa de bolo', fmtN(c('Massa de bolo').q) + ' un')}
-      ${linha('Creme brûlée', fmtPeso(c('Creme brûlée').q))}
-      ${linha('Redução de morango', fmtPeso(c('Redução de morango').q))}</div>`;
-    if (r.outrosDoces.size) html += `<div class="prep-sec" style="--c:var(--p4)"><h3>Outros doces e bolos</h3>
-      ${[...r.outrosDoces].sort((a, b) => b[1] - a[1]).map(([d, q]) => linha(esc(d), fmtN(q) + ' un')).join('')}</div>`;
-    $('#pr-preparar').innerHTML = html;
 
     // sabores
     const z = v => v ? fmtN(v) : '<span class="zero">–</span>';
@@ -1798,6 +1831,8 @@ function renderProducao(){
     </table></div>` + (semData ? `<div class="pr-aviso">${plural(semData, 'pedido está', 'pedidos estão')} sem data de entrega.</div>` : '');
   }
 
+  renderParaProduzir(r);
+
   // receitas
   $('#pr-receitas').innerHTML = `<div class="rc">
     <div><h3>Torre de Brigadeiros</h3><ul><li>60 brigadeiros</li><li>Até 2 sabores (50% / 50%)</li></ul></div>
@@ -1806,6 +1841,120 @@ function renderProducao(){
     <div><h3>Brigadeiro gourmet</h3><ul><li>Contados pela quantidade do pedido</li><li>Sabores marcados no pedido, divididos igualmente</li><li>Pedidos antigos: sabores lidos dos detalhes</li></ul></div>
   </div>`;
 }
+/* ===== Para Produzir × Já Produzido ===== */
+let FEITO = {};                       // chave → quantidade já produzida (tabela producao_feita)
+let pxLinhas = new Map(), pxSecs = [], pxPendente = false;
+function pesoBrigadeiro(){
+  const b = CATALOGO.find(p => Number(p.dados?.brigadeiros) === 1 && Number(p.dados?.peso) > 0); if (b) return Number(b.dados.peso);
+  const t = CATALOGO.find(p => Number(p.dados?.brigadeiros) > 1 && Number(p.dados?.peso) > 0 && !RECEITAS[p.nome]?.itens);
+  return t ? Number(t.dados.peso) / Number(t.dados.brigadeiros) : null;
+}
+/* peso final de 1 unidade do item: peso da opção escolhida (ex.: tamanho do bolo) ou do produto */
+function pesoItem(it){
+  const cp = produtoPorNome(it.produto); if (!cp) return null;
+  for (const g of cp.dados?.grupos || []){
+    const sel = it.opcoes?.[g.nome] || [];
+    for (const o of g.opcoes || []) if (Number(o.peso) > 0 && sel.includes(o.nome)) return Number(o.peso);
+  }
+  return Number(cp.dados?.peso) > 0 ? Number(cp.dados.peso) : null;
+}
+function linhasParaProduzir(r){
+  const secs = [], pb = pesoBrigadeiro();
+  const nT = r.prods.get('Torre de Brigadeiros')?.qtd || 0, nG = r.prods.get('Guirlanda de Brownie')?.qtd || 0, nB = r.prods.get('Bolo de Creme Brûlée')?.qtd || 0;
+  const origem = s => [s.torre && `${fmtN(s.torre)} p/ torres`, s.guirlanda && `${fmtN(s.guirlanda)} p/ guirlandas`, s.avulso && `${fmtN(s.avulso)} avulsos`].filter(Boolean).join(' · ');
+  const sobras = pref => Object.keys(FEITO).filter(k => k.startsWith(pref) && FEITO[k] > 0);
+  // brigadeiros por sabor (inclui sabores já produzidos que não estão mais nos pedidos)
+  const brig = r.sabores.map(s => ({ chave: 'brig:' + s.sabor, nome: esc(s.sabor), extra: origem(s), need: s.torre + s.guirlanda + s.avulso, un: 'un', gUn: pb, sem: s.sabor === 'Sabor não informado' }));
+  sobras('brig:').forEach(k => { if (!brig.some(x => x.chave === k)) brig.push({ chave: k, nome: esc(k.slice(5)), extra: 'não está nos pedidos do período', need: 0, un: 'un', gUn: pb }); });
+  if (brig.length) secs.push({ titulo: 'Brigadeiros por sabor', cor: 1, linhas: brig, total: 'Total de brigadeiros', barra: true });
+  const comp = (nome, rotulo, un, extra = '') => ({ chave: 'comp:' + nome, nome: rotulo, extra, need: (r.comp.get(nome) || { q: 0 }).q, un, gUn: un === 'g' ? 1 : null });
+  if (nG) secs.push({ titulo: 'Guirlandas de brownie', cor: 2, linhas: [
+    comp('Brownie (base da guirlanda)', 'Brownie (base)', 'un'),
+    comp('Fruta', 'Fruta', 'g', [...r.frutas].map(([d, q]) => `${fmtN(q)}× ${esc(d)}`).join(' · ')),
+    comp('Cobertura de chocolate', 'Cobertura de chocolate', 'g')] });
+  if (nB) secs.push({ titulo: 'Bolos de creme brûlée', cor: 3, linhas: [
+    comp('Massa de bolo', 'Massa de bolo', 'un'), comp('Creme brûlée', 'Creme brûlée', 'g'), comp('Redução de morango', 'Redução de morango', 'g')] });
+  const doces = [...r.outrosDoces].sort((a, b) => b[1].q - a[1].q)
+    .map(([d, o]) => ({ chave: 'doce:' + d, nome: esc(d), need: o.q, un: 'un', gUn: o.semPeso ? null : o.g / o.q }));
+  sobras('doce:').forEach(k => { if (!doces.some(x => x.chave === k)) doces.push({ chave: k, nome: esc(k.slice(5)), extra: 'não está nos pedidos do período', need: 0, un: 'un', gUn: null }); });
+  if (doces.length) secs.push({ titulo: 'Outros doces e bolos', cor: 4, linhas: doces });
+  return secs;
+}
+const pxFeito = l => Math.max(0, Number(FEITO[l.chave]) || 0);
+const pxFalta = l => Math.max(0, l.need - pxFeito(l));
+const pxQtd = (l, v) => l.un === 'g' ? fmtPeso(Math.round(v)) : fmtN(v);
+const pxG = (l, v) => l.un === 'g' || !v ? '' : l.gUn ? fmtPeso(Math.round(v * l.gUn)) : (v ? 'sem peso' : '');
+function pxColA(l){ const f = pxFalta(l); return `<b>${pxQtd(l, f)}</b><small>${pxG(l, f)}</small>`; }
+function pxLinhaHtml(l, barra, max){
+  const f = pxFeito(l);
+  return `<div class="px-row${pxFalta(l) === 0 ? ' ok' : ''}${l.sem ? ' sem' : ''}" data-px="${esc(l.chave)}">
+    <div class="px-n">${l.nome}${l.extra ? `<div class="c">${l.extra}</div>` : ''}${barra ? `<i class="sab-bar" style="width:${Math.round(l.need / max * 100)}%"></i>` : ''}</div>
+    <div class="px-a">${pxColA(l)}</div>
+    <div class="px-f"><label><input type="number" min="0" step="1" inputmode="numeric" data-feito="${esc(l.chave)}" value="${f || ''}" placeholder="0" aria-label="Já produzido: ${esc(l.chave.replace(/^\w+:/, ''))}"><span>${l.un}</span></label><small class="px-fg">${pxG(l, f)}</small></div>
+  </div>`;
+}
+function pxTotalSec(s){
+  const need = s.linhas.reduce((a, l) => a + pxFalta(l), 0), feito = s.linhas.reduce((a, l) => a + pxFeito(l), 0);
+  const g = fn => s.linhas.every(l => l.gUn) ? fmtPeso(Math.round(s.linhas.reduce((a, l) => a + fn(l) * l.gUn, 0))) : '';
+  return `<div class="px-n"><b>${s.total}</b></div><div class="px-a"><b>${fmtN(need)}</b><small>${g(pxFalta)}</small></div><div class="px-f"><b>${fmtN(feito)}</b><small>${g(pxFeito)}</small></div>`;
+}
+function pxResumo(){
+  let gA = 0, gF = 0, sem = 0;
+  pxLinhas.forEach(l => { if (l.gUn){ gA += pxFalta(l) * l.gUn; gF += pxFeito(l) * l.gUn; } else if (pxFalta(l)) sem++; });
+  return `<span>Total em gramas</span><span class="px-a"><b>${fmtPeso(Math.round(gA))}</b><small>para produzir</small></span><span class="px-f"><b>${fmtPeso(Math.round(gF))}</b><small>já produzido</small></span>`
+    + (sem ? `<div class="c px-semp">${plural(sem, 'item sem peso final cadastrado não entra', 'itens sem peso final cadastrado não entram')} na soma. Cadastre na aba Receitas.</div>` : '');
+}
+function renderParaProduzir(r){
+  const el = $('#pr-preparar');
+  if (el.contains(document.activeElement) && document.activeElement.matches('[data-feito]')){ pxPendente = true; return; }
+  const secs = linhasParaProduzir(r);
+  pxLinhas = new Map(secs.flatMap(s => s.linhas.map(l => [l.chave, l])));
+  pxSecs = secs;
+  if (!secs.length){ el.innerHTML = `<div class="empty">Nenhum pedido para produzir neste período.</div>`; return; }
+  el.innerHTML = `<div class="px-row px-h"><span class="px-n"></span><span>Para Produzir</span><span>Já Produzido</span></div>`
+    + secs.map((s, i) => { const max = Math.max(1, ...s.linhas.map(l => l.need));
+      return `<div class="prep-sec" style="--c:var(--p${s.cor})"><h3>${s.titulo}</h3>${s.linhas.map(l => pxLinhaHtml(l, s.barra, max)).join('')}
+        ${s.total ? `<div class="px-row px-t" data-sec="${i}">${pxTotalSec(s)}</div>` : ''}</div>`; }).join('')
+    + `<div class="px-row px-tot" id="px-tot">${pxResumo()}</div>`;
+}
+const pxTimers = {};
+function salvarFeito(chave, qtd){
+  clearTimeout(pxTimers[chave]);
+  pxTimers[chave] = setTimeout(async () => {
+    const { error } = qtd > 0
+      ? await sb.from('producao_feita').upsert({ chave, qtd, atualizado_em: new Date().toISOString() })
+      : await sb.from('producao_feita').delete().eq('chave', chave);
+    if (error) toast('Não consegui salvar o “já produzido”: ' + error.message, true);
+  }, 600);
+}
+async function carregarFeito(){
+  const { data, error } = await sb.from('producao_feita').select('chave,qtd');
+  if (error){ toast('Não consegui carregar o “já produzido”: ' + error.message, true); return; }
+  FEITO = Object.fromEntries(data.map(x => [x.chave, Number(x.qtd) || 0]));
+}
+$('#pr-preparar').addEventListener('input', e => {
+  const inp = e.target.closest('[data-feito]'); if (!inp) return;
+  const k = inp.dataset.feito, l = pxLinhas.get(k); if (!l) return;
+  const v = Math.max(0, Number(inp.value) || 0);
+  FEITO[k] = v; if (!v) delete FEITO[k];
+  const row = inp.closest('.px-row');
+  row.querySelector('.px-a').innerHTML = pxColA(l);
+  row.querySelector('.px-fg').textContent = pxG(l, v);
+  row.classList.toggle('ok', pxFalta(l) === 0);
+  pxSecs.forEach((s, i) => { const t = $(`#pr-preparar [data-sec="${i}"]`); if (t) t.innerHTML = pxTotalSec(s); });
+  $('#px-tot').innerHTML = pxResumo();
+  salvarFeito(k, v);
+});
+$('#pr-preparar').addEventListener('focusout', () => setTimeout(() => {
+  if (pxPendente && !$('#pr-preparar').contains(document.activeElement)){ pxPendente = false; renderProducao(); }
+}, 0));
+$('#pr-zerar').onclick = async () => {
+  if (!Object.keys(FEITO).length) return toast('Nada marcado como já produzido');
+  if (!confirm('Zerar todas as quantidades de “Já Produzido”?\n\nUse quando os pedidos dessa produção já foram entregues.')) return;
+  const { error } = await sb.from('producao_feita').delete().neq('chave', '');
+  if (error) return toast('Não consegui zerar: ' + error.message, true);
+  FEITO = {}; renderProducao(); toast('“Já Produzido” zerado');
+};
 $('#pr-periodo').addEventListener('click', e => {
   const b = e.target.closest('[data-p]'); if (!b) return;
   prPeriodo = b.dataset.p;
@@ -1816,6 +1965,59 @@ $('#pr-periodo').addEventListener('click', e => {
 });
 ['#pr-de', '#pr-ate', '#pr-prontos'].forEach(s => $(s).addEventListener('change', renderProducao));
 $('#pr-print').onclick = () => window.print();
+
+/* ================= Receitas (peso final de cada produto) ================= */
+const ehTamanho = g => /tamanho/i.test(g.nome || '');
+function composicao(p){
+  const rc = RECEITAS[p.nome], d = p.dados || {}, out = [];
+  if (Number(d.brigadeiros) > 1) out.push(`${fmtN(d.brigadeiros)} brigadeiros${rc?.saborFixo ? ' (' + rc.saborFixo.toLowerCase() + ')' : ''}`);
+  (rc?.itens || []).forEach(([n, q, un]) => out.push(un === 'g' ? `${fmtPeso(q)} de ${n.charAt(0).toLowerCase() + n.slice(1)}` : `${fmtN(q)} ${n.charAt(0).toLowerCase() + n.slice(1)}`));
+  return out;
+}
+function rcCampo(id, grupo, opcao, valor, rotulo){
+  return `<label class="rc-campo"><span>${rotulo}</span><span class="rc-in"><input type="number" min="0" step="1" inputmode="numeric" value="${valor || ''}" placeholder="—"
+    data-rc="${esc(id)}"${grupo ? ` data-g="${esc(grupo)}" data-o="${esc(opcao)}"` : ''}><i>g</i></span></label>`;
+}
+function renderReceitas(){
+  const el = $('#rc-lista'); if (!el) return;
+  if (el.contains(document.activeElement) && document.activeElement.matches('input')){ renderReceitas._pend = true; return; }
+  const ativos = CATALOGO.filter(p => p.ativo !== false && p.nome !== 'Outros');
+  if (!ativos.length){ el.innerHTML = `<div class="empty">Nenhum produto cadastrado. Inclua produtos na aba Produtos.</div>`; return; }
+  const pb = pesoBrigadeiro();
+  const cats = [...new Set(ativos.map(p => p.categoria || 'Outros'))];
+  el.innerHTML = cats.map(c => `<h3 class="pd-cat">${esc(c)}</h3><div class="rc-grid">${ativos.filter(p => (p.categoria || 'Outros') === c).map(p => {
+    const d = p.dados || {}, tam = (d.grupos || []).find(ehTamanho), comp = composicao(p);
+    const un = d.unidade && d.unidade !== 'un' ? d.unidade : 'unidade';
+    const dica = Number(d.brigadeiros) > 1 && pb && !RECEITAS[p.nome]?.itens ? `<p class="rc-dica">${fmtN(d.brigadeiros)} × ${fmtPeso(Math.round(pb))} = ${fmtPeso(Math.round(d.brigadeiros * pb))}</p>` : '';
+    return `<div class="rc-item${(tam ? tam.opcoes.some(o => o.peso) : d.peso) ? '' : ' vazio'}">
+      <div class="rc-top"><span class="rc-nome">${esc(p.nome)}</span></div>
+      ${comp.length ? `<ul class="rc-comp">${comp.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : ''}
+      <div class="rc-campos">${tam ? tam.opcoes.map(o => rcCampo(p.id, tam.nome, o.nome, o.peso, `Peso final · ${esc(o.nome)}`)).join('')
+        : rcCampo(p.id, '', '', d.peso, `Peso final por ${esc(un)}`)}</div>${dica}
+    </div>`; }).join('')}</div>`).join('');
+}
+const rcTimers = {};
+$('#rc-lista').addEventListener('input', e => {
+  const inp = e.target.closest('[data-rc]'); if (!inp) return;
+  const p = CATALOGO.find(x => x.id === inp.dataset.rc); if (!p) return;
+  const v = Math.max(0, Math.round(Number(inp.value) || 0));
+  const dados = structuredClone(p.dados || {});
+  if (inp.dataset.g){
+    const o = (dados.grupos || []).find(g => g.nome === inp.dataset.g)?.opcoes?.find(o => o.nome === inp.dataset.o);
+    if (o){ if (v) o.peso = v; else delete o.peso; }
+  } else { if (v) dados.peso = v; else delete dados.peso; }
+  p.dados = dados;
+  inp.closest('.rc-item').classList.toggle('vazio', !inp.closest('.rc-item').querySelector('input:not(:placeholder-shown)'));
+  clearTimeout(rcTimers[p.id]);
+  rcTimers[p.id] = setTimeout(async () => {
+    const { error } = await sb.from('produtos').update({ dados: p.dados, atualizado_em: new Date().toISOString() }).eq('id', p.id);
+    if (error) return toast('Não consegui salvar o peso: ' + error.message, true);
+    toast(`Peso de ${p.nome} salvo`); renderProducao();
+  }, 700);
+});
+$('#rc-lista').addEventListener('focusout', () => setTimeout(() => {
+  if (renderReceitas._pend && !$('#rc-lista').contains(document.activeElement)){ renderReceitas._pend = false; renderReceitas(); }
+}, 0));
 
 /* ================= Ditado por voz (regras, sem serviço externo) ================= */
 const semAcento = s => [...s].map(c => c.normalize('NFD')[0]).join('');
@@ -2206,6 +2408,9 @@ async function salvarProduto(){
   const dados = { ...(antigo?.dados || {}), descricao: $('#pd-desc').value.trim(), preco: Number($('#pd-preco').value) || 0,
     unidade: $('#pd-un').value.trim() || 'un', minimo: Number($('#pd-min').value) || 1, brigadeiros: Number($('#pd-brig').value) || 0, grupos: lerGruposEditor() };
   if (!dados.brigadeiros) delete dados.brigadeiros;
+  // mantém o peso final de cada opção (cadastrado na aba Receitas)
+  dados.grupos.forEach(g => { const vg = (antigo?.dados?.grupos || []).find(x => x.nome === g.nome);
+    g.opcoes.forEach(o => { const vo = vg?.opcoes?.find(x => x.nome === o.nome); if (vo?.peso) o.peso = vo.peso; }); });
   const row = { nome, categoria: $('#pd-cat').value.trim(), ativo: $('#pd-ativo').checked, dados, atualizado_em: new Date().toISOString(),
     ordem: antigo ? antigo.ordem : Math.max(0, ...CATALOGO.map(p => p.ordem || 0)) + 10 };
   if (antigo) row.id = antigo.id;
@@ -2537,6 +2742,7 @@ async function enterApp(){
     realtime = sb.channel('pedidos-mudancas')
       .on('postgres_changes', { event: '*', schema: 'public', table: 'pedidos' }, () => { clearTimeout(enterApp._t); enterApp._t = setTimeout(loadAll, 500); })
       .on('postgres_changes', { event: '*', schema: 'public', table: 'produtos' }, () => { clearTimeout(enterApp._t); enterApp._t = setTimeout(loadAll, 500); })
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'producao_feita' }, () => { clearTimeout(enterApp._f); enterApp._f = setTimeout(async () => { await carregarFeito(); renderProducao(); }, 800); })
       .subscribe();
   }
 }
