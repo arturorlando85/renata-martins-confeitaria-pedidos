@@ -367,15 +367,21 @@
   .item-row select:focus,.item-row input:focus{outline:2px solid #FFD3DC;border-color:var(--pink)}
   .item-row .mini{display:contents}
   .item-row .mini span{display:none}
-  .it-sab{grid-column:1 / -1;display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;padding:2px 0 6px}
-  .it-sab .lbl{font-size:12.5px;font-weight:600;color:var(--choc);margin-right:2px}
+  .it-opc{grid-column:1 / -1;display:flex;flex-direction:column;gap:6px;padding:2px 0 6px}
+  .it-opc:empty{display:none}
+  .og{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px}
+  .og .lbl{font-size:12.5px;font-weight:600;color:var(--choc);margin-right:2px;min-width:60px}
+  .op-sec{flex-basis:100%;font-size:11.5px;color:var(--muted);font-weight:600;margin-top:2px}
+  .sab-op small{font-weight:400;color:var(--muted);font-size:11.5px}
+  .op-desc{font-size:12px;color:var(--muted);line-height:1.4}
+  .op-desc.falta{color:#B4535F}
   .sab-op{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:999px;padding:5px 12px 5px 9px;background:#FFFBF8;cursor:pointer;font-size:13.5px;user-select:none}
   .item-row .sab-op input{width:16px;height:16px;padding:0;margin:0;accent-color:var(--choc);cursor:pointer}
   .sab-op:has(input:checked){background:var(--peach);border-color:var(--choc);font-weight:600}
   .sab-op:has(input:focus-visible){outline:2px solid var(--pink)}
   .sab-op.off{opacity:.45;cursor:not-allowed}
   .sab-info{font-size:12.5px;color:var(--muted)}
-  .it-sab.falta .sab-info{color:#B4535F}
+  .og.falta .sab-info{color:#B4535F}
   .it-qtd,.it-unit{text-align:right}
   .it-sub{font-weight:600;color:var(--choc);font-variant-numeric:tabular-nums;padding-right:4px;white-space:nowrap}
   .it-del{padding:5px 0!important}
@@ -396,6 +402,54 @@
     .it-sub{padding:7px 4px}
     .items-foot .tot{padding-right:0}
   }
+
+  @media (min-width:641px) and (max-width:1400px){
+    header{gap:14px}
+    nav button{padding:7px 13px}
+  }
+
+  /* Aba Produtos */
+  .pd-busca{width:100%;max-width:360px;border:1px solid var(--line);border-radius:999px;padding:8px 14px;background:#FFFBF8;margin:4px 0 4px}
+  .pd-cat{font-size:15px;margin:18px 0 8px;color:var(--choc)}
+  .pd-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:10px}
+  .pd-item{display:flex;flex-direction:column;gap:6px;text-align:left;font:inherit;color:inherit;background:#FFFDFB;border:1px solid var(--line);border-left:5px solid var(--sage);border-radius:14px;padding:12px 14px;cursor:pointer}
+  .pd-item:hover{border-color:var(--rose);border-left-color:var(--pink)}
+  .pd-item:focus-visible{outline:2px solid var(--pink)}
+  .pd-item.inativo{opacity:.6;border-left-color:var(--line)}
+  .pd-top{display:flex;gap:10px;align-items:baseline}
+  .pd-nome{font-family:var(--title);font-weight:700;font-size:16px;color:var(--choc)}
+  .pd-preco{margin-left:auto;font-size:12.5px;font-weight:600;color:var(--choc);white-space:nowrap}
+  .pd-tag{align-self:flex-start;font-size:11.5px;background:var(--line);border-radius:999px;padding:2px 9px;color:var(--muted)}
+  .pd-desc{font-size:12.5px;color:var(--muted);line-height:1.4}
+  .pd-gs{display:flex;flex-wrap:wrap;gap:5px}
+  .pd-g{font-size:11.5px;background:var(--peach);border-radius:999px;padding:2px 9px;color:var(--choc)}
+  .pd-g b{font-weight:600}
+  .pd-uso{font-size:11.5px;color:var(--sage);font-weight:600}
+  .pd-ajuda{font-size:12px;color:var(--muted);margin:0}
+  .f.pd-ativo{flex-direction:row;align-items:center;gap:8px;font-size:13.5px}
+  .f.pd-ativo input{width:auto}
+  #pd-grupos{display:flex;flex-direction:column;gap:12px}
+  .pd-grupo{border:1px solid var(--line);border-radius:14px;padding:12px;background:#FFFDFB;display:flex;flex-direction:column;gap:8px;align-items:flex-start}
+  .pd-gh{display:grid;grid-template-columns:1fr 120px 100px 34px;gap:8px;align-items:end;width:100%}
+  .pd-gh label{display:flex;flex-direction:column;gap:3px;font-size:12px;color:var(--muted)}
+  .pd-gflags{display:flex;flex-wrap:wrap;gap:4px 18px;font-size:12.5px}
+  .pd-gflags label{display:flex;gap:6px;align-items:center}
+  .pd-oh,.pd-op{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr) 82px 76px minmax(0,1.6fr) 34px;gap:6px;width:100%;align-items:center}
+  .pd-oh span{font-size:11.5px;color:var(--muted)}
+  .pd-ops{display:flex;flex-direction:column;gap:5px;width:100%}
+  .pd-grupo input:not([type=checkbox]){border:1px solid var(--line);border-radius:10px;padding:6px 8px;background:#fff;width:100%;min-width:0;font-size:13px}
+  .pd-grupo input:focus{outline:2px solid #FFD3DC;border-color:var(--pink)}
+  .pd-grupo .btn.small.danger{padding:5px 0}
+  @media (max-width:640px){
+    .pd-grid{grid-template-columns:1fr}
+    .pd-gh{grid-template-columns:1fr 1fr 34px}
+    .pd-gh .pd-gn{grid-column:1 / -1}
+    .pd-oh{display:none}
+    .pd-op{grid-template-columns:1fr 1fr 34px;border-bottom:1px dashed var(--line);padding-bottom:6px}
+    .pd-op .o-nome{grid-column:1 / 3}
+    .pd-op .o-del{grid-column:3;grid-row:1}
+    .pd-op .o-desc{grid-column:1 / -1}
+  }
 </style>
 </head>
 <body>
@@ -406,6 +460,7 @@
     <button data-view="dashboard" class="active">Dashboard</button>
     <button data-view="pedidos">Pedidos</button>
     <button data-view="producao">Produção</button>
+    <button data-view="produtos">Produtos</button>
   </nav>
   <div class="spacer"></div>
   <div class="excel-pill"><span class="dot" id="sync-dot"></span><span id="sync-label">Conectando…</span></div>
@@ -561,7 +616,47 @@
       <div id="pr-receitas"></div>
     </div>
   </section>
+
+  <!-- PRODUTOS -->
+  <section class="view" id="view-produtos">
+    <div class="card">
+      <div class="card-head">
+        <h2>Produtos</h2><span class="muted">o que aparece para escolher nos pedidos</span>
+        <div class="spacer"></div>
+        <button class="btn primary small" id="pd-novo">+ Novo produto</button>
+      </div>
+      <input type="search" id="pd-q" class="pd-busca" placeholder="Buscar produto ou opção…">
+      <div id="pd-lista"></div>
+    </div>
+  </section>
 </main>
+
+<!-- Modal produto -->
+<div class="overlay" id="ov-prod">
+  <div class="modal">
+    <h2 id="pd-title">Novo produto</h2>
+    <form id="pd-form" class="form" autocomplete="off">
+      <div class="f c4"><label for="pd-nome">Nome *</label><input id="pd-nome" required></div>
+      <div class="f c2"><label for="pd-cat">Categoria</label><input id="pd-cat" list="pd-cats" placeholder="Ex.: Bolos"><datalist id="pd-cats"></datalist></div>
+      <div class="f c2"><label for="pd-preco">Preço base (R$)</label><input id="pd-preco" type="number" min="0" step="0.01" inputmode="decimal" placeholder="0,00"></div>
+      <div class="f c2"><label for="pd-un">Vendido por</label><input id="pd-un" list="pd-uns" placeholder="un"><datalist id="pd-uns"><option>un</option><option>torre</option><option>bolo</option><option>kit</option><option>caixa</option></datalist></div>
+      <div class="f c2"><label for="pd-min">Quantidade mínima</label><input id="pd-min" type="number" min="1" step="1" inputmode="numeric"></div>
+      <div class="f c4"><label for="pd-desc">Descrição</label><textarea id="pd-desc" rows="2" placeholder="Aparece no pedido, embaixo das opções"></textarea></div>
+      <div class="f c2"><label for="pd-brig">Brigadeiros por unidade</label><input id="pd-brig" type="number" min="0" step="1" inputmode="numeric" placeholder="0"><small class="pd-ajuda">Usado na aba Produção</small></div>
+      <label class="f c6 pd-ativo"><input type="checkbox" id="pd-ativo" checked> Mostrar este produto nos pedidos</label>
+
+      <h3 class="fsec">Opções para marcar no pedido</h3>
+      <p class="pd-ajuda c6">Cada grupo vira uma linha de caixinhas no pedido (ex.: Sabor, Tamanho, Massa). O <b>preço</b> de uma opção substitui o preço base; o <b>adicional</b> soma a ele.</p>
+      <div id="pd-grupos" class="c6"></div>
+      <div class="c6"><button type="button" class="btn small" id="pd-add-grupo">+ Adicionar grupo de opções</button></div>
+    </form>
+    <div class="modal-foot">
+      <button class="btn danger" id="pd-del" style="margin-right:auto">Excluir produto</button>
+      <button class="btn" data-close>Cancelar</button>
+      <button class="btn primary" id="pd-save">Salvar produto</button>
+    </div>
+  </div>
+</div>
 
 <!-- Modal pedido -->
 <div class="overlay" id="ov-form">
@@ -648,7 +743,8 @@
 
 <script>
 /* ================= Configuração ================= */
-const PRODUTOS = ['Torre de Brigadeiros', 'Guirlanda de Brownie', 'Bolo de Creme Brûlée', 'Brigadeiros e doces', 'Outros bolos'];
+/* Lista de produtos: vem da aba Produtos (banco); inclui nomes antigos ainda usados em pedidos */
+let PRODUTOS = ['Torre de Brigadeiros', 'Guirlanda de Brownie', 'Bolo de Creme Brûlée', 'Brigadeiros e doces', 'Outros bolos'];
 /* Banco de dados (Supabase). Esta chave é pública por natureza: quem protege os pedidos é o login + as regras do banco. */
 const SB_URL = 'https://hfiposxwmysriuptohit.supabase.co';
 const SB_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImhmaXBvc3h3bXlzcml1cHRvaGl0Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY1ODU4MTcsImV4cCI6MjExMjE2MTgxN30.VDBa_7sDv3FD2nZnM_-ZYr8R08Cya8VNtgMvoGObOrk';
@@ -682,7 +778,7 @@ function fmtMoney(v){ return (Number(v)||0).toLocaleString('pt-BR',{style:'curre
 function total(p){ return (p.itens||[]).reduce((s,it)=>s+(Number(it.valor)||0),0); }
 function falta(p){ return Math.max(0, total(p) - (Number(p.sinal)||0)); }
 function aberto(p){ return !FECHADOS.includes(p.status); }
-function prodIdx(p){ return Math.max(0, PRODUTOS.indexOf(p.itens?.[0]?.produto)); }
+function prodIdx(p){ return Math.max(0, PRODUTOS.indexOf(p.itens?.[0]?.produto)) % 5; }
 function uid(){ return 'P' + Date.now().toString(36) + Math.random().toString(36).slice(2,6); }
 function byDelivery(a,b){ return (a.dataEntrega||'9999').localeCompare(b.dataEntrega||'9999') || (a.horario||'99').localeCompare(b.horario||'99'); }
 function waLink(tel){ const n = String(tel||'').replace(/\D/g,''); if(n.length < 10) return ''; return 'https://wa.me/' + (n.length <= 11 ? '55'+n : n); }
@@ -739,6 +835,8 @@ function parseMoneyCell(v){
 const norm = s => String(s||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().replace(/[^a-z]/g,'');
 function matchProduto(v){
   const n = norm(v);
+  const doCatalogo = CATALOGO.find(p => norm(p.nome) === n); if (doCatalogo) return doCatalogo.nome;
+  if (LEGADO.some(l => norm(l) === n)) return LEGADO.find(l => norm(l) === n);
   if (n.includes('torre')) return PRODUTOS[0];
   if (n.includes('guirlanda')) return PRODUTOS[1];
   if (n.includes('brulee') || n.includes('brule')) return PRODUTOS[2];
@@ -796,7 +894,7 @@ function fromWorkbook(wb){
     if (g('produto') !== '' || g('detalhes') !== '' || g('valorItem') !== '')
     {
       const it = { produto: matchProduto(g('produto')), quantidade: Number(g('quantidade')) || 1, detalhes: String(g('detalhes')).trim(), valor: parseMoneyCell(g('valorItem')) };
-      if (it.produto === TORRE){ const x = inferirSabores(it.detalhes); if (x.sabores.length){ it.sabores = x.sabores; it.detalhes = x.resto; } }
+      const x = inferirOpcoes(it.produto, it.detalhes); if (Object.keys(x.opcoes).length){ it.opcoes = x.opcoes; it.detalhes = x.resto; }
       p.itens.push(it);
     }
   });
@@ -821,8 +919,10 @@ function syncOk(){ setSync('on', `${pedidos.length} pedido(s) · salvo online`);
 function showError(msg){ $('#erro-texto').textContent = '⚠️ ' + msg; $('#erro-banner').classList.remove('hidden'); setSync('err', 'Erro de conexão'); }
 async function loadAll(){
   setSync('', 'Carregando…');
-  const { data, error } = await sb.from('pedidos').select('*');
+  const [{ data, error }, prods] = await Promise.all([sb.from('pedidos').select('*'), sb.from('produtos').select('*')]);
   if (error){ showError('Não consegui carregar os pedidos (' + error.message + ').'); return false; }
+  if (prods.error) toast('Não consegui carregar a lista de produtos: ' + prods.error.message, true);
+  else { CATALOGO = prods.data.map(p => ({ ...p, dados: p.dados || {} })); ordenarCatalogo(); }
   pedidos = data.map(fromRow);
   $('#erro-banner').classList.add('hidden');
   syncOk(); render();
@@ -852,7 +952,7 @@ async function replaceAll(novos){
 }
 
 /* ================= Render: Dashboard ================= */
-function render(){ renderDashboard(); renderTable(); if (typeof renderProducao === "function") renderProducao(); }
+function render(){ atualizarListaProdutos(); renderDashboard(); renderTable(); if (typeof renderProducao === "function") renderProducao(); if (typeof renderProdutos === "function") renderProdutos(); }
 
 function diasAte(d){ return Math.round((parseYmd(d) - parseYmd(today())) / 864e5); }
 function quandoTxt(d){ const n = diasAte(d); return n === 0 ? 'hoje' : n === 1 ? 'amanhã' : n > 1 ? `em ${n} dias` : `há ${-n} dias`; }
@@ -936,7 +1036,7 @@ function renderDashboard(){
     $('#prep').hidden = !porProd.size;
     $('#prep').innerHTML = porProd.size ? `<h3>Para produzir</h3><div class="prep-grid">${ordem.map(nome => {
       const g = porProd.get(nome), i = Math.max(0, PRODUTOS.indexOf(nome));
-      return `<div class="prep-prod" style="--c:var(--p${i+1})"><div class="pn">${esc(nome)}<b>${fmtQtd(g.total)}</b></div>
+      return `<div class="prep-prod" style="--c:var(--p${i % 5 + 1})"><div class="pn">${esc(nome)}<b>${fmtQtd(g.total)}</b></div>
         <ul>${[...g.det].map(([d,q]) => `<li><b>${fmtQtd(q)}</b><span>${esc(d)}</span></li>`).join('')}</ul></div>`;
     }).join('')}</div>` : '';
     box.innerHTML = list.map(p => orderHtml(p, false)).join('');
@@ -963,9 +1063,9 @@ function renderDashboard(){
     const its = abertos.flatMap(p => p.itens.filter(it => it.produto === nome));
     return { nome, i, nPed: abertos.filter(p => p.itens.some(it => it.produto === nome)).length,
       un: its.reduce((s,it)=>s+(Number(it.quantidade)||1),0), v: its.reduce((s,it)=>s+(Number(it.valor)||0),0) };
-  });
+  }).filter(p => p.nPed);
   const maxP = Math.max(1, ...prods.map(p => p.v));
-  $('#prod-summary').innerHTML = prods.map(p => `<div class="prod-card" style="--c:var(--p${p.i+1})"><div class="prod-swatch" style="background:var(--c)"></div>
+  $('#prod-summary').innerHTML = (prods.length ? '' : '<div class="empty">Nenhum pedido em aberto.</div>') + prods.map(p => `<div class="prod-card" style="--c:var(--p${p.i % 5 + 1})"><div class="prod-swatch" style="background:var(--c)"></div>
       <div class="info"><div class="name">${p.nome}</div><div class="nums">${plural(p.nPed, 'pedido', 'pedidos')} · ${fmtMoney(p.v)}</div>
         <div class="bar"><i style="width:${Math.round(p.v / maxP * 100)}%"></i></div></div>
       <div class="big">${fmtQtd(p.un)}<small>${p.un === 1 ? 'unidade' : 'unidades'}</small></div></div>`).join('');
@@ -1078,74 +1178,199 @@ function orderHtml(p, comData){
 /* ================= Formulário ================= */
 const form = $('#form');
 form.status.innerHTML = STATUS.map(s=>`<option>${s}</option>`).join('');
-$('#f-prod').innerHTML += PRODUTOS.map(p=>`<option>${p}</option>`).join('');
 $('#f-periodo').insertAdjacentHTML('beforeend', '<option value="semdata">Sem data de entrega</option>');
 
-/* Sabores da torre: 1 marcado = 100%; 2 marcados = 50% de cada */
-const SABORES_TORRE = ['Tradicional', 'Coco', '70% cacau'];
+/* ================= Catálogo de produtos (aba Produtos) ================= */
+/* CATALOGO: [{ id, nome, categoria, ordem, ativo, dados: { descricao, preco, unidade, minimo, brigadeiros, saborFixo,
+     grupos: [{ nome, min, max, dividir, sabor, opcoes: [{ nome, secao, preco, adicional, descricao }] }] } }]
+   - opção com "preco" substitui o preço base (ex.: tamanho do bolo, sabor do brigadeiro)
+   - "adicional" soma ao preço da unidade; em grupo "dividir" (torre meio a meio) entra proporcional */
+let CATALOGO = [];
 const TORRE = 'Torre de Brigadeiros';
-function textoSabores(s){ return !s || !s.length ? '' : s.length === 1 ? `100% ${s[0]}` : s.map(x => `50% ${x}`).join(' + '); }
-function detalheItem(it){ return [textoSabores(it.produto === TORRE && it.sabores), it.detalhes].filter(Boolean).join(' · '); }
-/* Pedidos antigos / ditado: tira os sabores de dentro dos detalhes ("30 coco + 30 tradicionais", "Torre de coco") */
-function inferirSabores(det){
-  const txt = String(det || '');
-  const parens = [...txt.matchAll(/\(([^)]*)\)/g)].map(m => m[1].trim()).filter(Boolean);
-  const partes = txt.replace(/\([^)]*\)/g, ' ').replace(/^\s*sabores?\s*:\s*/i, '').split(/\s*(?:\+|·|,|;|\be\b|&)\s*/i).map(s => s.trim()).filter(Boolean);
-  const achados = [], sobras = [];
-  let pctOk = true;
-  partes.forEach(p => {
-    const pct = /^\d+\s*%/.test(p);
-    const orig = nomeSabor(p.replace(/^\d+\s*%?\s*(?:x\s*)?/i, ''));
-    const nome = semAcento(orig.toLowerCase());
-    let cauda = '';
-    const s = nome && SABORES_TORRE.find(f => {
-      const ks = f === '70% cacau' ? ['70% cacau', 'cacau 70%', 'cacau', '70 cacau'] : [semAcento(f.toLowerCase())];
-      return ks.some(k => {
-        if (nome === k) return true;
-        if (nome.startsWith(k + ' ')){ cauda = orig.slice(k.length).trim(); return true; }   // "coco com flores"
-        return false;
-      });
-    });
-    if (s){ if (!achados.includes(s)) achados.push(s); if (cauda) parens.push(cauda); }
-    else { sobras.push(p); if (pct) pctOk = false; }
+const LEGADO = ['Torre de Brigadeiros', 'Guirlanda de Brownie', 'Bolo de Creme Brûlée', 'Brigadeiros e doces', 'Outros bolos'];
+function produtoPorNome(n){ return CATALOGO.find(p => p.nome === n) || null; }
+function gruposDe(n){ return produtoPorNome(n)?.dados?.grupos || []; }
+function ordenarCatalogo(){ CATALOGO.sort((a, b) => (a.ordem || 0) - (b.ordem || 0) || a.nome.localeCompare(b.nome)); }
+function atualizarListaProdutos(){
+  const nomes = CATALOGO.filter(p => p.ativo).map(p => p.nome);
+  const usados = new Set(pedidos.flatMap(p => p.itens.map(it => it.produto)).filter(Boolean));
+  (CATALOGO.length ? [...usados] : [...LEGADO, ...usados]).forEach(n => { if (!nomes.includes(n)) nomes.push(n); });
+  PRODUTOS = nomes;
+  const f = $('#f-prod'), v = f.value;
+  f.innerHTML = '<option value="">Todos os produtos</option>' + PRODUTOS.map(p => `<option>${esc(p)}</option>`).join('');
+  f.value = PRODUTOS.includes(v) ? v : '';
+}
+function selectProdutoHtml(nome){
+  const opt = n => `<option ${n === nome ? 'selected' : ''}>${esc(n)}</option>`;
+  const ativos = CATALOGO.filter(p => p.ativo || p.nome === nome);
+  if (!ativos.length) return [...new Set([...LEGADO, nome].filter(Boolean))].map(opt).join('');
+  const cats = new Map();
+  ativos.forEach(p => { const c = p.categoria || 'Outros'; cats.set(c, [...(cats.get(c) || []), p.nome]); });
+  const fora = nome && !ativos.some(p => p.nome === nome) ? `<optgroup label="Nome antigo">${opt(nome)}</optgroup>` : '';
+  return [...cats].map(([c, ns]) => `<optgroup label="${esc(c)}">${ns.map(opt).join('')}</optgroup>`).join('') + fora;
+}
+
+/* opções marcadas no item: { "Sabor": ["Coco","Tradicional"], "Tamanho": ["15 cm"] } (pedidos da versão anterior: it.sabores da torre) */
+function opcoesDoItem(it){
+  if (it.opcoes && Object.keys(it.opcoes).length) return it.opcoes;
+  if (Array.isArray(it.sabores) && it.sabores.length) return { Sabor: it.sabores.map(s => /cacau/i.test(s) ? 'Meio amargo' : s) };
+  return {};
+}
+const GRUPO_SEM_ROTULO = /^(sabor(es)?|tamanho|cobertura)$/i;
+function unidadesDoItem(it){ return (Number(it.quantidade) || 1) * (Number(produtoPorNome(it.produto)?.dados?.brigadeiros) || 1); }
+function textoOpcoes(it){
+  const op = opcoesDoItem(it), grupos = gruposDe(it.produto);
+  const nomesG = [...grupos.map(g => g.nome), ...Object.keys(op).filter(k => !grupos.some(g => g.nome === k))];
+  return nomesG.filter(g => op[g]?.length).map(gn => {
+    const g = grupos.find(x => x.nome === gn) || { dividir: gn === 'Sabor' && it.produto === TORRE }, sel = op[gn];
+    const un = it.produto === TORRE && !produtoPorNome(TORRE) ? (Number(it.quantidade) || 1) * 60 : unidadesDoItem(it);
+    const t = g.dividir && sel.length > 1 && un % sel.length === 0 ? sel.map(s => `${un / sel.length} ${s}`).join(' + ')
+            : sel.join(g.dividir ? ' + ' : ', ');
+    return GRUPO_SEM_ROTULO.test(gn) ? t : `${gn.replace(/\s*\(.*\)\s*$/, '')}: ${t}`;
+  }).join(' · ');
+}
+function detalheItem(it){ return [textoOpcoes(it), it.detalhes].filter(Boolean).join(' · '); }
+/* sabores de brigadeiro do item (para a Produção) */
+function saboresDoItem(it){
+  const op = opcoesDoItem(it), gs = gruposDe(it.produto);
+  const g = gs.find(x => x.sabor) || (it.produto === TORRE ? { nome: 'Sabor' } : null);
+  return g ? (op[g.nome] || []) : [];
+}
+
+function precoSugerido(nome, op){
+  const prod = produtoPorNome(nome); if (!prod) return null;
+  let base = Number(prod.dados?.preco) || 0, add = 0;
+  (prod.dados?.grupos || []).forEach(g => {
+    const sel = (op[g.nome] || []).map(n => g.opcoes.find(o => o.nome === n)).filter(Boolean);
+    if (!sel.length) return;
+    const comPreco = sel.filter(o => o.preco !== undefined && o.preco !== null && o.preco !== '');
+    if (comPreco.length) base = g.dividir ? comPreco.reduce((a, o) => a + Number(o.preco), 0) / comPreco.length : Math.max(...comPreco.map(o => Number(o.preco)));
+    add += sel.reduce((a, o) => a + (Number(o.adicional) || 0), 0) / (g.dividir ? sel.length : 1);
   });
-  if (!achados.length || achados.length > 2) return { sabores: [], resto: txt };
-  if (!sobras.length) return { sabores: achados, resto: parens.join(' · ') };
-  // formato da planilha: "50% Tradicional + 50% Coco · decoração"
-  if (pctOk && /^\s*(?:sabores?\s*:\s*)?\d+\s*%/i.test(txt)) return { sabores: achados, resto: [...sobras, ...parens].join(' · ') };
-  return { sabores: [], resto: txt };   // texto misturado (ex.: sabor que não está na lista): não arrisca
+  const v = round2(base + add);
+  return v > 0 ? v : null;
 }
-function saboresTorre(it){ return Array.isArray(it.sabores) && it.sabores.length ? it.sabores : inferirSabores(it.detalhes).sabores; }
-function saboresHtml(sel){
-  return `<div class="it-sab"><span class="lbl">Sabores</span>${SABORES_TORRE.map(s => `<label class="sab-op"><input type="checkbox" value="${esc(s)}" ${sel.includes(s) ? 'checked' : ''}><span>${esc(s)}</span></label>`).join('')}<span class="sab-info"></span></div>`;
+
+/* Lê as opções escritas nos detalhes (pedidos antigos, ditado, planilha): "30 coco + 30 tradicionais", "Torre de coco com flores",
+   "15 cm · Camafeu · Massa: Baunilha". Se sobrar texto que não dá para entender, não marca nada (não arrisca). */
+const ALIAS = { 'meio amargo': ['70% cacau', 'cacau 70%', '70 cacau', 'chocolate 70%'], 'tradicional': ['tradicionais'] };
+function inferirOpcoes(nome, det){
+  const grupos = gruposDe(nome), txt = String(det || '');
+  const nada = { opcoes: {}, resto: txt };
+  if (!grupos.length || !txt.trim()) return nada;
+  const parens = [...txt.matchAll(/\(([^)]*)\)/g)].map(m => m[1].trim()).filter(Boolean);
+  let s = txt.replace(/\([^)]*\)/g, ' ');
+  let estruturado = /^\s*\d+\s*%/.test(s);
+  grupos.forEach(g => { const re = new RegExp('(^|[\\s·,;])' + g.nome.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '\\s*:', 'gi'); if (re.test(s)){ estruturado = true; s = s.replace(re, '$1 '); } });
+  s = s.replace(/^\s*sabores?\s*:\s*/i, '');
+  const achadas = [];                                  // índice → { g, o }
+  const termos = [];
+  grupos.forEach(g => g.opcoes.forEach(o => [o.nome, ...(ALIAS[semAcento(o.nome.toLowerCase())] || [])].forEach(t => termos.push({ t: semAcento(t.toLowerCase()), g, o }))));
+  termos.sort((a, b) => b.t.length - a.t.length);
+  termos.forEach(({ t, g, o }) => {
+    let n = semAcento(s.toLowerCase()), i = 0;
+    while ((i = n.indexOf(t, i)) >= 0){
+      const antes = n[i - 1], depois = n[i + t.length];
+      if ((antes && /[a-z0-9]/.test(antes)) || (depois && /[a-z]/.test(depois))){ i += t.length; continue; }
+      const k = achadas.push({ g, o }) - 1, ph = `\u0001${k}\u0002`;
+      s = s.slice(0, i) + ph + s.slice(i + t.length); n = semAcento(s.toLowerCase()); i += ph.length;
+    }
+  });
+  if (!achadas.length) return nada;
+  const op = {}, sobras = [], caudas = [];
+  const LIGA = new Set(['torre', 'torres', 'brigadeiro', 'brigadeiros', 'brigadeirinho', 'brigadeirinhos', 'brig', 'docinho', 'docinhos', 'de', 'do', 'da', 'dos', 'das',
+    'sabor', 'sabores', 'com', 'e', 'um', 'uma', 'unidade', 'unidades', 'un', 'x', 'cada', 'sendo', 'metade', 'meio', 'a', 'o',
+    ...grupos.flatMap(g => semAcento(g.nome.toLowerCase()).split(/[^a-z]+/))]);
+  const sobra = t => t.split(/[\s.,:;%()+-]+/).filter(w => w && !/^\d+$/.test(w) && !LIGA.has(semAcento(w.toLowerCase()))).length > 0;
+  s.split(/\s*(?:\+|·|,|;|\be\b|&)\s*/i).map(x => x.trim()).filter(Boolean).forEach(seg => {
+    const phs = [...seg.matchAll(/\u0001(\d+)\u0002/g)];
+    if (!phs.length){
+      if (sobra(seg)){ sobras.push(seg); if (/^\d+\s*%/.test(seg)) estruturado = true; }
+      return;
+    }
+    phs.forEach(m => { const { g, o } = achadas[+m[1]]; op[g.nome] = op[g.nome] || []; if (!op[g.nome].includes(o.nome)) op[g.nome].push(o.nome); });
+    const pre = seg.slice(0, phs[0].index).trim();
+    const ult = phs[phs.length - 1], pos = seg.slice(ult.index + ult[0].length).replace(/^[\s.,:;-]+/, '').trim();
+    if (sobra(pre)) caudas.push(pre);
+    if (sobra(pos)) caudas.push(pos);
+  });
+  if (grupos.some(g => (op[g.nome] || []).length > (g.max || 99))) return nada;
+  if (!sobras.length) return { opcoes: op, resto: [...caudas, ...parens].join(' · ') };
+  if (estruturado) return { opcoes: op, resto: [...sobras, ...caudas, ...parens].join(' · ') };
+  return nada;
 }
-function atualizaSabores(r){
-  const box = r.querySelector('.it-sab'); if (!box) return;
-  const torre = r.querySelector('.it-prod').value === TORRE;
-  box.hidden = !torre;
-  const marc = [...box.querySelectorAll('input:checked')].map(i => i.value);
-  box.querySelectorAll('input').forEach(i => { i.disabled = !i.checked && marc.length >= 2; i.closest('.sab-op').classList.toggle('off', i.disabled); });
-  box.querySelector('.sab-info').textContent = marc.length === 1 ? '100% ' + marc[0] : marc.length === 2 ? '50% de cada' : 'marque 1 sabor (100%) ou 2 (50% cada)';
-  box.classList.toggle('falta', torre && !marc.length);
+
+/* ----- formulário: opções do item como checkboxes ----- */
+function opcoesHtml(nome, op){
+  const d = produtoPorNome(nome)?.dados; if (!d) return '';
+  const gs = (d.grupos || []).map(g => {
+    let secao = null;
+    const pills = (g.opcoes || []).map(o => {
+      const sec = o.secao && o.secao !== secao ? `<span class="op-sec">${esc(o.secao)}</span>` : ''; if (o.secao) secao = o.secao;
+      const preco = o.secao ? '' : Number(o.preco) ? ` <small>${fmtMoney(o.preco)}</small>` : Number(o.adicional) ? ` <small>+${fmtMoney(o.adicional)}</small>` : '';
+      return `${sec}<label class="sab-op"${o.descricao ? ` title="${esc(o.descricao)}"` : ''}><input type="checkbox" value="${esc(o.nome)}" ${(op[g.nome] || []).includes(o.nome) ? 'checked' : ''}><span>${esc(o.nome)}${preco}</span></label>`;
+    }).join('');
+    return `<div class="og" data-g="${esc(g.nome)}" data-min="${Number(g.min) || 0}" data-max="${Number(g.max) || 99}"><span class="lbl">${esc(g.nome)}</span>${pills}<span class="sab-info"></span></div>`;
+  }).join('');
+  const un = d.unidade && d.unidade !== 'un' ? d.unidade : 'unidades';
+  const info = [d.descricao, Number(d.minimo) > 1 && !/m[ií]nim/i.test(d.descricao || '') ? `Mínimo: ${d.minimo} ${un}` : ''].filter(Boolean).join(' · ');
+  return gs + (info ? `<div class="op-desc">${esc(info)}</div>` : '');
+}
+function lerOpcoes(r){
+  const op = {};
+  r.querySelectorAll('.og').forEach(b => { const v = [...b.querySelectorAll('input:checked')].map(i => i.value); if (v.length) op[b.dataset.g] = v; });
+  return op;
+}
+function atualizaOpcoes(r){
+  const nome = r.querySelector('.it-prod').value, prod = produtoPorNome(nome), q = Number(r.querySelector('.it-qtd').value) || 1;
+  const un = q * (Number(prod?.dados?.brigadeiros) || 1);
+  r.querySelectorAll('.og').forEach(box => {
+    const max = +box.dataset.max, min = +box.dataset.min;
+    const g = gruposDe(nome).find(x => x.nome === box.dataset.g) || {};
+    const marc = [...box.querySelectorAll('input:checked')].map(i => i.value);
+    box.querySelectorAll('input').forEach(i => { i.disabled = max > 1 && !i.checked && marc.length >= max; i.closest('.sab-op').classList.toggle('off', i.disabled); });
+    box.querySelector('.sab-info').textContent = marc.length
+      ? (g.dividir && marc.length > 1 ? (un % marc.length === 0 ? `${un / marc.length} de cada` : 'dividido igualmente') : '')
+      : min ? (max === 1 ? 'escolha 1' : `escolha ${min === max ? max : min > 1 ? `de ${min} a ${max}` : `até ${max}`}`)
+      : max > 1 && max < 99 ? `opcional · até ${max}` : 'opcional';
+    box.classList.toggle('falta', min > 0 && marc.length < min);
+  });
+  const desc = r.querySelector('.op-desc');
+  if (desc) desc.classList.toggle('falta', Number(prod?.dados?.minimo) > q);
+}
+function calcSub(r){
+  const q = Number(r.querySelector('.it-qtd').value) || 1, u = r.querySelector('.it-unit').value;
+  r.dataset.valor = u === '' ? 0 : round2(q * Number(u));
+  r.querySelector('.it-sub').textContent = fmtMoney(r.dataset.valor);
+}
+function aplicarPreco(r){
+  const p = precoSugerido(r.querySelector('.it-prod').value, lerOpcoes(r));
+  if (p != null){ r.querySelector('.it-unit').value = p.toFixed(2); calcSub(r); }
 }
 
 function itemRowHtml(it = {}){
-  const extra = it.produto && !PRODUTOS.includes(it.produto) ? `<option selected>${esc(it.produto)}</option>` : '';
+  const nome = it.produto || PRODUTOS[0] || '';
   const valor = Number(it.valor) || 0, unit = valor ? round2(unitOf(it)).toFixed(2) : '';
-  let sab = Array.isArray(it.sabores) ? it.sabores : [], det = it.detalhes || '';
-  if (it.produto === TORRE && !sab.length && det){ const x = inferirSabores(det); sab = x.sabores; if (sab.length) det = x.resto; }
+  let op = opcoesDoItem(it), det = it.detalhes || '';
+  if (!Object.keys(op).length && det){ const x = inferirOpcoes(nome, det); if (Object.keys(x.opcoes).length){ op = x.opcoes; det = x.resto; } }
   return `<div class="item-row" data-valor="${valor}">
-    <select class="it-prod" aria-label="Produto">${PRODUTOS.map(p=>`<option ${p===it.produto?'selected':''}>${p}</option>`).join('')}${extra}</select>
-    <input class="it-det" placeholder="Detalhes: tamanho, decoração…" value="${esc(det)}" aria-label="Detalhes">
+    <select class="it-prod" aria-label="Produto">${selectProdutoHtml(nome)}</select>
+    <input class="it-det" placeholder="Detalhes: decoração, observações…" value="${esc(det)}" aria-label="Detalhes">
     <label class="mini"><span>Qtd.</span><input class="it-qtd" type="number" min="1" step="1" inputmode="numeric" value="${esc(it.quantidade ?? 1)}" aria-label="Quantidade"></label>
     <label class="mini"><span>Valor unit.</span><input class="it-unit" type="number" min="0" step="0.01" inputmode="decimal" placeholder="0,00" value="${unit}" aria-label="Valor unitário"></label>
     <div class="mini sub"><span>Subtotal</span><div class="it-sub" aria-live="polite">${fmtMoney(valor)}</div></div>
     <button type="button" class="btn small danger it-del" title="Remover item" aria-label="Remover item">✕</button>
-    ${saboresHtml(sab)}
+    <div class="it-opc">${opcoesHtml(nome, op)}</div>
   </div>`;
 }
 function round2(n){ return Math.round((Number(n)||0) * 100) / 100; }
-function addItem(it){ $('#items').insertAdjacentHTML('beforeend', itemRowHtml(it)); atualizaSabores($('#items').lastElementChild); updCalc(); }
+/* sugerir = item novo: já põe o preço do catálogo */
+function addItem(it, sugerir){
+  $('#items').insertAdjacentHTML('beforeend', itemRowHtml(it));
+  const r = $('#items').lastElementChild;
+  if (sugerir === true && !Number(it?.valor)){ if (it?.quantidade) r.querySelector('.it-qtd').value = it.quantidade; aplicarPreco(r); }
+  atualizaOpcoes(r); updCalc();
+}
 function readItems(){
   return [...document.querySelectorAll('#items .item-row')].map(r => {
     const it = {
@@ -1154,11 +1379,23 @@ function readItems(){
       detalhes: r.querySelector('.it-det').value.trim(),
       valor: Number(r.dataset.valor) || 0
     };
-    if (it.produto === TORRE) it.sabores = [...r.querySelectorAll('.it-sab input:checked')].map(i => i.value);
+    const op = lerOpcoes(r); if (Object.keys(op).length) it.opcoes = op;
     return it;
   });
 }
-$('#items').addEventListener('change', e => { const r = e.target.closest('.item-row'); if (r && e.target.matches('.it-prod, .it-sab input')) atualizaSabores(r); });
+$('#items').addEventListener('change', e => {
+  const r = e.target.closest('.item-row'); if (!r) return;
+  if (e.target.matches('.it-prod')){
+    r.querySelector('.it-opc').innerHTML = opcoesHtml(e.target.value, {});
+    const min = Number(produtoPorNome(e.target.value)?.dados?.minimo) || 1, qi = r.querySelector('.it-qtd');
+    if ((Number(qi.value) || 1) < min) qi.value = min;
+    calcSub(r); atualizaOpcoes(r); aplicarPreco(r); updCalc();
+  } else if (e.target.matches('.og input')){
+    const box = e.target.closest('.og');
+    if (+box.dataset.max === 1 && e.target.checked) box.querySelectorAll('input').forEach(i => { if (i !== e.target) i.checked = false; });
+    atualizaOpcoes(r); aplicarPreco(r); updCalc();
+  }
+});
 function updCalc(){
   const tot = readItems().reduce((s,it)=>s+it.valor,0);
   $('#calc-total').textContent = fmtMoney(tot);
@@ -1168,11 +1405,7 @@ form.sinal.oninput = updCalc;
 $('#items').addEventListener('input', e => {
   const r = e.target.closest('.item-row');
   // quantidade ou valor unitário mudou → recalcula o subtotal do item
-  if (r && e.target.matches('.it-qtd,.it-unit')){
-    const q = Number(r.querySelector('.it-qtd').value) || 1, u = r.querySelector('.it-unit').value;
-    r.dataset.valor = u === '' ? 0 : round2(q * Number(u));
-    r.querySelector('.it-sub').textContent = fmtMoney(r.dataset.valor);
-  }
+  if (r && e.target.matches('.it-qtd,.it-unit')){ calcSub(r); if (e.target.matches('.it-qtd')) atualizaOpcoes(r); }
   updCalc();
 });
 form.modalidade.onchange = () => { $('#endereco-f').hidden = form.modalidade.value !== 'Entrega'; };
@@ -1182,7 +1415,7 @@ $('#items').addEventListener('click', e => {
   else toast('O pedido precisa de pelo menos um item', true);
   updCalc();
 });
-$('#add-item').onclick = () => { addItem(); document.querySelector('#items .item-row:last-child .it-prod').focus(); };
+$('#add-item').onclick = () => { addItem({}, true); document.querySelector('#items .item-row:last-child .it-prod').focus(); };
 
 function openForm(id){
   editingId = id || null;
@@ -1193,7 +1426,7 @@ function openForm(id){
   $('#form-del').style.display = id ? '' : 'none';
   ['cliente','telefone','dataPedido','dataEntrega','horario','modalidade','endereco','sinal','status','obs'].forEach(k => form[k].value = p[k] ?? '');
   if (id && !p.sinal) form.sinal.value = '';
-  $('#items').innerHTML = ''; p.itens.forEach(addItem);
+  $('#items').innerHTML = ''; p.itens.forEach(it => addItem(it, !id));
   form.modalidade.onchange();
   updCalc(); open('#ov-form'); setTimeout(()=>form.cliente.focus(), 50);
 }
@@ -1302,12 +1535,16 @@ function calcularProducao(lista){
       const q = Number(it.quantidade) || 1, det = (it.detalhes || '').trim();
       const pr = prods.get(it.produto) || prods.set(it.produto, { qtd: 0, pedidos: new Set(), det: new Map() }).get(it.produto);
       pr.qtd += q; pr.pedidos.add(p.id); const dk = detalheItem(it) || 'sem detalhes'; pr.det.set(dk, (pr.det.get(dk) || 0) + q);
-      const rc = RECEITAS[it.produto];
+      const rc = RECEITAS[it.produto], cp = produtoPorNome(it.produto), sbs = saboresDoItem(it);
+      const reparte = (un, lista) => lista.map((x, i) => ({ sabor: x, n: Math.floor(un / lista.length) + (i < un % lista.length ? 1 : 0) }));
       if (it.produto === 'Torre de Brigadeiros'){
-        const sb = Array.isArray(it.sabores) && it.sabores.length ? it.sabores : null, un = q * rc.brigadeiros;
-        (sb ? sb.map((x, i) => ({ sabor: x, n: Math.floor(un / sb.length) + (i < un % sb.length ? 1 : 0) }))
-            : dividirSabores(det, un, q, rc.brigadeiros)).forEach(s => somaSabor(s.sabor, 'torre', s.n));
-        d[it.produto] += q; d.brig += q * rc.brigadeiros;
+        const un = q * (Number(cp?.dados?.brigadeiros) || rc.brigadeiros);
+        (sbs.length ? reparte(un, sbs) : dividirSabores(det, un, q, rc.brigadeiros)).forEach(s => somaSabor(s.sabor, 'torre', s.n));
+        d[it.produto] += q; d.brig += un;
+      } else if (it.produto !== 'Guirlanda de Brownie' && Number(cp?.dados?.brigadeiros) > 0){
+        const un = q * Number(cp.dados.brigadeiros);       // ex.: Brigadeiro gourmet (1 por unidade)
+        (sbs.length ? reparte(un, sbs) : dividirSabores(det, un, q, 0)).forEach(s => somaSabor(s.sabor, 'avulso', s.n));
+        d.brig += un;
       } else if (it.produto === 'Guirlanda de Brownie'){
         somaSabor(rc.saborFixo, 'guirlanda', q * rc.brigadeiros);
         rc.itens.forEach(([nome, qq, un]) => somaComp(nome, qq * q, un));
@@ -1320,9 +1557,11 @@ function calcularProducao(lista){
         dividirSabores(det, q, q, 0).forEach(s => somaSabor(s.sabor, 'avulso', s.n));
         d.brig += q;
       } else {
-        const k = it.produto === 'Outros bolos' && !/^bolo/i.test(det) ? 'Bolo ' + (det ? det.charAt(0).toLowerCase() + det.slice(1) : '') : (det || it.produto);
+        const di = detalheItem(it);
+        const k = it.produto === 'Outros bolos' && !/^bolo/i.test(det) ? 'Bolo ' + (det ? det.charAt(0).toLowerCase() + det.slice(1) : '')
+                : LEGADO.includes(it.produto) || it.produto === 'Outros' ? (det || it.produto) : [it.produto, di].filter(Boolean).join(' — ');
         outrosDoces.set(k, (outrosDoces.get(k) || 0) + q);
-        d.outros.push(`${fmtN(q)} ${det || it.produto}`);
+        d.outros.push(`${fmtN(q)} ${k}`);
       }
     });
     dias.set(dia, d);
@@ -1342,7 +1581,8 @@ function renderProducao(){
   const totBrig = r.sabores.reduce((a, s) => a + s.torre + s.guirlanda + s.avulso, 0);
   const semData = lista.filter(p => !p.dataEntrega).length;
   $('#pr-resumo').innerHTML = `<span><b>${lista.length}</b>${lista.length === 1 ? 'pedido' : 'pedidos'}</span>`
-    + PRODUTOS.slice(0, 3).map(n => `<span><b>${fmtN(r.prods.get(n).qtd)}</b>${n === 'Torre de Brigadeiros' ? 'torres' : n === 'Guirlanda de Brownie' ? 'guirlandas' : 'bolos brûlée'}</span>`).join('')
+    + [['Torre de Brigadeiros', 'torres'], ['Guirlanda de Brownie', 'guirlandas'], ['Bolo de Creme Brûlée', 'bolos brûlée']]
+        .filter(([n]) => r.prods.get(n)?.qtd).map(([n, t]) => `<span><b>${fmtN(r.prods.get(n).qtd)}</b>${t}</span>`).join('')
     + `<span><b>${fmtN(totBrig)}</b>brigadeiros no total</span>`;
 
   if (!lista.length){
@@ -1350,9 +1590,9 @@ function renderProducao(){
     ['#pr-produtos', '#pr-preparar', '#pr-sabores', '#pr-dias'].forEach(s => $(s).innerHTML = vazio);
   } else {
     // produtos vendidos
-    $('#pr-produtos').innerHTML = PRODUTOS.map((nome, i) => {
+    $('#pr-produtos').innerHTML = PRODUTOS.filter(n => r.prods.get(n)?.qtd).map((nome, i) => {
       const p = r.prods.get(nome), dets = [...p.det].sort((a, b) => b[1] - a[1]);
-      return `<div class="pp ${p.qtd ? '' : 'zero'}" style="--c:var(--p${i+1})"><div class="sw"></div>
+      return `<div class="pp ${p.qtd ? '' : 'zero'}" style="--c:var(--p${i % 5 + 1})"><div class="sw"></div>
         <div class="nm">${nome}<small>${plural(p.pedidos.size, 'pedido', 'pedidos')}</small></div>
         <div class="qt">${fmtN(p.qtd)}<small>${p.qtd === 1 ? 'unidade' : 'unidades'}</small></div>
         ${p.qtd ? `<ul>${dets.map(([d, q]) => `<li><b>${fmtN(q)}</b><span>${esc(d)}</span></li>`).join('')}</ul>` : ''}</div>`;
@@ -1361,7 +1601,7 @@ function renderProducao(){
     // para preparar
     const linha = (nome, valor, extra = '') => `<div class="prep-row"><span>${nome}${extra ? `<div class="c">${extra}</div>` : ''}</span><span class="v">${valor}</span></div>`;
     const c = n => r.comp.get(n) || { q: 0 };
-    const nT = r.prods.get('Torre de Brigadeiros').qtd, nG = r.prods.get('Guirlanda de Brownie').qtd, nB = r.prods.get('Bolo de Creme Brûlée').qtd;
+    const nT = r.prods.get('Torre de Brigadeiros')?.qtd || 0, nG = r.prods.get('Guirlanda de Brownie')?.qtd || 0, nB = r.prods.get('Bolo de Creme Brûlée')?.qtd || 0;
     let html = `<div class="prep-sec" style="--c:var(--p1)"><h3>Brigadeiros</h3>
       ${linha('Para as torres', fmtN(nT * 60), nT ? `${fmtN(nT)} × 60` : '')}
       ${linha('Para as guirlandas (tradicional)', fmtN(nG * 5), nG ? `${fmtN(nG)} × 5` : '')}
@@ -1405,7 +1645,7 @@ function renderProducao(){
     <div><h3>Torre de Brigadeiros</h3><ul><li>60 brigadeiros</li><li>Até 2 sabores (50% / 50%)</li></ul></div>
     <div><h3>Guirlanda de Brownie</h3><ul><li>1 brownie</li><li>5 brigadeiros tradicionais</li><li>200 g de fruta</li><li>200 g de cobertura de chocolate</li></ul></div>
     <div><h3>Bolo de Creme Brûlée</h3><ul><li>1 massa</li><li>1 kg de creme brûlée</li><li>200 g de redução de morango</li></ul></div>
-    <div><h3>Brigadeiros e doces</h3><ul><li>Contados pela quantidade do pedido</li><li>Sabores lidos dos detalhes (ex.: “13 Ninho · 13 coco”)</li></ul></div>
+    <div><h3>Brigadeiro gourmet</h3><ul><li>Contados pela quantidade do pedido</li><li>Sabores marcados no pedido, divididos igualmente</li><li>Pedidos antigos: sabores lidos dos detalhes</li></ul></div>
   </div>`;
 }
 $('#pr-periodo').addEventListener('click', e => {
@@ -1646,6 +1886,17 @@ function interpretarFala(texto){
   return r;
 }
 
+/* o ditado reconhece nomes genéricos ("brigadeiros", "bolo"): troca pelo produto do catálogo */
+function paraCatalogo(it){
+  if (!CATALOGO.length || produtoPorNome(it.produto)) return it;
+  const t = semAcento(((it.produto || '') + ' ' + (it.detalhes || '')).toLowerCase());
+  const tem = n => produtoPorNome(n) ? n : null;
+  let nome = /cupcake/.test(t) ? tem('Cupcake') : /brownie/.test(t) ? tem('Mini brownie') : /naked/.test(t) ? tem('Naked Cake')
+    : /buttercream/.test(t) ? tem('Bolo Buttercream') : it.produto === 'Brigadeiros e doces' && /brigadeir|docinho/.test(t) ? tem('Brigadeiro gourmet') : null;
+  if (!nome){ nome = (it.produto === 'Brigadeiros e doces' || it.produto === 'Outros bolos') ? tem('Outros') : null; return nome ? { ...it, produto: nome } : it; }
+  const det = String(it.detalhes || '').replace(/^\s*(?:mini\s+)?(?:cupcakes?|brownies?|naked(?:\s+cakes?)?|bolos?(?:\s+de)?\s+buttercream|buttercream|bolos?|brigadeiros?(?:\s+gourmet)?|brigadeirinhos?|docinhos?)\b\s*(?:de\s+|com\s+)?/i, '').trim();
+  return { ...it, produto: nome, detalhes: det };
+}
 function preencherComFala(texto){
   const r = interpretarFala(texto);
   openForm();
@@ -1657,7 +1908,7 @@ function preencherComFala(texto){
   if (r.endereco) form.endereco.value = r.endereco;
   if (r.sinal !== undefined) form.sinal.value = r.sinal || '';
   if (r.obs) form.obs.value = r.obs;
-  if (r.itens.length){ $('#items').innerHTML = ''; r.itens.forEach(addItem); }
+  if (r.itens.length){ $('#items').innerHTML = ''; r.itens.forEach(it => addItem(paraCatalogo(it), true)); }
   form.modalidade.onchange(); updCalc();
   $('#voz-ref-txt').textContent = '“' + texto.trim() + '”';
   $('#voz-ref').hidden = false;
@@ -1698,6 +1949,150 @@ $('#voz-ok').onclick = () => {
   toast(r.itens.length ? 'Pedido preenchido: confira e salve' : 'Não reconheci os itens: preencha-os no formulário', !r.itens.length);
 };
 document.querySelector('#ov-voz').addEventListener('click', e => { if (e.target.id === 'ov-voz' || e.target.hasAttribute('data-close')) pararOuvir(); });
+
+/* ================= Aba Produtos (incluir, editar, remover) ================= */
+function precoTexto(p){
+  const d = p.dados || {}, precos = (d.grupos || []).flatMap(g => (g.opcoes || []).map(o => Number(o.preco)).filter(v => v > 0));
+  const un = d.unidade && d.unidade !== 'un' ? d.unidade : 'unidade';
+  if (Number(d.preco) > 0) return `${fmtMoney(d.preco)} / ${un}`;
+  if (precos.length){ const mn = Math.min(...precos), mx = Math.max(...precos); return (mn === mx ? fmtMoney(mn) : `${fmtMoney(mn)} a ${fmtMoney(mx)}`) + ` / ${un}`; }
+  return 'preço no pedido';
+}
+function renderProdutos(){
+  const q = semAcento(($('#pd-q').value || '').toLowerCase().trim());
+  const lista = CATALOGO.filter(p => !q || semAcento(JSON.stringify([p.nome, p.categoria, p.dados]).toLowerCase()).includes(q));
+  const cats = new Map(); lista.forEach(p => { const c = p.categoria || 'Outros'; cats.set(c, [...(cats.get(c) || []), p]); });
+  const emAberto = n => pedidos.filter(p => aberto(p) && p.itens.some(it => it.produto === n)).length;
+  $('#pd-lista').innerHTML = !CATALOGO.length ? '<div class="empty">Nenhum produto cadastrado. Clique em “+ Novo produto”.</div>'
+    : !lista.length ? '<div class="empty">Nenhum produto encontrado.</div>'
+    : [...cats].map(([c, ps]) => `<h3 class="pd-cat">${esc(c)}</h3><div class="pd-grid">` + ps.map(p => {
+      const d = p.dados || {}, n = emAberto(p.nome);
+      const grupos = (d.grupos || []).map(g => `<span class="pd-g"><b>${esc(g.nome)}</b> ${g.opcoes.length} ${g.opcoes.length === 1 ? 'opção' : 'opções'}</span>`).join('')
+        + (Number(d.minimo) > 1 ? `<span class="pd-g">mínimo ${d.minimo}</span>` : '');
+      return `<button type="button" class="pd-item ${p.ativo ? '' : 'inativo'}" data-pd="${esc(p.id)}">
+        <span class="pd-top"><span class="pd-nome">${esc(p.nome)}</span><span class="pd-preco">${precoTexto(p)}</span></span>
+        ${p.ativo ? '' : '<span class="pd-tag">Oculto nos pedidos</span>'}
+        ${d.descricao ? `<span class="pd-desc">${esc(d.descricao)}</span>` : ''}
+        ${grupos ? `<span class="pd-gs">${grupos}</span>` : ''}
+        ${n ? `<span class="pd-uso">${plural(n, 'pedido em aberto', 'pedidos em aberto')}</span>` : ''}
+      </button>`;
+    }).join('') + '</div>').join('');
+}
+
+let pdEditId = null;
+function grupoEdHtml(g = { nome: '', min: 0, max: 1, opcoes: [{}] }){
+  return `<div class="pd-grupo">
+    <div class="pd-gh">
+      <label class="pd-gn"><span>Nome do grupo</span><input class="g-nome" value="${esc(g.nome)}" placeholder="Ex.: Sabor"></label>
+      <label><span>Marcar no mínimo</span><input class="g-min" type="number" min="0" step="1" inputmode="numeric" value="${Number(g.min) || 0}"></label>
+      <label><span>No máximo</span><input class="g-max" type="number" min="1" step="1" inputmode="numeric" value="${Number(g.max) || 1}"></label>
+      <button type="button" class="btn small danger g-del" title="Remover grupo" aria-label="Remover grupo">✕</button>
+    </div>
+    <div class="pd-gflags">
+      <label><input type="checkbox" class="g-div" ${g.dividir ? 'checked' : ''}> Dividir a quantidade igualmente entre as opções marcadas</label>
+      <label><input type="checkbox" class="g-sab" ${g.sabor ? 'checked' : ''}> São sabores de brigadeiro (contam na Produção)</label>
+    </div>
+    <div class="pd-oh" aria-hidden="true"><span>Opção</span><span>Seção</span><span>Preço</span><span>Adicional</span><span>Descrição</span><span></span></div>
+    <div class="pd-ops">${(g.opcoes || []).map(opEdHtml).join('')}</div>
+    <button type="button" class="btn small o-novo">+ Opção</button>
+  </div>`;
+}
+function opEdHtml(o = {}){
+  const v = x => x === undefined || x === null ? '' : x;
+  return `<div class="pd-op">
+    <input class="o-nome" value="${esc(o.nome || '')}" placeholder="Nome da opção" aria-label="Nome da opção">
+    <input class="o-sec" value="${esc(o.secao || '')}" placeholder="Seção" aria-label="Seção (agrupa as opções, opcional)">
+    <input class="o-preco" type="number" min="0" step="0.01" inputmode="decimal" value="${v(o.preco)}" placeholder="Preço" aria-label="Preço (substitui o preço base)">
+    <input class="o-adic" type="number" step="0.01" inputmode="decimal" value="${v(o.adicional)}" placeholder="+ R$" aria-label="Adicional (soma ao preço)">
+    <input class="o-desc" value="${esc(o.descricao || '')}" placeholder="Descrição" aria-label="Descrição">
+    <button type="button" class="btn small danger o-del" title="Remover opção" aria-label="Remover opção">✕</button>
+  </div>`;
+}
+function abrirProduto(id){
+  const p = id ? CATALOGO.find(x => x.id === id) : { nome: '', categoria: '', ativo: true, dados: { unidade: 'un', minimo: 1, grupos: [] } };
+  if (!p) return;
+  pdEditId = id || null;
+  const d = p.dados || {};
+  $('#pd-title').textContent = id ? 'Editar produto' : 'Novo produto';
+  $('#pd-nome').value = p.nome; $('#pd-cat').value = p.categoria || '';
+  $('#pd-preco').value = Number(d.preco) ? d.preco : ''; $('#pd-un').value = d.unidade || 'un'; $('#pd-min').value = d.minimo || 1;
+  $('#pd-desc').value = d.descricao || ''; $('#pd-brig').value = d.brigadeiros || ''; $('#pd-ativo').checked = p.ativo !== false;
+  $('#pd-cats').innerHTML = [...new Set(CATALOGO.map(x => x.categoria).filter(Boolean))].map(c => `<option>${esc(c)}</option>`).join('');
+  $('#pd-grupos').innerHTML = (d.grupos || []).map(grupoEdHtml).join('');
+  $('#pd-del').style.display = id ? '' : 'none';
+  open('#ov-prod'); setTimeout(() => $('#pd-nome').focus(), 50);
+}
+function lerGruposEditor(){
+  const num = (el, def) => el.value === '' ? def : Number(el.value);
+  return [...document.querySelectorAll('#pd-grupos .pd-grupo')].map(g => {
+    const opcoes = [...g.querySelectorAll('.pd-op')].map(o => {
+      const x = { nome: o.querySelector('.o-nome').value.trim() };
+      const sec = o.querySelector('.o-sec').value.trim(); if (sec) x.secao = sec;
+      const pr = o.querySelector('.o-preco').value; if (pr !== '') x.preco = Number(pr);
+      const ad = o.querySelector('.o-adic').value; if (ad !== '' && Number(ad)) x.adicional = Number(ad);
+      const de = o.querySelector('.o-desc').value.trim(); if (de) x.descricao = de;
+      return x;
+    }).filter(o => o.nome);
+    const gr = { nome: g.querySelector('.g-nome').value.trim(), min: num(g.querySelector('.g-min'), 0), max: Math.max(1, num(g.querySelector('.g-max'), 1)), opcoes };
+    gr.max = Math.min(gr.max, Math.max(1, opcoes.length)); gr.min = Math.max(0, Math.min(gr.min, gr.max));
+    if (g.querySelector('.g-div').checked) gr.dividir = true;
+    if (g.querySelector('.g-sab').checked) gr.sabor = true;
+    return gr;
+  }).filter(g => g.nome && g.opcoes.length);
+}
+async function salvarProduto(){
+  const nome = $('#pd-nome').value.trim().replace(/\s+/g, ' ');
+  if (!nome){ $('#pd-nome').focus(); return toast('Dê um nome ao produto', true); }
+  if (CATALOGO.some(p => p.id !== pdEditId && norm(p.nome) === norm(nome))) return toast('Já existe um produto com esse nome', true);
+  const antigo = pdEditId ? CATALOGO.find(p => p.id === pdEditId) : null;
+  const dados = { ...(antigo?.dados || {}), descricao: $('#pd-desc').value.trim(), preco: Number($('#pd-preco').value) || 0,
+    unidade: $('#pd-un').value.trim() || 'un', minimo: Number($('#pd-min').value) || 1, brigadeiros: Number($('#pd-brig').value) || 0, grupos: lerGruposEditor() };
+  if (!dados.brigadeiros) delete dados.brigadeiros;
+  const row = { nome, categoria: $('#pd-cat').value.trim(), ativo: $('#pd-ativo').checked, dados, atualizado_em: new Date().toISOString(),
+    ordem: antigo ? antigo.ordem : Math.max(0, ...CATALOGO.map(p => p.ordem || 0)) + 10 };
+  if (antigo) row.id = antigo.id;
+  $('#pd-save').disabled = true;
+  const { data, error } = await sb.from('produtos').upsert(row).select().single();
+  $('#pd-save').disabled = false;
+  if (error) return toast('Não consegui salvar o produto: ' + error.message, true);
+  CATALOGO = CATALOGO.filter(p => p.id !== data.id).concat({ ...data, dados: data.dados || {} }); ordenarCatalogo();
+  close('#ov-prod');
+  // trocou o nome: oferece atualizar os pedidos que usam o nome antigo
+  const usam = antigo && antigo.nome !== nome ? pedidos.filter(p => p.itens.some(it => it.produto === antigo.nome)) : [];
+  if (usam.length && confirm(`${plural(usam.length, 'pedido usa', 'pedidos usam')} o nome antigo “${antigo.nome}”. Trocar para “${nome}” nesses pedidos também?`)){
+    for (const p of usam){ p.itens.forEach(it => { if (it.produto === antigo.nome) it.produto = nome; }); await savePedido(p); }
+  }
+  render();
+  toast(antigo ? 'Produto atualizado' : 'Produto incluído');
+}
+async function excluirProduto(){
+  const p = CATALOGO.find(x => x.id === pdEditId); if (!p) return;
+  const n = pedidos.filter(x => x.itens.some(it => it.produto === p.nome)).length;
+  if (!confirm(`Excluir “${p.nome}” da lista de produtos?`
+    + (n ? `\n\n${plural(n, 'pedido usa', 'pedidos usam')} este produto e ${n === 1 ? 'continua' : 'continuam'} como ${n === 1 ? 'está' : 'estão'}. Para só tirar da lista de escolha, desmarque “Mostrar este produto nos pedidos”.` : '')
+    + '\n\nEssa ação não pode ser desfeita.')) return;
+  const { error } = await sb.from('produtos').delete().eq('id', p.id);
+  if (error) return toast('Não consegui excluir: ' + error.message, true);
+  CATALOGO = CATALOGO.filter(x => x.id !== p.id);
+  close('#ov-prod'); render(); toast('Produto excluído');
+}
+$('#pd-novo').onclick = () => abrirProduto();
+$('#pd-lista').addEventListener('click', e => { const b = e.target.closest('[data-pd]'); if (b) abrirProduto(b.dataset.pd); });
+$('#pd-q').addEventListener('input', renderProdutos);
+$('#pd-add-grupo').onclick = () => { $('#pd-grupos').insertAdjacentHTML('beforeend', grupoEdHtml()); $('#pd-grupos').lastElementChild.querySelector('.g-nome').focus(); };
+$('#pd-grupos').addEventListener('click', e => {
+  if (e.target.closest('.g-del')){
+    const g = e.target.closest('.pd-grupo');
+    if (![...g.querySelectorAll('.o-nome')].some(i => i.value.trim()) || confirm('Remover este grupo e as opções dele?')) g.remove();
+  } else if (e.target.closest('.o-del')) e.target.closest('.pd-op').remove();
+  else if (e.target.closest('.o-novo')){
+    const ops = e.target.closest('.pd-grupo').querySelector('.pd-ops');
+    ops.insertAdjacentHTML('beforeend', opEdHtml()); ops.lastElementChild.querySelector('.o-nome').focus();
+  }
+});
+$('#pd-form').addEventListener('submit', e => e.preventDefault());
+$('#pd-save').onclick = salvarProduto;
+$('#pd-del').onclick = excluirProduto;
 
 /* ================= Eventos ================= */
 $('#btn-novo').onclick = () => openForm();
@@ -1817,6 +2212,7 @@ async function enterApp(){
     // outro aparelho mudou algo → recarrega
     realtime = sb.channel('pedidos-mudancas')
       .on('postgres_changes', { event: '*', schema: 'public', table: 'pedidos' }, () => { clearTimeout(enterApp._t); enterApp._t = setTimeout(loadAll, 500); })
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'produtos' }, () => { clearTimeout(enterApp._t); enterApp._t = setTimeout(loadAll, 500); })
       .subscribe();
   }
 }
