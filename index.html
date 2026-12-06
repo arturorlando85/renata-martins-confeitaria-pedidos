@@ -367,6 +367,15 @@
   .item-row select:focus,.item-row input:focus{outline:2px solid #FFD3DC;border-color:var(--pink)}
   .item-row .mini{display:contents}
   .item-row .mini span{display:none}
+  .it-sab{grid-column:1 / -1;display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;padding:2px 0 6px}
+  .it-sab .lbl{font-size:12.5px;font-weight:600;color:var(--choc);margin-right:2px}
+  .sab-op{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:999px;padding:5px 12px 5px 9px;background:#FFFBF8;cursor:pointer;font-size:13.5px;user-select:none}
+  .item-row .sab-op input{width:16px;height:16px;padding:0;margin:0;accent-color:var(--choc);cursor:pointer}
+  .sab-op:has(input:checked){background:var(--peach);border-color:var(--choc);font-weight:600}
+  .sab-op:has(input:focus-visible){outline:2px solid var(--pink)}
+  .sab-op.off{opacity:.45;cursor:not-allowed}
+  .sab-info{font-size:12.5px;color:var(--muted)}
+  .it-sab.falta .sab-info{color:#B4535F}
   .it-qtd,.it-unit{text-align:right}
   .it-sub{font-weight:600;color:var(--choc);font-variant-numeric:tabular-nums;padding-right:4px;white-space:nowrap}
   .it-del{padding:5px 0!important}
@@ -566,7 +575,7 @@
 
       <h3 class="fsec">Itens</h3>
       <div class="f c6">
-        <div class="item-head" aria-hidden="true"><span>Produto</span><span>Detalhes (sabor, tamanho, decoração…)</span><span class="r">Qtd.</span><span class="r">Valor unit.</span><span class="r">Subtotal</span><span></span></div>
+        <div class="item-head" aria-hidden="true"><span>Produto</span><span>Detalhes (sabor, decoração…)</span><span class="r">Qtd.</span><span class="r">Valor unit.</span><span class="r">Subtotal</span><span></span></div>
         <div id="items"></div>
         <div class="items-foot">
           <button type="button" class="btn small" id="add-item">+ Adicionar item</button>
@@ -677,7 +686,7 @@ function prodIdx(p){ return Math.max(0, PRODUTOS.indexOf(p.itens?.[0]?.produto))
 function uid(){ return 'P' + Date.now().toString(36) + Math.random().toString(36).slice(2,6); }
 function byDelivery(a,b){ return (a.dataEntrega||'9999').localeCompare(b.dataEntrega||'9999') || (a.horario||'99').localeCompare(b.horario||'99'); }
 function waLink(tel){ const n = String(tel||'').replace(/\D/g,''); if(n.length < 10) return ''; return 'https://wa.me/' + (n.length <= 11 ? '55'+n : n); }
-function itemLine(it){ return `${esc(it.quantidade||1)}× <b>${esc(it.produto)}</b>${it.detalhes?' — '+esc(it.detalhes):''}`; }
+function itemLine(it){ const d = detalheItem(it); return `${esc(it.quantidade||1)}× <b>${esc(it.produto)}</b>${d?' — '+esc(d):''}`; }
 
 /* Garante o formato atual do pedido (converte o formato antigo de 1 produto por pedido) */
 function normPedido(p){
@@ -741,7 +750,7 @@ function matchStatus(v){ const n = norm(v); return STATUS.find(s => norm(s) === 
 function toWorkbook(){
   const aoa = [XL_COLS.map(c => c[1])];
   [...pedidos].sort(byDelivery).forEach(p => p.itens.forEach((it, i) => {
-    const row = { ...p, produto: it.produto, quantidade: Number(it.quantidade)||1, detalhes: it.detalhes||'',
+    const row = { ...p, produto: it.produto, quantidade: Number(it.quantidade)||1, detalhes: detalheItem(it),
       valorUnit: it.valor ? round2(unitOf(it)) : '', valorItem: Number(it.valor)||0, total: i === 0 ? total(p) : '', sinal: i === 0 ? (Number(p.sinal)||0) : '' };
     aoa.push(XL_COLS.map(([k]) => XL_DATE.includes(k) ? (row[k] ? ymdToSerial(row[k]) : '') : (row[k] ?? '')));
   }));
@@ -785,7 +794,11 @@ function fromWorkbook(wb){
     }
     p.sinal = Math.max(p.sinal, parseMoneyCell(g('sinal')));
     if (g('produto') !== '' || g('detalhes') !== '' || g('valorItem') !== '')
-      p.itens.push({ produto: matchProduto(g('produto')), quantidade: Number(g('quantidade')) || 1, detalhes: String(g('detalhes')).trim(), valor: parseMoneyCell(g('valorItem')) });
+    {
+      const it = { produto: matchProduto(g('produto')), quantidade: Number(g('quantidade')) || 1, detalhes: String(g('detalhes')).trim(), valor: parseMoneyCell(g('valorItem')) };
+      if (it.produto === TORRE){ const x = inferirSabores(it.detalhes); if (x.sabores.length){ it.sabores = x.sabores; it.detalhes = x.resto; } }
+      p.itens.push(it);
+    }
   });
   return out.map(normPedido);
 }
@@ -916,7 +929,7 @@ function renderDashboard(){
     const porProd = new Map();
     valem.filter(p => p.status !== 'Entregue').forEach(p => p.itens.forEach(it => {
       const g = porProd.get(it.produto) || { total: 0, det: new Map() };
-      const q = Number(it.quantidade) || 1, k = (it.detalhes || '').trim() || 'sem detalhes';
+      const q = Number(it.quantidade) || 1, k = detalheItem(it).trim() || 'sem detalhes';
       g.total += q; g.det.set(k, (g.det.get(k) || 0) + q); porProd.set(it.produto, g);
     }));
     const ordem = [...porProd.keys()].sort((a,b) => (PRODUTOS.indexOf(a)+99)%99 - (PRODUTOS.indexOf(b)+99)%99);
@@ -1012,7 +1025,7 @@ function renderTable(){
 
 function passa(p, o = {}){
   const q = norm($('#q').value), fp = $('#f-prod').value, per = $('#f-periodo').value, t = today();
-  if (q && !norm([p.cliente,p.telefone,p.obs,p.endereco,...p.itens.map(it=>it.produto+' '+it.detalhes)].join(' ')).includes(q)) return false;
+  if (q && !norm([p.cliente,p.telefone,p.obs,p.endereco,...p.itens.map(it=>it.produto+' '+detalheItem(it))].join(' ')).includes(q)) return false;
   if (fp && !p.itens.some(it => it.produto === fp)) return false;
   if (!o.semStatus && (fStatus === '__abertos' ? !aberto(p) : (fStatus && p.status !== fStatus))) return false;
   if (per === 'hoje' && p.dataEntrega !== t) return false;
@@ -1052,7 +1065,7 @@ function orderHtml(p, comData){
       <thead><tr><th>Produto</th><th>Detalhes</th><th class="num">Qtd.</th><th class="num">Valor unit.</th><th class="num">Subtotal</th></tr></thead>
       <tbody>${p.itens.map(it => `<tr>
         <td class="prod">${esc(it.produto)}${(Number(it.quantidade)||1) > 1 ? `<span class="m-only">${fmtQtd(it.quantidade)}${it.valor ? ` × ${fmtMoney(unitOf(it))}` : ' un.'}</span>` : ''}</td>
-        <td class="det">${esc(it.detalhes)}</td>
+        <td class="det">${esc(detalheItem(it))}</td>
         <td class="num q">${fmtQtd(it.quantidade)}</td>
         <td class="num u">${it.valor ? fmtMoney(unitOf(it)) : '—'}</td>
         <td class="num s">${it.valor ? fmtMoney(it.valor) : '—'}</td>
@@ -1068,28 +1081,84 @@ form.status.innerHTML = STATUS.map(s=>`<option>${s}</option>`).join('');
 $('#f-prod').innerHTML += PRODUTOS.map(p=>`<option>${p}</option>`).join('');
 $('#f-periodo').insertAdjacentHTML('beforeend', '<option value="semdata">Sem data de entrega</option>');
 
+/* Sabores da torre: 1 marcado = 100%; 2 marcados = 50% de cada */
+const SABORES_TORRE = ['Tradicional', 'Coco', '70% cacau'];
+const TORRE = 'Torre de Brigadeiros';
+function textoSabores(s){ return !s || !s.length ? '' : s.length === 1 ? `100% ${s[0]}` : s.map(x => `50% ${x}`).join(' + '); }
+function detalheItem(it){ return [textoSabores(it.produto === TORRE && it.sabores), it.detalhes].filter(Boolean).join(' · '); }
+/* Pedidos antigos / ditado: tira os sabores de dentro dos detalhes ("30 coco + 30 tradicionais", "Torre de coco") */
+function inferirSabores(det){
+  const txt = String(det || '');
+  const parens = [...txt.matchAll(/\(([^)]*)\)/g)].map(m => m[1].trim()).filter(Boolean);
+  const partes = txt.replace(/\([^)]*\)/g, ' ').replace(/^\s*sabores?\s*:\s*/i, '').split(/\s*(?:\+|·|,|;|\be\b|&)\s*/i).map(s => s.trim()).filter(Boolean);
+  const achados = [], sobras = [];
+  let pctOk = true;
+  partes.forEach(p => {
+    const pct = /^\d+\s*%/.test(p);
+    const orig = nomeSabor(p.replace(/^\d+\s*%?\s*(?:x\s*)?/i, ''));
+    const nome = semAcento(orig.toLowerCase());
+    let cauda = '';
+    const s = nome && SABORES_TORRE.find(f => {
+      const ks = f === '70% cacau' ? ['70% cacau', 'cacau 70%', 'cacau', '70 cacau'] : [semAcento(f.toLowerCase())];
+      return ks.some(k => {
+        if (nome === k) return true;
+        if (nome.startsWith(k + ' ')){ cauda = orig.slice(k.length).trim(); return true; }   // "coco com flores"
+        return false;
+      });
+    });
+    if (s){ if (!achados.includes(s)) achados.push(s); if (cauda) parens.push(cauda); }
+    else { sobras.push(p); if (pct) pctOk = false; }
+  });
+  if (!achados.length || achados.length > 2) return { sabores: [], resto: txt };
+  if (!sobras.length) return { sabores: achados, resto: parens.join(' · ') };
+  // formato da planilha: "50% Tradicional + 50% Coco · decoração"
+  if (pctOk && /^\s*(?:sabores?\s*:\s*)?\d+\s*%/i.test(txt)) return { sabores: achados, resto: [...sobras, ...parens].join(' · ') };
+  return { sabores: [], resto: txt };   // texto misturado (ex.: sabor que não está na lista): não arrisca
+}
+function saboresTorre(it){ return Array.isArray(it.sabores) && it.sabores.length ? it.sabores : inferirSabores(it.detalhes).sabores; }
+function saboresHtml(sel){
+  return `<div class="it-sab"><span class="lbl">Sabores</span>${SABORES_TORRE.map(s => `<label class="sab-op"><input type="checkbox" value="${esc(s)}" ${sel.includes(s) ? 'checked' : ''}><span>${esc(s)}</span></label>`).join('')}<span class="sab-info"></span></div>`;
+}
+function atualizaSabores(r){
+  const box = r.querySelector('.it-sab'); if (!box) return;
+  const torre = r.querySelector('.it-prod').value === TORRE;
+  box.hidden = !torre;
+  const marc = [...box.querySelectorAll('input:checked')].map(i => i.value);
+  box.querySelectorAll('input').forEach(i => { i.disabled = !i.checked && marc.length >= 2; i.closest('.sab-op').classList.toggle('off', i.disabled); });
+  box.querySelector('.sab-info').textContent = marc.length === 1 ? '100% ' + marc[0] : marc.length === 2 ? '50% de cada' : 'marque 1 sabor (100%) ou 2 (50% cada)';
+  box.classList.toggle('falta', torre && !marc.length);
+}
+
 function itemRowHtml(it = {}){
   const extra = it.produto && !PRODUTOS.includes(it.produto) ? `<option selected>${esc(it.produto)}</option>` : '';
   const valor = Number(it.valor) || 0, unit = valor ? round2(unitOf(it)).toFixed(2) : '';
+  let sab = Array.isArray(it.sabores) ? it.sabores : [], det = it.detalhes || '';
+  if (it.produto === TORRE && !sab.length && det){ const x = inferirSabores(det); sab = x.sabores; if (sab.length) det = x.resto; }
   return `<div class="item-row" data-valor="${valor}">
     <select class="it-prod" aria-label="Produto">${PRODUTOS.map(p=>`<option ${p===it.produto?'selected':''}>${p}</option>`).join('')}${extra}</select>
-    <input class="it-det" placeholder="Detalhes: sabor, tamanho, decoração…" value="${esc(it.detalhes || '')}" aria-label="Detalhes">
+    <input class="it-det" placeholder="Detalhes: tamanho, decoração…" value="${esc(det)}" aria-label="Detalhes">
     <label class="mini"><span>Qtd.</span><input class="it-qtd" type="number" min="1" step="1" inputmode="numeric" value="${esc(it.quantidade ?? 1)}" aria-label="Quantidade"></label>
     <label class="mini"><span>Valor unit.</span><input class="it-unit" type="number" min="0" step="0.01" inputmode="decimal" placeholder="0,00" value="${unit}" aria-label="Valor unitário"></label>
     <div class="mini sub"><span>Subtotal</span><div class="it-sub" aria-live="polite">${fmtMoney(valor)}</div></div>
     <button type="button" class="btn small danger it-del" title="Remover item" aria-label="Remover item">✕</button>
+    ${saboresHtml(sab)}
   </div>`;
 }
 function round2(n){ return Math.round((Number(n)||0) * 100) / 100; }
-function addItem(it){ $('#items').insertAdjacentHTML('beforeend', itemRowHtml(it)); updCalc(); }
+function addItem(it){ $('#items').insertAdjacentHTML('beforeend', itemRowHtml(it)); atualizaSabores($('#items').lastElementChild); updCalc(); }
 function readItems(){
-  return [...document.querySelectorAll('#items .item-row')].map(r => ({
-    produto: r.querySelector('.it-prod').value,
-    quantidade: Number(r.querySelector('.it-qtd').value) || 1,
-    detalhes: r.querySelector('.it-det').value.trim(),
-    valor: Number(r.dataset.valor) || 0
-  }));
+  return [...document.querySelectorAll('#items .item-row')].map(r => {
+    const it = {
+      produto: r.querySelector('.it-prod').value,
+      quantidade: Number(r.querySelector('.it-qtd').value) || 1,
+      detalhes: r.querySelector('.it-det').value.trim(),
+      valor: Number(r.dataset.valor) || 0
+    };
+    if (it.produto === TORRE) it.sabores = [...r.querySelectorAll('.it-sab input:checked')].map(i => i.value);
+    return it;
+  });
 }
+$('#items').addEventListener('change', e => { const r = e.target.closest('.item-row'); if (r && e.target.matches('.it-prod, .it-sab input')) atualizaSabores(r); });
 function updCalc(){
   const tot = readItems().reduce((s,it)=>s+it.valor,0);
   $('#calc-total').textContent = fmtMoney(tot);
@@ -1232,10 +1301,12 @@ function calcularProducao(lista){
     p.itens.forEach(it => {
       const q = Number(it.quantidade) || 1, det = (it.detalhes || '').trim();
       const pr = prods.get(it.produto) || prods.set(it.produto, { qtd: 0, pedidos: new Set(), det: new Map() }).get(it.produto);
-      pr.qtd += q; pr.pedidos.add(p.id); const dk = det || 'sem detalhes'; pr.det.set(dk, (pr.det.get(dk) || 0) + q);
+      pr.qtd += q; pr.pedidos.add(p.id); const dk = detalheItem(it) || 'sem detalhes'; pr.det.set(dk, (pr.det.get(dk) || 0) + q);
       const rc = RECEITAS[it.produto];
       if (it.produto === 'Torre de Brigadeiros'){
-        dividirSabores(det, q * rc.brigadeiros, q, rc.brigadeiros).forEach(s => somaSabor(s.sabor, 'torre', s.n));
+        const sb = Array.isArray(it.sabores) && it.sabores.length ? it.sabores : null, un = q * rc.brigadeiros;
+        (sb ? sb.map((x, i) => ({ sabor: x, n: Math.floor(un / sb.length) + (i < un % sb.length ? 1 : 0) }))
+            : dividirSabores(det, un, q, rc.brigadeiros)).forEach(s => somaSabor(s.sabor, 'torre', s.n));
         d[it.produto] += q; d.brig += q * rc.brigadeiros;
       } else if (it.produto === 'Guirlanda de Brownie'){
         somaSabor(rc.saborFixo, 'guirlanda', q * rc.brigadeiros);
