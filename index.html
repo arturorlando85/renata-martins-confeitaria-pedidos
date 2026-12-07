@@ -2712,9 +2712,14 @@ async function gerarPdf(p){
     [`50% pago na ${p.modalidade === 'Entrega' ? 'entrega' : 'retirada'}`, fmtMoney(round2(tot - metade))]
   ];
   // valor do link/QR do PIX: o que falta do sinal de 50%; sinal já pago → o restante; tudo pago → sem PIX
-  const pixValor = !tot ? 0 : falta <= 0 ? null : pago < metade ? round2(metade - pago) : falta;
-  cabe(56);
-  y += pixQuadroPdf(doc, { M, R, y, linhas: linhasPg, pixValor, txid: p.id,
+  //                    cliente pode escolher pagar tudo de uma vez (2º botão)
+  const opcoes = !tot ? [{ rotulo: 'Pagar com PIX', valor: 0 }]
+    : falta <= 0 ? []
+    : pago < metade ? [{ rotulo: pago ? 'Completar o sinal' : 'Pagar 50% (sinal)', valor: round2(metade - pago) },
+                       { rotulo: pago ? 'Pagar tudo o que falta' : 'Pagar o valor total', valor: falta }]
+    : [{ rotulo: 'Pagar o restante', valor: falta }];
+  cabe(72);
+  y += pixQuadroPdf(doc, { M, R, y, linhas: linhasPg, opcoes, txid: p.id,
     aviso: pago ? `Já recebemos ${fmtMoney(pago)}. Falta pagar ${fmtMoney(falta)}.` : '', cores: { CHOC, INK, MUTED, PINK, ROSE } }) + 8;
 
   // observações

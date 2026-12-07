@@ -22,6 +22,12 @@
   h1{font-family:"Quicksand",sans-serif;color:var(--choc);font-size:22px;margin:0}
   .valor{font-family:"Quicksand",sans-serif;font-weight:700;color:var(--choc);font-size:40px;line-height:1.1;margin:6px 0 2px;font-variant-numeric:tabular-nums}
   .ped{color:var(--muted);font-size:13px}
+  .escolha{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:14px 0 6px}
+  .escolha button{border:2px solid var(--line);background:#fff;border-radius:16px;padding:10px 8px;cursor:pointer;font:inherit;color:var(--ink)}
+  .escolha button b{display:block;font-family:"Quicksand",sans-serif;font-size:18px;color:var(--choc)}
+  .escolha button small{display:block;font-size:12px;color:var(--muted)}
+  .escolha button[aria-pressed="true"]{border-color:var(--rosa);background:#FFF0F3}
+  [hidden]{display:none!important}
   .btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:52px;border-radius:999px;border:1.5px solid var(--choc);background:var(--choc);color:#fff;font:700 15.5px "Montserrat",sans-serif;cursor:pointer;text-decoration:none;margin-top:16px}
   .btn.claro{background:#fff;color:var(--choc);border-color:#E2CAC6}
   .btn.ok{background:#4E8A7F;border-color:#4E8A7F}
@@ -43,6 +49,7 @@
   <img class="logo" src="/pedido/img/logo.png" alt="Renata Martins Confeitaria">
   <div class="card">
     <h1>Pagar com PIX</h1>
+    <div class="escolha" id="escolha" role="group" aria-label="Quanto pagar" hidden></div>
     <div class="valor" id="valor"></div>
     <div class="ped" id="ped"></div>
     <button class="btn" id="copiar" type="button">Copiar código PIX</button>
@@ -62,27 +69,43 @@
 </main>
 <script>
 const q = new URLSearchParams(location.search);
-const valor = Math.max(0, Number(String(q.get('v') || '').replace(',', '.')) || 0);
+const num = k => Math.max(0, Number(String(q.get(k) || '').replace(',', '.')) || 0);
 const ped = String(q.get('p') || '').replace(/[^A-Za-z0-9]/g, '').slice(0, 25);
-const codigo = pixCopiaECola(valor, ped);
 const fmt = v => v.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
-document.getElementById('valor').textContent = valor ? fmt(valor) : 'Valor a digitar';
-document.getElementById('ped').textContent = ped ? `Pedido ${ped}` : valor ? '' : 'Digite o valor combinado no app do banco.';
-document.getElementById('codigo').textContent = codigo;
-const msg = `Olá! Segue o comprovante do PIX${valor ? ' de ' + fmt(valor) : ''}${ped ? ' do pedido ' + ped : ''}.`;
-document.getElementById('whats').href = 'https://wa.me/5512981349562?text=' + encodeURIComponent(msg);
-const bt = document.getElementById('copiar');
+// v = valor escolhido no PDF; t = valor total (v é o sinal) ou s = sinal (v é o total)
+const v = num('v'), t = num('t'), s = num('s');
+const opcoes = t ? [{ nome: 'Sinal de 50%', valor: v }, { nome: 'Valor total', valor: t }]
+             : s ? [{ nome: 'Sinal de 50%', valor: s }, { nome: 'Valor total', valor: v }] : [{ nome: '', valor: v }];
+let atual = s ? 1 : 0, codigo = '';
+const $ = id => document.getElementById(id);
+if (opcoes.length > 1){
+  $('escolha').hidden = false;
+  $('escolha').innerHTML = opcoes.map((o, i) => `<button type="button" data-i="${i}"><b>${fmt(o.valor)}</b><small>${o.nome}</small></button>`).join('');
+  $('escolha').onclick = e => { const b = e.target.closest('[data-i]'); if (b){ atual = +b.dataset.i; mostrar(); } };
+}
+function mostrar(){
+  const valor = opcoes[atual].valor;
+  codigo = pixCopiaECola(valor, ped);
+  document.querySelectorAll('#escolha button').forEach((b, i) => b.setAttribute('aria-pressed', i === atual));
+  $('valor').textContent = valor ? fmt(valor) : 'Valor a digitar';
+  $('ped').textContent = [opcoes[atual].nome, ped ? `Pedido ${ped}` : ''].filter(Boolean).join(' · ') || (valor ? '' : 'Digite o valor combinado no app do banco.');
+  $('codigo').textContent = codigo;
+  const msg = `Olá! Segue o comprovante do PIX${valor ? ' de ' + fmt(valor) : ''}${opcoes.length > 1 ? ' (' + opcoes[atual].nome.toLowerCase() + ')' : ''}${ped ? ' do pedido ' + ped : ''}.`;
+  $('whats').href = 'https://wa.me/5512981349562?text=' + encodeURIComponent(msg);
+  if (window.qrcode) $('qr').innerHTML = pixQr(codigo).createSvgTag({ cellSize: 6, margin: 2, scalable: true });
+}
+const bt = $('copiar');
 bt.onclick = async () => {
   try { await navigator.clipboard.writeText(codigo); }
   catch (e){
-    const t = document.createElement('textarea'); t.value = codigo; t.style.position = 'fixed'; t.style.opacity = '0';
-    document.body.appendChild(t); t.select(); try { document.execCommand('copy'); } catch (er) {} t.remove();
+    const ta = document.createElement('textarea'); ta.value = codigo; ta.style.position = 'fixed'; ta.style.opacity = '0';
+    document.body.appendChild(ta); ta.select(); try { document.execCommand('copy'); } catch (er) {} ta.remove();
   }
   bt.textContent = 'Código copiado! Agora cole no banco'; bt.classList.add('ok');
   setTimeout(() => { bt.textContent = 'Copiar código PIX'; bt.classList.remove('ok'); }, 4000);
 };
-carregarQr().then(() => { document.getElementById('qr').innerHTML = pixQr(codigo).createSvgTag({ cellSize: 6, margin: 2, scalable: true }); })
-  .catch(() => { document.getElementById('qr').innerHTML = '<p class="erro">Sem internet para mostrar o QR. Use o botão Copiar.</p>'; });
+mostrar();
+carregarQr().then(mostrar).catch(() => { $('qr').innerHTML = '<p class="erro">Sem internet para mostrar o QR. Use o botão Copiar.</p>'; });
 </script>
 </body>
 </html>

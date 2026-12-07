@@ -28,10 +28,13 @@ function pixCopiaECola(valor, txid){
     + pixCampo('62', pixCampo('05', id)) + '6304';
   return p + pixCrc16(p);
 }
-/* link da página de pagamento (só valor e código do pedido no endereço) */
-function pixLink(valor, txid){
+/* link da página de pagamento (só valores e código do pedido no endereço).
+   valor = o que já vem escolhido; outro = { valor, ehTotal } opcional: a página mostra as duas opções */
+const pixFmtV = v => (Math.round(Number(v) * 100) / 100).toFixed(2);
+function pixLink(valor, txid, outro){
   const q = new URLSearchParams();
-  if (Number(valor) > 0) q.set('v', (Math.round(Number(valor) * 100) / 100).toFixed(2));
+  if (Number(valor) > 0) q.set('v', pixFmtV(valor));
+  if (outro && Number(outro.valor) > 0) q.set(outro.ehTotal ? 't' : 's', pixFmtV(outro.valor));
   if (txid) q.set('p', String(txid).replace(/[^A-Za-z0-9]/g, '').slice(0, 25));
   return `${PIX_CFG.site}/pix${q.toString() ? '?' + q : ''}`;
 }
@@ -54,30 +57,43 @@ function pixQrNoPdf(doc, texto, x, y, tam){
   doc.setFillColor(40, 24, 15);
   for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) if (qr.isDark(r, c)) doc.rect(x + c * m, y + r * m, m + 0.02, m + 0.02, 'F');
 }
-/* desenha o quadro "Pagamento" do PDF: linhas de valores à esquerda, QR à direita, link clicável.
-   linhas: [[texto, valor]]; pix: { valor, txid } ou null. Devolve a altura usada. */
-function pixQuadroPdf(doc, { M, R, y, linhas, pixValor, txid, aviso, cores }){
+/* desenha o quadro "Pagamento" do PDF: linhas de valores à esquerda, QR à direita e botões grandes clicáveis.
+   opcoes: [{ rotulo, valor }] (até 2: ex. sinal de 50% e valor total); vazio = sem PIX (tudo pago). Devolve a altura usada. */
+function pixQuadroPdf(doc, { M, R, y, linhas, opcoes = [], txid, aviso, cores }){
   const { CHOC, INK, MUTED, PINK, ROSE } = cores;
-  const comPix = pixValor !== null, temQr = comPix && !!window.qrcode, codigo = pixCopiaECola(pixValor, txid), Q = 34;
-  const fim = 15.5 + linhas.length * 6 + 3.5 + (comPix ? 6 : 0) + (aviso ? 5 : 0);
-  const h = Math.max(temQr ? Q + 16 : 0, fim + 6), xv = temQr ? R - 6 - Q - 8 : R - 6;
+  const comPix = opcoes.length > 0, temQr = comPix && !!window.qrcode, Q = 34, BH = 11, BG = 3;
+  const xv = temQr ? R - 6 - Q - 8 : R - 6, larg = xv - (M + 6);
+  const fim = 15.5 + linhas.length * 6 + 3.5 + (comPix ? 3 + opcoes.length * (BH + BG) : 0) + (aviso ? 5 : 0);
+  const h = Math.max(temQr ? Q + 16 : 0, fim + 4);
   doc.setFillColor(253, 244, 238); doc.setDrawColor(...PINK); doc.setLineWidth(0.5);
   doc.roundedRect(M, y, R - M, h, 3, 3, 'FD');
   const fonte = (t, p = 'normal') => { doc.setFont('helvetica', p); doc.setFontSize(t); };
+  const brl = v => Number(v).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
   let yp = y + 8;
   fonte(12, 'bold'); doc.setTextColor(...CHOC); doc.text('Pagamento', M + 6, yp); yp += 7.5;
   linhas.forEach(([t, v]) => { fonte(10); doc.setTextColor(...INK); doc.text(t, M + 6, yp); fonte(10, 'bold'); doc.text(v, xv, yp, { align: 'right' }); yp += 6; });
   doc.setDrawColor(...ROSE); doc.setLineWidth(0.3); doc.line(M + 6, yp - 2.5, xv, yp - 2.5);
   yp += 3.5;
-  fonte(11.5, 'bold'); doc.setTextColor(...CHOC); doc.text(`CHAVE PIX: ${PIX_CFG.chave.replace('+55', '').replace(/^(\d{2})(\d{5})(\d{4})$/, '$1 $2-$3')}`, M + 6, yp); yp += 6;
-  if (comPix){ fonte(10, 'bold'); doc.setTextColor(201, 80, 109);
-  const txt = `Pagar com PIX${pixValor > 0 ? ' ' + (pixValor).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' }) : ''} (copia e cola): toque aqui`;
-  doc.textWithLink(txt, M + 6, yp, { url: pixLink(pixValor, txid) });
-  const lw = doc.getTextWidth(txt); doc.setDrawColor(201, 80, 109); doc.setLineWidth(0.2); doc.line(M + 6, yp + 0.8, M + 6 + lw, yp + 0.8); } else yp -= 6;
+  fonte(11.5, 'bold'); doc.setTextColor(...CHOC); doc.text(`CHAVE PIX: ${PIX_CFG.chave.replace('+55', '').replace(/^(\d{2})(\d{5})(\d{4})$/, '$1 $2-$3')}`, M + 6, yp);
+  if (comPix){
+    let yb = yp + 3;
+    opcoes.forEach((o, i) => {
+      const outro = opcoes[1 - i] ? { valor: opcoes[1 - i].valor, ehTotal: i === 0 } : null;
+      const url = pixLink(o.valor, txid, outro);
+      if (i === 0){ doc.setFillColor(...CHOC); } else { doc.setFillColor(201, 80, 109); }
+      doc.roundedRect(M + 6, yb, larg, BH, 5.5, 5.5, 'F');
+      fonte(11, 'bold'); doc.setTextColor(255, 255, 255);
+      doc.text(`${o.rotulo}${Number(o.valor) > 0 ? ': ' + brl(o.valor) : ''}  ›`, M + 6 + larg / 2, yb + BH / 2 + 1.4, { align: 'center' });
+      doc.link(M + 6, yb, larg, BH, { url });
+      yb += BH + BG;
+    });
+    yp = yb - BG - 1;
+  }
   if (aviso){ yp += 5; fonte(8.5); doc.setTextColor(...MUTED); doc.text(aviso, M + 6, yp); }
   if (temQr){
-    pixQrNoPdf(doc, codigo, R - 6 - Q, y + 7, Q);
-    fonte(7.5); doc.setTextColor(...MUTED); doc.text('Leia no app do banco', R - 6 - Q / 2, y + 7 + Q + 5, { align: 'center' });
+    pixQrNoPdf(doc, pixCopiaECola(opcoes[0].valor, txid), R - 6 - Q, y + 7, Q);
+    fonte(7.5); doc.setTextColor(...MUTED);
+    doc.text(opcoes.length > 1 ? `QR: ${opcoes[0].rotulo.replace(/^Pagar\s+/i, '').toLowerCase()}` : 'Leia no app do banco', R - 6 - Q / 2, y + 7 + Q + 5, { align: 'center' });
   }
   return h;
 }

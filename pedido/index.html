@@ -721,7 +721,8 @@ function pagHtml(t, mod, comChave = true, txid = ''){
   return `<h3>Pagamento</h3>
     <div class="l"><span>50% via PIX para confirmar</span><b>${fmtMoney(m)}</b></div>
     <div class="l"><span>50% na ${mod === 'Entrega' ? 'entrega' : 'retirada'}</span><b>${fmtMoney(round2(t - m))}</b></div>
-    ${comChave ? `<div class="chave"><span>PIX Copia e Cola<br><small style="color:var(--muted)">já com o valor de ${fmtMoney(m)}</small></span><button type="button" class="btn" data-copiar="${esc(pixCopiaECola(m, txid))}" data-rotulo="Copiar código PIX">Copiar código PIX</button></div>
+    ${comChave ? `<div class="chave"><span>Sinal de 50%<br><b>${fmtMoney(m)}</b></span><button type="button" class="btn" data-copiar="${esc(pixCopiaECola(m, txid))}" data-rotulo="Copiar PIX do sinal">Copiar PIX do sinal</button></div>
+      ${t ? `<div class="chave"><span>Ou pague tudo agora<br><b>${fmtMoney(t)}</b></span><button type="button" class="btn" data-copiar="${esc(pixCopiaECola(t, txid))}" data-rotulo="Copiar PIX do total">Copiar PIX do total</button></div>` : ''}
       <p style="font-size:12.5px;color:var(--muted);margin:8px 0 0">Cole no app do seu banco em <b>PIX › Pix Copia e Cola</b>. Ou use a chave ${PAG.pix}.</p>` : ''}`;
 }
 function renderResumo(){
@@ -938,8 +939,9 @@ async function gerarPdf(p){
   y += 6;
 
   const metade = round2(tot / 2);
-  cabe(56);
-  y += pixQuadroPdf(doc, { M, R, y, pixValor: metade, txid: p.id, aviso: '', cores: { CHOC, INK, MUTED, PINK, ROSE },
+  cabe(72);
+  y += pixQuadroPdf(doc, { M, R, y, txid: p.id,
+    opcoes: tot ? [{ rotulo: 'Pagar 50% (sinal)', valor: metade }, { rotulo: 'Pagar o valor total', valor: tot }] : [{ rotulo: 'Pagar com PIX', valor: 0 }], aviso: '', cores: { CHOC, INK, MUTED, PINK, ROSE },
     linhas: [['50% via PIX para confirmação do pedido', fmtMoney(metade)], [`50% pago na ${p.modalidade === 'Entrega' ? 'entrega' : 'retirada'}`, fmtMoney(round2(tot - metade))]] }) + 8;
 
   if (p.obs){
