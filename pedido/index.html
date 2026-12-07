@@ -11,6 +11,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&family=Quicksand:wght@500;600;700&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js"></script>
+<script src="/pix/pix.js"></script>
 <style>
   :root{
     --choc:#864F30; --ink:#5A3420; --muted:#9A7B6B; --line:#EFE1DA;
@@ -715,12 +716,13 @@ $('#f-tel').oninput = () => { const f = $('#f-tel'); f.value = fmtTel(f.value); 
 $('#f-obs').oninput = () => { st.obs = $('#f-obs').value; salvar(); };
 
 /* ===== Passo 4: confirmar ===== */
-function pagHtml(t, mod, comChave = true){
+function pagHtml(t, mod, comChave = true, txid = ''){
   const m = round2(t / 2);
   return `<h3>Pagamento</h3>
     <div class="l"><span>50% via PIX para confirmar</span><b>${fmtMoney(m)}</b></div>
     <div class="l"><span>50% na ${mod === 'Entrega' ? 'entrega' : 'retirada'}</span><b>${fmtMoney(round2(t - m))}</b></div>
-    ${comChave ? `<div class="chave"><span>Chave PIX<br><b>${PAG.pix}</b></span><button type="button" class="btn" data-copiar="${PAG.pix.replace(/\D/g, '')}">Copiar chave</button></div>` : ''}`;
+    ${comChave ? `<div class="chave"><span>PIX Copia e Cola<br><small style="color:var(--muted)">já com o valor de ${fmtMoney(m)}</small></span><button type="button" class="btn" data-copiar="${esc(pixCopiaECola(m, txid))}" data-rotulo="Copiar código PIX">Copiar código PIX</button></div>
+      <p style="font-size:12.5px;color:var(--muted);margin:8px 0 0">Cole no app do seu banco em <b>PIX › Pix Copia e Cola</b>. Ou use a chave ${PAG.pix}.</p>` : ''}`;
 }
 function renderResumo(){
   const quando = st.dataEntrega ? dataLonga(st.dataEntrega).replace(/^./, c => c.toUpperCase()) : '';
@@ -739,7 +741,7 @@ $('#resumo').addEventListener('click', e => {
 });
 document.addEventListener('click', async e => {
   const b = e.target.closest('[data-copiar]'); if (!b) return;
-  try { await navigator.clipboard.writeText(b.dataset.copiar); b.textContent = 'Copiada!'; }
+  try { await navigator.clipboard.writeText(b.dataset.copiar); b.textContent = 'Copiado!'; setTimeout(() => b.textContent = b.dataset.rotulo || 'Copiar', 3000); }
   catch (er) { toast('Chave PIX: ' + PAG.pix); }
 });
 
@@ -824,7 +826,7 @@ function mostrarFim(){
   $('#fim-cod').textContent = `Pedido ${enviado.id}`;
   $('#fim-txt').innerHTML = `Obrigada, ${esc(nome)}! Para confirmar, faça o PIX de <b>${fmtMoney(m)}</b> e mande o comprovante pelo WhatsApp.`
     + (enviado.itens.some(it => !it.valor) ? ' Os itens com valor a consultar serão combinados por lá.' : '');
-  $('#fim-pag').innerHTML = pagHtml(t, enviado.modalidade, true);
+  $('#fim-pag').innerHTML = pagHtml(t, enviado.modalidade, true, enviado.id);
   const msg = `Olá! Fiz o pedido ${enviado.id} pelo site (${enviado.cliente}, ${fmtDate(enviado.dataEntrega)}). Segue o comprovante do PIX de ${fmtMoney(m)}.`;
   $('#fim-whats').href = `https://wa.me/${PAG.wa}?text=${encodeURIComponent(msg)}`;
   irPara(5);
@@ -859,6 +861,7 @@ function carregarLogo(){
 }
 async function gerarPdf(p){
   await carregarJsPdf();
+  await carregarQr().catch(() => {});   // sem internet: o PDF sai sem o QR
   const logo = await carregarLogo();
   const { jsPDF } = window.jspdf;
   const doc = new jsPDF({ unit: 'mm', format: 'a4' });
@@ -935,18 +938,9 @@ async function gerarPdf(p){
   y += 6;
 
   const metade = round2(tot / 2);
-  const hPg = 40;
-  cabe(hPg);
-  doc.setFillColor(253, 244, 238); doc.setDrawColor(...PINK); doc.setLineWidth(0.5);
-  doc.roundedRect(M, y, R - M, hPg, 3, 3, 'FD');
-  let yp = y + 8;
-  fonte(12, 'bold'); cor(CHOC); doc.text('Pagamento', M + 6, yp); yp += 7.5;
-  [['50% via PIX para confirmação do pedido', fmtMoney(metade)], [`50% pago na ${p.modalidade === 'Entrega' ? 'entrega' : 'retirada'}`, fmtMoney(round2(tot - metade))]]
-    .forEach(([t, v]) => { fonte(10.5); cor(INK); doc.text(t, M + 6, yp); fonte(10.5, 'bold'); doc.text(v, R - 6, yp, { align: 'right' }); yp += 6.5; });
-  doc.setDrawColor(...ROSE); doc.setLineWidth(0.3); doc.line(M + 6, yp - 2.5, R - 6, yp - 2.5);
-  yp += 4;
-  fonte(12.5, 'bold'); cor(CHOC); doc.text(`CHAVE PIX: ${PAG.pix}`, M + 6, yp);
-  y += hPg + 8;
+  cabe(56);
+  y += pixQuadroPdf(doc, { M, R, y, pixValor: metade, txid: p.id, aviso: '', cores: { CHOC, INK, MUTED, PINK, ROSE },
+    linhas: [['50% via PIX para confirmação do pedido', fmtMoney(metade)], [`50% pago na ${p.modalidade === 'Entrega' ? 'entrega' : 'retirada'}`, fmtMoney(round2(tot - metade))]] }) + 8;
 
   if (p.obs){
     const ob = doc.splitTextToSize(p.obs, R - M);

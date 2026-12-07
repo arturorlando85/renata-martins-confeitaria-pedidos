@@ -10,6 +10,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600;700&family=Quicksand:wght@400;500;600&display=swap" rel="stylesheet">
 <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js"></script>
+<script src="/pix/pix.js"></script>
 <style>
   /* Identidade visual Renata Martins Confeitaria
      Paleta: #864F30 chocolate · #E2CAC6 rosé · #F5E0CD pêssego · #A3BAB4 sálvia · #ADDED8 menta · #FD9CAF rosa
@@ -2621,6 +2622,7 @@ function nomeArquivoPdf(p){
 }
 async function gerarPdf(p){
   await carregarJsPdf();
+  await carregarQr().catch(() => {});   // sem internet: o PDF sai sem o QR
   const { jsPDF } = window.jspdf;
   const doc = new jsPDF({ unit: 'mm', format: 'a4' });
   const W = 210, M = 18, R = W - M;
@@ -2709,18 +2711,11 @@ async function gerarPdf(p){
     ['50% via PIX para confirmação do pedido', fmtMoney(metade)],
     [`50% pago na ${p.modalidade === 'Entrega' ? 'entrega' : 'retirada'}`, fmtMoney(round2(tot - metade))]
   ];
-  const hPg = 40 + (pago ? 6 : 0);
-  cabe(hPg);
-  doc.setFillColor(253, 244, 238); doc.setDrawColor(...PINK); doc.setLineWidth(0.5);
-  doc.roundedRect(M, y, R - M, hPg, 3, 3, 'FD');
-  let yp = y + 8;
-  fonte(12, 'bold'); cor(CHOC); doc.text('Pagamento', M + 6, yp); yp += 7.5;
-  linhasPg.forEach(([t, v]) => { fonte(10.5); cor(INK); doc.text(t, M + 6, yp); fonte(10.5, 'bold'); doc.text(v, R - 6, yp, { align: 'right' }); yp += 6.5; });
-  doc.setDrawColor(...ROSE); doc.setLineWidth(0.3); doc.line(M + 6, yp - 2.5, R - 6, yp - 2.5);
-  yp += 4;
-  fonte(12.5, 'bold'); cor(CHOC); doc.text(`CHAVE PIX: ${PAGAMENTO.pix}`, M + 6, yp);
-  if (pago){ yp += 6.5; fonte(9.5); cor(MUTED); doc.text(`Já recebemos ${fmtMoney(pago)}. Falta pagar ${fmtMoney(falta)}.`, M + 6, yp); }
-  y += hPg + 8;
+  // valor do link/QR do PIX: o que falta do sinal de 50%; sinal já pago → o restante; tudo pago → sem PIX
+  const pixValor = !tot ? 0 : falta <= 0 ? null : pago < metade ? round2(metade - pago) : falta;
+  cabe(56);
+  y += pixQuadroPdf(doc, { M, R, y, linhas: linhasPg, pixValor, txid: p.id,
+    aviso: pago ? `Já recebemos ${fmtMoney(pago)}. Falta pagar ${fmtMoney(falta)}.` : '', cores: { CHOC, INK, MUTED, PINK, ROSE } }) + 8;
 
   // observações
   if (p.obs){
