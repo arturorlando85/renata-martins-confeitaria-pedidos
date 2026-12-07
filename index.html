@@ -11,6 +11,7 @@
 <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js"></script>
 <script src="/pix/pix.js"></script>
+<script src="/js/cep.js"></script>
 <style>
   /* Identidade visual Renata Martins Confeitaria
      Paleta: #864F30 chocolate · #E2CAC6 rosé · #F5E0CD pêssego · #A3BAB4 sálvia · #ADDED8 menta · #FD9CAF rosa
@@ -501,7 +502,8 @@
   .cl-juntar summary{cursor:pointer;color:var(--choc);font-weight:600;font-size:13.5px}
   .cl-juntar-l{display:flex;gap:8px;flex-wrap:wrap}
   .cl-juntar-l select{flex:1;min-width:200px;border:1px solid var(--line);border-radius:999px;padding:7px 12px;background:#FFFBF8}
-  @media (max-width:640px){ .cl-ped .s{display:none} .cl-ped .d{width:70px} }
+  @media (max-width:640px){ .cl-ped .s{display:none} .cl-ped .d{width:70px}
+    #ov-cli .modal-foot{flex-wrap:wrap} #ov-cli .modal-foot .btn{flex:1 1 auto} #cl-whats{flex-basis:100%!important;margin-right:0!important;text-align:center;justify-content:center} }
 
   /* Aba Produtos */
   .pd-busca{width:100%;max-width:360px;border:1px solid var(--line);border-radius:999px;padding:8px 14px;background:#FFFBF8;margin:4px 0 4px}
@@ -521,6 +523,9 @@
   .pd-g b{font-weight:600}
   .pd-uso{font-size:11.5px;color:var(--sage);font-weight:600}
   .pd-ajuda{font-size:12px;color:var(--muted);margin:0}
+  .cep-msg{font-size:11.5px;color:var(--muted)}
+  .cep-msg.cep-ok{color:#4E8A7F;font-weight:600}
+  .cep-msg.cep-erro{color:var(--danger);font-weight:600}
   .rc-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:10px}
   .rc-item{display:flex;flex-direction:column;gap:8px;background:#FFFDFB;border:1px solid var(--line);border-left:5px solid var(--sage);border-radius:14px;padding:12px 14px}
   .rc-item.vazio{border-left-color:var(--pink)}
@@ -866,7 +871,8 @@
         <div class="f c2"><label for="f-entrega">Data de entrega</label><input id="f-entrega" name="dataEntrega" type="date"></div>
         <div class="f c2"><label for="f-hora">Horário</label><input id="f-hora" name="horario" type="time"></div>
         <div class="f c2"><label for="f-mod">Modalidade</label><select id="f-mod" name="modalidade"><option>Retirada</option><option>Entrega</option></select></div>
-        <div class="f c6" id="endereco-f"><label for="f-end">Endereço de entrega</label><input id="f-end" name="endereco"></div>
+        <div class="f c2" id="cep-f"><label for="f-cep">CEP</label><input id="f-cep" inputmode="numeric" maxlength="9" placeholder="00000-000"><small class="cep-msg" id="f-cep-msg"></small></div>
+        <div class="f c4" id="endereco-f"><label for="f-end">Endereço de entrega</label><input id="f-end" name="endereco"></div>
       </div>
 
       <div class="wz-step form" data-step="4" hidden>
@@ -913,7 +919,8 @@
     <form id="cl-form" class="form" autocomplete="off">
       <div class="f c4"><label for="cl-nome">Nome *</label><input id="cl-nome" required></div>
       <div class="f c2"><label for="cl-tel">Telefone / WhatsApp</label><input id="cl-tel" inputmode="tel" placeholder="(12) 99999-9999"></div>
-      <div class="f c6"><label for="cl-end">Endereço</label><input id="cl-end" placeholder="Rua, número, bairro"></div>
+      <div class="f c2"><label for="cl-cep">CEP</label><input id="cl-cep" inputmode="numeric" maxlength="9" placeholder="00000-000"><small class="cep-msg" id="cl-cep-msg"></small></div>
+      <div class="f c4"><label for="cl-end">Endereço</label><input id="cl-end" placeholder="Rua, número, bairro"></div>
       <div class="f c6"><label for="cl-obs">Observações</label><textarea id="cl-obs" rows="2" placeholder="Ex.: prefere retirar à tarde, alergia a amendoim"></textarea></div>
     </form>
     <p class="pd-ajuda">Ao salvar, o nome e o telefone mudam também em todos os pedidos deste cliente.</p>
@@ -1661,7 +1668,8 @@ $('#items').addEventListener('input', e => {
   if (r && e.target.matches('.it-qtd,.it-unit')){ calcSub(r); if (e.target.matches('.it-qtd')) atualizaOpcoes(r); }
   updCalc();
 });
-form.modalidade.onchange = () => { $('#endereco-f').hidden = form.modalidade.value !== 'Entrega'; updCalc(); };
+form.modalidade.onchange = () => { $('#endereco-f').hidden = $('#cep-f').hidden = form.modalidade.value !== 'Entrega'; updCalc(); };
+ligarCep($('#f-cep'), $('#f-end'), $('#f-cep-msg'));
 $('#items').addEventListener('click', e => {
   const b = e.target.closest('.it-del'); if (!b) return;
   if (document.querySelectorAll('#items .item-row').length > 1) b.closest('.item-row').remove();
@@ -1718,6 +1726,7 @@ function openForm(id){
   $('#form-pdf').hidden = !id;
   ['cliente','telefone','dataPedido','dataEntrega','horario','modalidade','endereco','sinal','status','obs'].forEach(k => form[k].value = p[k] ?? '');
   if (id && !p.sinal) form.sinal.value = '';
+  $('#f-cep').value = ''; $('#f-cep-msg').textContent = '';
   $('#items').innerHTML = ''; p.itens.forEach(it => addItem(it, !id));
   form.modalidade.onchange();
   mostrarFim(false);
@@ -2599,6 +2608,7 @@ function abrirCliente(id){
   clEditId = id;
   $('#cl-title').textContent = c.nome;
   $('#cl-nome').value = c.nome; $('#cl-tel').value = c.telefone ? telBonito(c.telefone) : ''; $('#cl-end').value = c.endereco || ''; $('#cl-obs').value = c.obs || '';
+  $('#cl-cep').value = ''; $('#cl-cep-msg').textContent = '';
   const { ps, n, gasto } = resumoCliente(c);
   $('#cl-ped-tit').textContent = ps.length ? `Pedidos (${n}${n !== ps.length ? ' + cancelados' : ''}) · ${fmtMoney(gasto)}` : 'Pedidos';
   $('#cl-pedidos').innerHTML = !ps.length ? '<p class="pd-ajuda">Nenhum pedido ligado a este cliente.</p>'
@@ -2612,6 +2622,7 @@ function abrirCliente(id){
   open('#ov-cli');
 }
 $('#cl-q').addEventListener('input', renderClientes);
+ligarCep($('#cl-cep'), $('#cl-end'), $('#cl-cep-msg'));
 $('#cl-sort').addEventListener('input', renderClientes);
 $('#cl-lista').addEventListener('click', e => { const b = e.target.closest('[data-cl]'); if (b) abrirCliente(b.dataset.cl); });
 $('#cl-pedidos').addEventListener('click', e => { const b = e.target.closest('[data-ped]'); if (!b) return; close('#ov-cli'); openForm(b.dataset.ped); });

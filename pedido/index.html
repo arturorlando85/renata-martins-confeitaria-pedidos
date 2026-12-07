@@ -12,6 +12,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&family=Quicksand:wght@500;600;700&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js"></script>
 <script src="/pix/pix.js"></script>
+<script src="/js/cep.js"></script>
 <style>
   :root{
     --choc:#864F30; --ink:#5A3420; --muted:#9A7B6B; --line:#EFE1DA;
@@ -186,7 +187,8 @@
   .campo textarea{resize:vertical;min-height:84px}
   .campo input:focus,.campo textarea:focus{border-color:var(--pink-dk)}
   .campo .ajuda{font-size:12.5px;color:var(--muted);margin:6px 2px 0}
-  .campo .ajuda.ok{color:var(--ok);font-weight:600}
+  .campo .ajuda.ok,.campo .ajuda.cep-ok{color:var(--ok);font-weight:600}
+  .campo .ajuda.cep-erro{color:var(--danger);font-weight:600}
   .campo .erro{font-size:12.5px;color:var(--danger);margin:6px 2px 0;font-weight:600}
   .campo.ruim input,.campo.ruim textarea{border-color:var(--danger)}
   .horas{display:flex;flex-wrap:wrap;gap:8px}
@@ -300,7 +302,10 @@
       </div>
     </div>
     <div class="campo" id="c-end" hidden>
-      <label for="f-end">Endereço de entrega</label>
+      <label for="f-cep">CEP <small>(preenche a rua para você)</small></label>
+      <input id="f-cep" inputmode="numeric" autocomplete="postal-code" maxlength="9" placeholder="00000-000" style="max-width:190px">
+      <p class="ajuda" id="cep-msg"></p>
+      <label for="f-end" style="margin-top:14px">Endereço de entrega</label>
       <textarea id="f-end" rows="2" autocomplete="street-address" placeholder="Rua, número, bairro, cidade e um ponto de referência"></textarea>
     </div>
   </section>
@@ -707,6 +712,7 @@ function dataInfo(){
 $('#modo').onclick = e => { const b = e.target.closest('[data-m]'); if (!b) return; st.modalidade = b.dataset.m; salvar(); renderQuando(); atualizar(); if (st.modalidade === 'Entrega') setTimeout(() => $('#f-end').focus(), 50); };
 $('#horas').onclick = e => { const b = e.target.closest('[data-h]'); if (!b) return; st.horario = st.horario === b.dataset.h ? '' : b.dataset.h; salvar(); renderQuando(); };
 $('#f-data').oninput = () => { st.dataEntrega = $('#f-data').value; salvar(); dataInfo(); atualizar(); };
+ligarCep($('#f-cep'), $('#f-end'), $('#cep-msg'));
 $('#f-end').oninput = () => { st.endereco = $('#f-end').value; $('#c-end').classList.remove('ruim'); salvar(); atualizar(); };
 
 /* ===== Passo 3: você ===== */
