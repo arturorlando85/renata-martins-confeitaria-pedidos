@@ -871,8 +871,12 @@
         <div class="f c2"><label for="f-entrega">Data de entrega</label><input id="f-entrega" name="dataEntrega" type="date"></div>
         <div class="f c2"><label for="f-hora">Horário</label><input id="f-hora" name="horario" type="time"></div>
         <div class="f c2"><label for="f-mod">Modalidade</label><select id="f-mod" name="modalidade"><option>Retirada</option><option>Entrega</option></select></div>
-        <div class="f c2" id="cep-f"><label for="f-cep">CEP</label><input id="f-cep" inputmode="numeric" maxlength="9" placeholder="00000-000"><small class="cep-msg" id="f-cep-msg"></small></div>
-        <div class="f c4" id="endereco-f"><label for="f-end">Endereço de entrega</label><input id="f-end" name="endereco"></div>
+        <div class="f c2 so-entrega"><label for="f-cep">CEP</label><input id="f-cep" name="cep" inputmode="numeric" maxlength="9" placeholder="00000-000"><small class="cep-msg" id="f-cep-msg"></small></div>
+        <div class="f c4 so-entrega"><label for="f-rua">Rua</label><input id="f-rua" name="rua" placeholder="Rua, avenida…"></div>
+        <div class="f c2 so-entrega"><label for="f-num">Número</label><input id="f-num" name="numero" placeholder="123 ou s/n"></div>
+        <div class="f c4 so-entrega"><label for="f-comp">Complemento</label><input id="f-comp" name="complemento" placeholder="Apto, bloco, ponto de referência"></div>
+        <div class="f c3 so-entrega"><label for="f-bairro">Bairro</label><input id="f-bairro" name="bairro"></div>
+        <div class="f c3 so-entrega"><label for="f-cidade">Cidade</label><input id="f-cidade" name="cidade" placeholder="Caçapava/SP"></div>
       </div>
 
       <div class="wz-step form" data-step="4" hidden>
@@ -920,7 +924,11 @@
       <div class="f c4"><label for="cl-nome">Nome *</label><input id="cl-nome" required></div>
       <div class="f c2"><label for="cl-tel">Telefone / WhatsApp</label><input id="cl-tel" inputmode="tel" placeholder="(12) 99999-9999"></div>
       <div class="f c2"><label for="cl-cep">CEP</label><input id="cl-cep" inputmode="numeric" maxlength="9" placeholder="00000-000"><small class="cep-msg" id="cl-cep-msg"></small></div>
-      <div class="f c4"><label for="cl-end">Endereço</label><input id="cl-end" placeholder="Rua, número, bairro"></div>
+      <div class="f c4"><label for="cl-rua">Rua</label><input id="cl-rua" placeholder="Rua, avenida…"></div>
+      <div class="f c2"><label for="cl-numero">Número</label><input id="cl-numero" placeholder="123 ou s/n"></div>
+      <div class="f c4"><label for="cl-complemento">Complemento</label><input id="cl-complemento" placeholder="Apto, bloco, ponto de referência"></div>
+      <div class="f c3"><label for="cl-bairro">Bairro</label><input id="cl-bairro"></div>
+      <div class="f c3"><label for="cl-cidade">Cidade</label><input id="cl-cidade" placeholder="Caçapava/SP"></div>
       <div class="f c6"><label for="cl-obs">Observações</label><textarea id="cl-obs" rows="2" placeholder="Ex.: prefere retirar à tarde, alergia a amendoim"></textarea></div>
     </form>
     <p class="pd-ajuda">Ao salvar, o nome e o telefone mudam também em todos os pedidos deste cliente.</p>
@@ -1026,7 +1034,7 @@ function itemLine(it){ const d = detalheItem(it); return `${esc(it.quantidade||1
 
 /* Garante o formato atual do pedido (converte o formato antigo de 1 produto por pedido) */
 function normPedido(p){
-  const o = { id: p.id || uid(), cliente:'', telefone:'', dataPedido:'', dataEntrega:'', horario:'', modalidade:'Retirada', endereco:'', sinal:0, status:'Pendente', obs:'', ...p };
+  const o = { id: p.id || uid(), cliente:'', telefone:'', dataPedido:'', dataEntrega:'', horario:'', modalidade:'Retirada', endereco:'', cep:'', rua:'', numero:'', complemento:'', bairro:'', cidade:'', sinal:0, status:'Pendente', obs:'', ...p };
   if (!Array.isArray(o.itens) || !o.itens.length)
     o.itens = [{ produto: p.produto || PRODUTOS[0], quantidade: Number(p.quantidade)||1, detalhes: p.detalhes || '', valor: Number(p.valor)||0 }];
   delete o.produto; delete o.quantidade; delete o.detalhes; delete o.valor;
@@ -1145,12 +1153,14 @@ function fromWorkbook(wb){
 function toRow(p){
   return { id: p.id, cliente: p.cliente, telefone: p.telefone || '', data_pedido: p.dataPedido || null, data_entrega: p.dataEntrega || null,
     horario: p.horario || '', modalidade: p.modalidade || 'Retirada', endereco: p.endereco || '', sinal: Number(p.sinal) || 0,
-    status: p.status || 'Pendente', obs: p.obs || '', itens: p.itens, cliente_id: p.clienteId || null };
+    status: p.status || 'Pendente', obs: p.obs || '', itens: p.itens, cliente_id: p.clienteId || null,
+    ...Object.fromEntries(END_PARTES.map(k => [k, String(p[k] || '').trim()])) };
 }
 function fromRow(r){
   return normPedido({ id: r.id, cliente: r.cliente, telefone: r.telefone || '', dataPedido: r.data_pedido || '', dataEntrega: r.data_entrega || '',
     horario: r.horario || '', modalidade: r.modalidade || 'Retirada', endereco: r.endereco || '', sinal: Number(r.sinal) || 0,
-    status: r.status || 'Pendente', obs: r.obs || '', itens: r.itens || [], clienteId: r.cliente_id || '' });
+    status: r.status || 'Pendente', obs: r.obs || '', itens: r.itens || [], clienteId: r.cliente_id || '',
+    ...Object.fromEntries(END_PARTES.map(k => [k, r[k] || ''])) });
 }
 function setSync(state, text){
   $('#sync-dot').className = 'dot' + (state === 'on' ? ' on' : state === 'err' ? ' err' : '');
@@ -1668,8 +1678,8 @@ $('#items').addEventListener('input', e => {
   if (r && e.target.matches('.it-qtd,.it-unit')){ calcSub(r); if (e.target.matches('.it-qtd')) atualizaOpcoes(r); }
   updCalc();
 });
-form.modalidade.onchange = () => { $('#endereco-f').hidden = $('#cep-f').hidden = form.modalidade.value !== 'Entrega'; updCalc(); };
-ligarCep($('#f-cep'), $('#f-end'), $('#f-cep-msg'));
+form.modalidade.onchange = () => { document.querySelectorAll('#form .so-entrega').forEach(el => el.hidden = form.modalidade.value !== 'Entrega'); updCalc(); };
+ligarCep(Object.fromEntries(END_PARTES.map(k => [k, form[k]])), $('#f-cep-msg'));
 $('#items').addEventListener('click', e => {
   const b = e.target.closest('.it-del'); if (!b) return;
   if (document.querySelectorAll('#items .item-row').length > 1) b.closest('.item-row').remove();
@@ -1724,9 +1734,10 @@ function openForm(id){
   $('#form-title').textContent = id ? 'Editar pedido' : 'Novo pedido';
   $('#form-del').style.display = id ? '' : 'none';
   $('#form-pdf').hidden = !id;
-  ['cliente','telefone','dataPedido','dataEntrega','horario','modalidade','endereco','sinal','status','obs'].forEach(k => form[k].value = p[k] ?? '');
+  ['cliente','telefone','dataPedido','dataEntrega','horario','modalidade','sinal','status','obs', ...END_PARTES].forEach(k => form[k].value = p[k] ?? '');
+  if (!temEndereco(p) && p.endereco) form.rua.value = p.endereco;   // endereço antigo, num texto só
   if (id && !p.sinal) form.sinal.value = '';
-  $('#f-cep').value = ''; $('#f-cep-msg').textContent = '';
+  $('#f-cep-msg').textContent = '';
   $('#items').innerHTML = ''; p.itens.forEach(it => addItem(it, !id));
   form.modalidade.onchange();
   mostrarFim(false);
@@ -1744,6 +1755,8 @@ async function saveForm(){
   const data = Object.fromEntries(new FormData(form));
   data.cliente = data.cliente.trim();
   data.sinal = Number(data.sinal) || 0;
+  END_PARTES.forEach(k => data[k] = String(data[k] || '').trim());
+  data.endereco = montarEndereco(data);
   { const c = clientePorNome(data.cliente), antigo = editingId && pedidos.find(x => x.id === editingId);
     data.clienteId = (c ? c.id : antigo ? antigo.clienteId : '') || ''; }   // o banco confere e corrige pelo telefone
   data.itens = itens;
@@ -2495,7 +2508,7 @@ function preencherComFala(texto){
   if (r.dataEntrega) form.dataEntrega.value = r.dataEntrega;
   if (r.horario) form.horario.value = r.horario;
   if (r.modalidade) form.modalidade.value = r.modalidade;
-  if (r.endereco) form.endereco.value = r.endereco;
+  if (r.endereco) form.rua.value = r.endereco;
   if (r.sinal !== undefined) form.sinal.value = r.sinal || '';
   if (r.obs) form.obs.value = r.obs;
   if (r.itens.length){ $('#items').innerHTML = ''; r.itens.forEach(it => addItem(paraCatalogo(it), true)); }
@@ -2607,8 +2620,10 @@ function abrirCliente(id){
   const c = CLIENTES.find(x => x.id === id); if (!c) return;
   clEditId = id;
   $('#cl-title').textContent = c.nome;
-  $('#cl-nome').value = c.nome; $('#cl-tel').value = c.telefone ? telBonito(c.telefone) : ''; $('#cl-end').value = c.endereco || ''; $('#cl-obs').value = c.obs || '';
-  $('#cl-cep').value = ''; $('#cl-cep-msg').textContent = '';
+  $('#cl-nome').value = c.nome; $('#cl-tel').value = c.telefone ? telBonito(c.telefone) : ''; $('#cl-obs').value = c.obs || '';
+  END_PARTES.forEach(k => $('#cl-' + k).value = c[k] || '');
+  if (!temEndereco(c) && c.endereco) $('#cl-rua').value = c.endereco;   // endereço antigo, num texto só
+  $('#cl-cep-msg').textContent = '';
   const { ps, n, gasto } = resumoCliente(c);
   $('#cl-ped-tit').textContent = ps.length ? `Pedidos (${n}${n !== ps.length ? ' + cancelados' : ''}) · ${fmtMoney(gasto)}` : 'Pedidos';
   $('#cl-pedidos').innerHTML = !ps.length ? '<p class="pd-ajuda">Nenhum pedido ligado a este cliente.</p>'
@@ -2622,7 +2637,7 @@ function abrirCliente(id){
   open('#ov-cli');
 }
 $('#cl-q').addEventListener('input', renderClientes);
-ligarCep($('#cl-cep'), $('#cl-end'), $('#cl-cep-msg'));
+ligarCep(Object.fromEntries(END_PARTES.map(k => [k, $('#cl-' + k)])), $('#cl-cep-msg'));
 $('#cl-sort').addEventListener('input', renderClientes);
 $('#cl-lista').addEventListener('click', e => { const b = e.target.closest('[data-cl]'); if (b) abrirCliente(b.dataset.cl); });
 $('#cl-pedidos').addEventListener('click', e => { const b = e.target.closest('[data-ped]'); if (!b) return; close('#ov-cli'); openForm(b.dataset.ped); });
@@ -2634,7 +2649,9 @@ $('#cl-save').onclick = async () => {
   if (d && d.length < 10){ $('#cl-tel').focus(); toast('Telefone incompleto: coloque o DDD', true); return; }
   const outro = d && CLIENTES.find(x => x.id !== c.id && digitos(x.telefone) === d);
   if (outro){ toast(`Esse telefone já é de ${outro.nome}. Use “cadastrado duas vezes?” para juntar.`, true); return; }
-  const novo = { nome, telefone: d ? fmtTel(d) : '', endereco: $('#cl-end').value.trim(), obs: $('#cl-obs').value.trim() };
+  const novo = { nome, telefone: d ? fmtTel(d) : '', obs: $('#cl-obs').value.trim() };
+  END_PARTES.forEach(k => novo[k] = $('#cl-' + k).value.trim());
+  novo.endereco = montarEndereco(novo);
   setSync('', 'Salvando…');
   const { error } = await sb.from('clientes').update(novo).eq('id', c.id);
   if (error){ toast('Não consegui salvar o cliente: ' + error.message, true); setSync('err', 'Erro ao salvar'); return; }
@@ -2655,7 +2672,10 @@ $('#cl-juntar-ok').onclick = async () => {
 $('#f-cliente').addEventListener('change', () => {
   const c = clientePorNome(form.cliente.value); if (!c) return;
   if (!form.telefone.value.trim() && c.telefone) form.telefone.value = c.telefone;
-  if (!form.endereco.value.trim() && c.endereco) form.endereco.value = c.endereco;
+  if (!END_PARTES.some(k => form[k].value.trim())){
+    if (temEndereco(c)) END_PARTES.forEach(k => form[k].value = c[k] || '');
+    else if (c.endereco) form.rua.value = c.endereco;
+  }
 });
 
 let pdEditId = null;

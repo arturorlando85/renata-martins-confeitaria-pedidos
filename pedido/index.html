@@ -189,6 +189,9 @@
   .campo .ajuda{font-size:12.5px;color:var(--muted);margin:6px 2px 0}
   .campo .ajuda.ok,.campo .ajuda.cep-ok{color:var(--ok);font-weight:600}
   .campo .ajuda.cep-erro{color:var(--danger);font-weight:600}
+  .endereco{border:0;margin:0;padding:0;min-width:0}
+  .endereco legend{font-family:"Quicksand",sans-serif;font-weight:700;font-size:16px;color:var(--choc);margin:4px 0 10px;padding:0}
+  .dupla{display:grid;grid-template-columns:1fr 1.6fr;gap:10px}
   .campo .erro{font-size:12.5px;color:var(--danger);margin:6px 2px 0;font-weight:600}
   .campo.ruim input,.campo.ruim textarea{border-color:var(--danger)}
   .horas{display:flex;flex-wrap:wrap;gap:8px}
@@ -301,13 +304,21 @@
         <button type="button" data-h="Noite">Noite</button>
       </div>
     </div>
-    <div class="campo" id="c-end" hidden>
-      <label for="f-cep">CEP <small>(preenche a rua para você)</small></label>
-      <input id="f-cep" inputmode="numeric" autocomplete="postal-code" maxlength="9" placeholder="00000-000" style="max-width:190px">
-      <p class="ajuda" id="cep-msg"></p>
-      <label for="f-end" style="margin-top:14px">Endereço de entrega</label>
-      <textarea id="f-end" rows="2" autocomplete="street-address" placeholder="Rua, número, bairro, cidade e um ponto de referência"></textarea>
-    </div>
+    <fieldset class="endereco" id="c-end" hidden>
+      <legend>Endereço de entrega</legend>
+      <div class="campo" id="c-cep">
+        <label for="f-cep">CEP <small>(preenche rua, bairro e cidade)</small></label>
+        <input id="f-cep" data-end="cep" inputmode="numeric" autocomplete="postal-code" maxlength="9" placeholder="00000-000" style="max-width:190px">
+        <p class="ajuda" id="cep-msg"></p>
+      </div>
+      <div class="campo" id="c-rua"><label for="f-rua">Rua</label><input id="f-rua" data-end="rua" autocomplete="address-line1" placeholder="Rua, avenida…"></div>
+      <div class="dupla">
+        <div class="campo" id="c-numero"><label for="f-numero">Número</label><input id="f-numero" data-end="numero" inputmode="text" placeholder="123 ou s/n"></div>
+        <div class="campo" id="c-complemento"><label for="f-complemento">Complemento <small>(se tiver)</small></label><input id="f-complemento" data-end="complemento" autocomplete="address-line2" placeholder="Apto, bloco, referência"></div>
+      </div>
+      <div class="campo" id="c-bairro"><label for="f-bairro">Bairro</label><input id="f-bairro" data-end="bairro"></div>
+      <div class="campo" id="c-cidade"><label for="f-cidade">Cidade</label><input id="f-cidade" data-end="cidade" autocomplete="address-level2" placeholder="Caçapava/SP"></div>
+    </fieldset>
   </section>
 
   <!-- 3. você -->
@@ -485,6 +496,7 @@ function bloqueio(p, g, o, op){
 const GUARDA = 'rm-encomenda-v1';
 let st = { sacola: [], modalidade: 'Retirada', dataEntrega: '', horario: '', endereco: '', cliente: '', telefone: '', obs: '' };
 try { Object.assign(st, JSON.parse(localStorage.getItem(GUARDA) || '{}')); } catch (e) {}
+if (!st.end || typeof st.end !== 'object') st.end = st.endereco ? { rua: st.endereco } : {};   // versão antiga guardava um texto só
 const salvar = () => { try { localStorage.setItem(GUARDA, JSON.stringify(st)); } catch (e) {} };
 let passo = 1, enviado = null;
 const minData = () => addDays(today(), ANTECEDENCIA);
@@ -697,7 +709,7 @@ function renderQuando(){
   document.querySelectorAll('#modo button').forEach(b => b.setAttribute('aria-pressed', b.dataset.m === st.modalidade));
   document.querySelectorAll('#horas button').forEach(b => b.setAttribute('aria-pressed', b.dataset.h === st.horario));
   $('#c-end').hidden = st.modalidade !== 'Entrega';
-  $('#f-end').value = st.endereco;
+  document.querySelectorAll('[data-end]').forEach(el => el.value = st.end[el.dataset.end] || '');
   const f = $('#f-data'); f.min = minData(); f.max = addDays(today(), 365);
   if (st.dataEntrega && st.dataEntrega < f.min) st.dataEntrega = '';
   f.value = st.dataEntrega; dataInfo();
@@ -709,11 +721,14 @@ function dataInfo(){
   if (v < minData()){ t.className = 'erro'; t.textContent = `Escolha a partir de ${dataLonga(minData())} (${ANTECEDENCIA} dias de antecedência).`; $('#c-data').classList.add('ruim'); return; }
   t.className = 'ajuda ok'; t.textContent = dataLonga(v).replace(/^./, c => c.toUpperCase());
 }
-$('#modo').onclick = e => { const b = e.target.closest('[data-m]'); if (!b) return; st.modalidade = b.dataset.m; salvar(); renderQuando(); atualizar(); if (st.modalidade === 'Entrega') setTimeout(() => $('#f-end').focus(), 50); };
+$('#modo').onclick = e => { const b = e.target.closest('[data-m]'); if (!b) return; st.modalidade = b.dataset.m; salvar(); renderQuando(); atualizar(); if (st.modalidade === 'Entrega') setTimeout(() => $('#f-cep').focus(), 50); };
 $('#horas').onclick = e => { const b = e.target.closest('[data-h]'); if (!b) return; st.horario = st.horario === b.dataset.h ? '' : b.dataset.h; salvar(); renderQuando(); };
 $('#f-data').oninput = () => { st.dataEntrega = $('#f-data').value; salvar(); dataInfo(); atualizar(); };
-ligarCep($('#f-cep'), $('#f-end'), $('#cep-msg'));
-$('#f-end').oninput = () => { st.endereco = $('#f-end').value; $('#c-end').classList.remove('ruim'); salvar(); atualizar(); };
+document.querySelectorAll('[data-end]').forEach(el => el.oninput = () => {
+  st.end[el.dataset.end] = el.value; st.endereco = montarEndereco(st.end);
+  el.closest('.campo').classList.remove('ruim'); salvar(); atualizar();
+});
+ligarCep(Object.fromEntries([...document.querySelectorAll('[data-end]')].map(el => [el.dataset.end, el])), $('#cep-msg'));
 
 /* ===== Passo 3: você ===== */
 function renderVoce(){ $('#f-nome').value = st.cliente; $('#f-tel').value = fmtTel(st.telefone); $('#f-obs').value = st.obs; }
@@ -758,7 +773,11 @@ function erroPasso(n){
   if (n >= 2){
     if (!st.dataEntrega) return { p: 2, msg: 'Escolha a data', campo: '#c-data' };
     if (st.dataEntrega < minData()) return { p: 2, msg: `A data precisa ser a partir de ${fmtDate(minData())}`, campo: '#c-data' };
-    if (st.modalidade === 'Entrega' && st.endereco.trim().length < 8) return { p: 2, msg: 'Escreva o endereço de entrega', campo: '#c-end' };
+    if (st.modalidade === 'Entrega'){
+      const falta = [['rua', 'Escreva a rua da entrega'], ['numero', 'Escreva o número da casa (ou s/n)'], ['bairro', 'Escreva o bairro da entrega'], ['cidade', 'Escreva a cidade da entrega']]
+        .find(([k]) => !String(st.end[k] || '').trim());
+      if (falta) return { p: 2, msg: falta[1], campo: '#c-' + falta[0] };
+    }
   }
   if (n >= 3){
     if (st.cliente.trim().length < 2) return { p: 3, msg: 'Escreva seu nome', campo: '#c-nome' };
@@ -812,7 +831,8 @@ async function enviar(){
   const av = $('#avancar'); av.disabled = true; av.textContent = 'Enviando…';
   const ped = {
     cliente: st.cliente.trim(), telefone: fmtTel(st.telefone), modalidade: st.modalidade,
-    endereco: st.modalidade === 'Entrega' ? st.endereco.trim() : '', dataEntrega: st.dataEntrega,
+    endereco: st.modalidade === 'Entrega' ? montarEndereco(st.end) : '', dataEntrega: st.dataEntrega,
+    ...Object.fromEntries(END_PARTES.map(k => [k, st.modalidade === 'Entrega' ? String(st.end[k] || '').trim() : ''])),
     horario: st.horario, obs: st.obs.trim(),
     itens: st.sacola.map(it => ({ produto: it.produto, quantidade: it.quantidade, detalhes: '', valor: Number(it.valor) || 0, opcoes: it.opcoes || {} }))
   };
