@@ -677,6 +677,7 @@
           <option value="total">Ordenar por maior valor</option>
           <option value="falta">Ordenar por valor a receber</option>
         </select>
+        <button type="button" class="btn small" id="btn-link-cliente" title="Copia o endereço da página onde o cliente faz a encomenda sozinho">🔗 Copiar link para clientes</button>
       </div>
       <div class="seg" id="f-status" role="group" aria-label="Status"></div>
       <div class="summary" id="summary"></div>
@@ -1573,7 +1574,13 @@ function updCalc(){
     ${tot && (+form.sinal.value || 0) !== metade ? `<button type="button" class="btn small" id="pg-sinal">Marcar os 50% do PIX como pagos</button>` : ''}`;
 }
 /* Condições de pagamento do menu (aparecem no PDF do cliente) */
-const PAGAMENTO = { pix: '12 981349562', whats: '12 98134 9562', insta: '@remartinsconfeitaria' };
+const PAGAMENTO = { pix: '12 981349562', whats: '12 98134 9562', insta: '@renatamartinsconfeitaria' };
+/* página onde o cliente faz a encomenda sozinho (pedido/index.html) */
+$('#btn-link-cliente').onclick = async () => {
+  const url = location.origin + '/pedido';
+  try { await navigator.clipboard.writeText(url); toast('Link copiado: ' + url); }
+  catch (e) { window.prompt('Copie o link para os clientes:', url); }
+};
 form.sinal.oninput = updCalc;
 $('#pg-cond').addEventListener('click', e => { if (e.target.id === 'pg-sinal'){ form.sinal.value = round2(readItems().reduce((s, it) => s + it.valor, 0) / 2).toFixed(2); updCalc(); } });
 $('#items').addEventListener('input', e => {
