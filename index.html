@@ -1902,31 +1902,47 @@ function linhasParaProduzir(r){
   if (doces.length) secs.push({ titulo: 'Outros doces e bolos', cor: 4, linhas: doces });
   return secs;
 }
-const pxFeito = l => Math.max(0, Number(FEITO[l.chave]) || 0);
-const pxFalta = l => Math.max(0, l.need - pxFeito(l));
+/* "Já Produzido" é medido em gramas; "Para Produzir" desconta convertendo pelo peso de 1 unidade (aba Receitas) */
+const pxFeito = l => Math.max(0, Number(FEITO[l.chave]) || 0);                          // gramas já produzidas
+const pxFeitoUn = l => l.un === 'g' ? pxFeito(l) : l.gUn ? pxFeito(l) / l.gUn : 0;        // em unidades (ou g)
+const pxFalta = l => l.un === 'g' ? Math.max(0, l.need - pxFeito(l)) : Math.max(0, Math.ceil(l.need - pxFeitoUn(l) - 1e-9));
+const pxFaltaG = l => l.gUn ? Math.max(0, l.need * l.gUn - pxFeito(l)) : 0;               // gramas que faltam
 const pxQtd = (l, v) => l.un === 'g' ? fmtPeso(Math.round(v)) : fmtN(v);
-const pxG = (l, v) => l.un === 'g' || !v ? '' : l.gUn ? fmtPeso(Math.round(v * l.gUn)) : (v ? 'sem peso' : '');
-function pxColA(l){ const f = pxFalta(l); return `<b>${pxQtd(l, f)}</b><small>${pxG(l, f)}</small>${l.mc && f ? `<small class="px-mc">massa ${fmtPeso(Math.round(f * l.mc.massa))}<br>cobertura ${fmtPeso(Math.round(f * l.mc.cobertura))}</small>` : ""}`; }
+function pxColA(l){
+  const f = pxFalta(l), g = pxFaltaG(l);
+  const sub = l.un === 'g' ? '' : l.gUn ? (g ? fmtPeso(Math.round(g)) : '') : (f ? 'sem peso' : '');
+  const mc = l.mc && g ? `<small class="px-mc">massa ${fmtPeso(Math.round(g * l.mc.massa / l.mc.total))}<br>cobertura ${fmtPeso(Math.round(g * l.mc.cobertura / l.mc.total))}</small>` : '';
+  return `<b>${pxQtd(l, f)}</b><small>${sub}</small>${mc}`;
+}
+function pxFeitoSub(l){
+  const v = pxFeito(l); if (!v || l.un === 'g') return '';
+  if (!l.gUn) return 'sem peso: não desconta';
+  const u = v / l.gUn;
+  return `≈ ${u.toLocaleString('pt-BR', { maximumFractionDigits: u < 10 ? 1 : 0 })} un`;
+}
 function pxLinhaHtml(l, barra, max){
   const f = pxFeito(l);
   return `<div class="px-row${pxFalta(l) === 0 ? ' ok' : ''}${l.sem ? ' sem' : ''}" data-px="${esc(l.chave)}">
     <div class="px-n">${l.nome}${l.extra ? `<div class="c">${l.extra}</div>` : ''}${barra ? `<i class="sab-bar" style="width:${Math.round(l.need / max * 100)}%"></i>` : ''}</div>
     <div class="px-a">${pxColA(l)}</div>
-    <div class="px-f"><label><input type="number" min="0" step="1" inputmode="numeric" data-feito="${esc(l.chave)}" value="${f || ''}" placeholder="0" aria-label="Já produzido: ${esc(l.chave.replace(/^\w+:/, ''))}"><span>${l.un}</span></label><small class="px-fg">${pxG(l, f)}</small></div>
+    <div class="px-f"><label><input type="number" min="0" step="1" inputmode="numeric" data-feito="${esc(l.chave)}" value="${f || ''}" placeholder="0" aria-label="Já produzido em gramas: ${esc(l.chave.replace(/^\w+:/, ''))}"><span>g</span></label><small class="px-fg">${pxFeitoSub(l)}</small></div>
   </div>`;
 }
 function pxTotalSec(s){
-  const need = s.linhas.reduce((a, l) => a + pxFalta(l), 0), feito = s.linhas.reduce((a, l) => a + pxFeito(l), 0);
-  const g = fn => s.linhas.every(l => l.gUn) ? fmtPeso(Math.round(s.linhas.reduce((a, l) => a + fn(l) * l.gUn, 0))) : '';
-  const comMc = s.linhas.filter(l => l.mc && pxFalta(l));
-  const mc = comMc.length ? `<div class="c">massa ${fmtPeso(Math.round(comMc.reduce((a, l) => a + pxFalta(l) * l.mc.massa, 0)))} · cobertura ${fmtPeso(Math.round(comMc.reduce((a, l) => a + pxFalta(l) * l.mc.cobertura, 0)))} para produzir${comMc.length < s.linhas.filter(l => pxFalta(l)).length ? ' (só sabores com peso)' : ''}</div>` : '';
-  return `<div class="px-n"><b>${s.total}</b>${mc}</div><div class="px-a"><b>${fmtN(need)}</b><small>${g(pxFalta)}</small></div><div class="px-f"><b>${fmtN(feito)}</b><small>${g(pxFeito)}</small></div>`;
+  const need = s.linhas.reduce((a, l) => a + pxFalta(l), 0), feitoG = s.linhas.reduce((a, l) => a + pxFeito(l), 0);
+  const todosPeso = s.linhas.every(l => l.gUn);
+  const feitoUn = todosPeso ? s.linhas.reduce((a, l) => a + pxFeitoUn(l), 0) : 0;
+  const comMc = s.linhas.filter(l => l.mc && pxFaltaG(l));
+  const mc = comMc.length ? `<div class="c">massa ${fmtPeso(Math.round(comMc.reduce((a, l) => a + pxFaltaG(l) * l.mc.massa / l.mc.total, 0)))} · cobertura ${fmtPeso(Math.round(comMc.reduce((a, l) => a + pxFaltaG(l) * l.mc.cobertura / l.mc.total, 0)))} para produzir${comMc.length < s.linhas.filter(l => pxFalta(l)).length ? ' (só sabores com peso)' : ''}</div>` : '';
+  return `<div class="px-n"><b>${s.total}</b>${mc}</div>`
+    + `<div class="px-a"><b>${fmtN(need)}</b><small>${todosPeso ? fmtPeso(Math.round(s.linhas.reduce((a, l) => a + pxFaltaG(l), 0))) : ''}</small></div>`
+    + `<div class="px-f"><b>${fmtPeso(Math.round(feitoG))}</b><small>${feitoUn ? '≈ ' + fmtN(Math.round(feitoUn)) + ' un' : ''}</small></div>`;
 }
 function pxResumo(){
   let gA = 0, gF = 0, sem = 0;
-  pxLinhas.forEach(l => { if (l.gUn){ gA += pxFalta(l) * l.gUn; gF += pxFeito(l) * l.gUn; } else if (pxFalta(l)) sem++; });
+  pxLinhas.forEach(l => { gF += pxFeito(l); if (l.gUn) gA += pxFaltaG(l); else if (pxFalta(l)) sem++; });
   return `<span>Total em gramas</span><span class="px-a"><b>${fmtPeso(Math.round(gA))}</b><small>para produzir</small></span><span class="px-f"><b>${fmtPeso(Math.round(gF))}</b><small>já produzido</small></span>`
-    + (sem ? `<div class="c px-semp">${plural(sem, 'item sem peso final cadastrado não entra', 'itens sem peso final cadastrado não entram')} na soma. Cadastre na aba Receitas.</div>` : '');
+    + (sem ? `<div class="c px-semp">${plural(sem, 'item sem peso final cadastrado não entra na soma nem é descontado', 'itens sem peso final cadastrado não entram na soma nem são descontados')}. Cadastre o peso na aba Receitas.</div>` : '');
 }
 function renderParaProduzir(r){
   const el = $('#pr-preparar');
@@ -1963,7 +1979,7 @@ $('#pr-preparar').addEventListener('input', e => {
   FEITO[k] = v; if (!v) delete FEITO[k];
   const row = inp.closest('.px-row');
   row.querySelector('.px-a').innerHTML = pxColA(l);
-  row.querySelector('.px-fg').textContent = pxG(l, v);
+  row.querySelector('.px-fg').textContent = pxFeitoSub(l);
   row.classList.toggle('ok', pxFalta(l) === 0);
   pxSecs.forEach((s, i) => { const t = $(`#pr-preparar [data-sec="${i}"]`); if (t) t.innerHTML = pxTotalSec(s); });
   $('#px-tot').innerHTML = pxResumo();
