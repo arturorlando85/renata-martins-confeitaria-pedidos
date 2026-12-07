@@ -526,6 +526,9 @@
   .rc-tot{text-align:right;color:var(--choc);font-variant-numeric:tabular-nums;font-weight:600}
   .rc-sab.vazio>span:first-child{color:#B4535F}
   .px-a small.px-mc{margin-top:2px;line-height:1.35}
+  .px-panela{color:var(--choc);font-weight:600}
+  .px-panelas{margin-top:6px;padding:6px 10px;background:var(--peach);border-radius:10px;display:inline-block;color:var(--choc);font-size:13px}
+  .px-panelas .c{display:block;font-weight:400}
   @media (min-width:1100px){
     .rc-sabs{grid-template-columns:1fr 1fr;grid-template-rows:repeat(var(--linhas),auto);grid-auto-flow:column}
     .rc-sab-h ~ .rc-sab-h{display:grid}
@@ -1911,9 +1914,16 @@ const pxQtd = (l, v) => l.un === 'g' ? fmtPeso(Math.round(v)) : fmtN(v);
 function pxColA(l){
   const f = pxFalta(l), g = pxFaltaG(l);
   const sub = l.un === 'g' ? '' : l.gUn ? (g ? fmtPeso(Math.round(g)) : '') : (f ? 'sem peso' : '');
-  const mc = l.mc && g ? `<small class="px-mc">massa ${fmtPeso(Math.round(g * l.mc.massa / l.mc.total))}<br>cobertura ${fmtPeso(Math.round(g * l.mc.cobertura / l.mc.total))}</small>` : '';
+  const mg = pxMassaG(l);
+  const massas = mg ? `<br><span class="px-panela">≈ ${fmtMassas(mg / pesoPanela())}</span>` : '';
+  const mc = l.mc && g ? `<small class="px-mc">massa ${fmtPeso(Math.round(g * l.mc.massa / l.mc.total))}<br>cobertura ${fmtPeso(Math.round(g * l.mc.cobertura / l.mc.total))}${massas}</small>`
+    : massas ? `<small class="px-mc">${massas.slice(4)}</small>` : '';
   return `<b>${pxQtd(l, f)}</b><small>${sub}</small>${mc}`;
 }
+/* Massas (panelas de brigadeiro) — só informativo. Sabor sem massa/cobertura cadastradas: conta o peso todo como massa. */
+function pesoPanela(){ return Number(cadBrig()?.dados?.pesoPanela) || 470; }
+const pxMassaG = l => l.chave.startsWith('brig:') && l.gUn ? (l.mc ? pxFaltaG(l) * l.mc.massa / l.mc.total : pxFaltaG(l)) : 0;
+const fmtMassas = n => `${n.toLocaleString('pt-BR', { maximumFractionDigits: 1 })} ${n > 0 && n <= 1 ? 'massa' : 'massas'}`;
 function pxFeitoSub(l){
   const v = pxFeito(l); if (!v || l.un === 'g') return '';
   if (!l.gUn) return 'sem peso: não desconta';
@@ -1934,7 +1944,10 @@ function pxTotalSec(s){
   const feitoUn = todosPeso ? s.linhas.reduce((a, l) => a + pxFeitoUn(l), 0) : 0;
   const comMc = s.linhas.filter(l => l.mc && pxFaltaG(l));
   const mc = comMc.length ? `<div class="c">massa ${fmtPeso(Math.round(comMc.reduce((a, l) => a + pxFaltaG(l) * l.mc.massa / l.mc.total, 0)))} · cobertura ${fmtPeso(Math.round(comMc.reduce((a, l) => a + pxFaltaG(l) * l.mc.cobertura / l.mc.total, 0)))} para produzir${comMc.length < s.linhas.filter(l => pxFalta(l)).length ? ' (só sabores com peso)' : ''}</div>` : '';
-  return `<div class="px-n"><b>${s.total}</b>${mc}</div>`
+  const totMassa = s.linhas.reduce((a, l) => a + pxMassaG(l), 0);
+  const panelas = totMassa ? `<div class="px-panelas"><b>${fmtN(Math.ceil(totMassa / pesoPanela() - 1e-9))} ${Math.ceil(totMassa / pesoPanela() - 1e-9) === 1 ? 'massa' : 'massas'}</b> para fazer
+    <span class="c">${fmtPeso(Math.round(totMassa))} de massa ÷ ${fmtPeso(pesoPanela())} por panela${s.linhas.some(l => l.chave.startsWith('brig:') && pxFaltaG(l) && !l.mc) ? ' · sabores sem massa e cobertura cadastradas contam o peso todo como massa' : ''}</span></div>` : '';
+  return `<div class="px-n"><b>${s.total}</b>${mc}${panelas}</div>`
     + `<div class="px-a"><b>${fmtN(need)}</b><small>${todosPeso ? fmtPeso(Math.round(s.linhas.reduce((a, l) => a + pxFaltaG(l), 0))) : ''}</small></div>`
     + `<div class="px-f"><b>${fmtPeso(Math.round(feitoG))}</b><small>${feitoUn ? '≈ ' + fmtN(Math.round(feitoUn)) + ' un' : ''}</small></div>`;
 }
@@ -2027,7 +2040,7 @@ function rcBrigHtml(p){
   return `<div class="rc-item rc-wide">
     <div class="rc-top"><span class="rc-nome">${esc(p.nome)} · peso por sabor</span><span class="rc-falta">${rcFaltaTxt()}</span></div>
     <p class="rc-dica">Peso de 1 brigadeiro pronto: massa + cobertura. Vale para os brigadeiros avulsos, das torres e das guirlandas.</p>
-    <div class="rc-campos rc-padrao">${rcCampo(p.id, '', '', d.peso, 'Peso padrão (para sabor sem peso)')}</div>
+    <div class="rc-campos rc-padrao">${rcCampo(p.id, '', '', d.peso, 'Peso padrão (para sabor sem peso)')}${rcCampo(p.id, '', '', d.pesoPanela, 'Peso padrão de massa produzida (1 panela)', 'pesoPanela')}</div>
     <div class="rc-sabs" style="--linhas:${meio + 1}">${cab}${sabs.slice(0, meio).map(linha).join('')}${cab}${sabs.slice(meio).map(linha).join('')}</div>
   </div>`;
 }
@@ -2037,9 +2050,9 @@ function composicao(p){
   (rc?.itens || []).forEach(([n, q, un]) => out.push(un === 'g' ? `${fmtPeso(q)} de ${n.charAt(0).toLowerCase() + n.slice(1)}` : `${fmtN(q)} ${n.charAt(0).toLowerCase() + n.slice(1)}`));
   return out;
 }
-function rcCampo(id, grupo, opcao, valor, rotulo){
+function rcCampo(id, grupo, opcao, valor, rotulo, campo){
   return `<label class="rc-campo"><span>${rotulo}</span><span class="rc-in"><input type="number" min="0" step="1" inputmode="numeric" value="${valor || ''}" placeholder="—"
-    data-rc="${esc(id)}"${grupo ? ` data-g="${esc(grupo)}" data-o="${esc(opcao)}"` : ''}><i>g</i></span></label>`;
+    data-rc="${esc(id)}"${grupo ? ` data-g="${esc(grupo)}" data-o="${esc(opcao)}"` : ''}${campo ? ` data-campo="${campo}"` : ''}><i>g</i></span></label>`;
 }
 function renderReceitas(){
   const el = $('#rc-lista'); if (!el) return;
@@ -2081,7 +2094,7 @@ $('#rc-lista').addEventListener('input', e => {
     if (inp.dataset.g){
       const o = (dados.grupos || []).find(g => g.nome === inp.dataset.g)?.opcoes?.find(o => o.nome === inp.dataset.o);
       if (o){ if (v) o.peso = v; else delete o.peso; }
-    } else { if (v) dados.peso = v; else delete dados.peso; }
+    } else { const c = inp.dataset.campo || 'peso'; if (v) dados[c] = v; else delete dados[c]; if (c === 'pesoPanela') rotulo = 'massa produzida'; }
     p.dados = dados;
     if (!card.classList.contains('rc-wide')) card.classList.toggle('vazio', !card.querySelector('input:not(:placeholder-shown)'));
   }
