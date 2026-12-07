@@ -1657,12 +1657,14 @@ async function saveForm(){
   data.cliente = data.cliente.trim();
   data.sinal = Number(data.sinal) || 0;
   data.itens = itens;
-  let p;
-  if (editingId){ const i = pedidos.findIndex(x => x.id === editingId); p = pedidos[i] = { ...pedidos[i], ...data }; }
+  let p, era = '';
+  if (editingId){ const i = pedidos.findIndex(x => x.id === editingId); era = pedidos[i].status; p = pedidos[i] = { ...pedidos[i], ...data }; }
   else { p = normPedido({ id: uid(), ...data }); pedidos.push(p); }
   const eraEdicao = !!editingId;
   render();
-  if (eraEdicao){ close('#ov-form'); if (await savePedido(p)) toast('Pedido atualizado'); return; }
+  if (eraEdicao){ close('#ov-form');
+    if (await savePedido(p)){ toast('Pedido atualizado'); if (p.status === 'Entregue' && era !== 'Entregue') consumirProduzido(p); }
+    return; }
   // pedido novo: tela final com o PDF para o cliente
   ultimoSalvo = p.id; editingId = p.id;
   $('#form-title').textContent = 'Pedido de ' + p.cliente.split(' ')[0];
@@ -1990,6 +1992,20 @@ async function gravarFeito(chaves){
   const error = r1.error || r2.error;
   if (error) toast('Não consegui salvar o “já produzido”: ' + error.message, true);
   return !error;
+}
+/* Pedido marcado como Entregue: o que ele levou sai do "Já Produzido" aplicado (sem passar de zero) */
+async function consumirProduzido(p){
+  const antes = {}, mudou = [];
+  linhasParaProduzir(calcularProducao([p])).forEach(s => s.linhas.forEach(l => {
+    const g = !l.need ? 0 : l.un === 'g' ? l.need : l.gUn ? l.need * l.gUn : 0;
+    if (!g || !(FEITO[l.chave] > 0)) return;
+    antes[l.chave] = FEITO[l.chave]; FEITO[l.chave] = Math.max(0, FEITO[l.chave] - g); mudou.push(l.chave);
+  }));
+  if (!mudou.length) return;
+  ultimoAplicado = null;
+  if (!(await gravarFeito(mudou))) Object.assign(FEITO, antes);
+  else toast(`${p.cliente}: Entregue · descontado do Já Produzido`);
+  renderProducao(); pxBotoes();
 }
 async function carregarFeito(){
   const { data, error } = await sb.from('producao_feita').select('chave,qtd');
@@ -2759,9 +2775,9 @@ document.body.addEventListener('click', e => {
 });
 document.body.addEventListener('change', async e => {
   if (!e.target.matches('.status-select')) return;
-  const p = pedidos.find(x => x.id === e.target.dataset.id); p.status = e.target.value;
+  const p = pedidos.find(x => x.id === e.target.dataset.id), era = p.status; p.status = e.target.value;
   render();
-  if (await savePedido(p)) toast(`${p.cliente}: ${p.status}`);
+  if (await savePedido(p)){ toast(`${p.cliente}: ${p.status}`); if (p.status === 'Entregue' && era !== 'Entregue') consumirProduzido(p); }
 });
 
 document.querySelectorAll('nav button').forEach(b => b.onclick = () => {
