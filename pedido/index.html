@@ -1,0 +1,992 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Faça sua encomenda — Renata Martins Confeitaria</title>
+<meta name="description" content="Monte sua encomenda de brigadeiros, bolos e doces da Renata Martins Confeitaria.">
+<meta name="theme-color" content="#FAF3EE">
+<link rel="icon" type="image/png" href="/pedido/img/logo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&family=Quicksand:wght@500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js"></script>
+<style>
+  :root{
+    --choc:#864F30; --ink:#5A3420; --muted:#9A7B6B; --line:#EFE1DA;
+    --pink:#FD9CAF; --pink-dk:#F47F97; --rose:#E2CAC6; --peach:#F5E0CD; --sage:#A3BAB4; --mint:#ADDED8;
+    --bg:#FAF3EE; --card:#FFFFFF; --ok:#4E8A7F; --danger:#C24E68;
+    --title:"Quicksand","Montserrat",sans-serif;
+    --r:20px; --shadow:0 1px 2px rgba(134,79,48,.05),0 8px 24px rgba(134,79,48,.08);
+  }
+  *{box-sizing:border-box}
+  [hidden]{display:none!important}
+  html{-webkit-text-size-adjust:100%}
+  body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 "Montserrat",system-ui,sans-serif;-webkit-tap-highlight-color:transparent}
+  body.travado{overflow:hidden}
+  h1,h2,h3{font-family:var(--title);color:var(--choc);margin:0;font-weight:700;line-height:1.2}
+  button,input,textarea,select{font:inherit;color:inherit}
+  button{cursor:pointer}
+  :focus-visible{outline:3px solid var(--pink-dk);outline-offset:2px;border-radius:10px}
+  .wrap{max-width:620px;margin:0 auto;padding:0 16px}
+
+  /* topo */
+  header{position:sticky;top:0;z-index:20;background:rgba(250,243,238,.94);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+  .topo{display:flex;align-items:center;gap:12px;padding:10px 0 8px}
+  .topo img{height:40px;display:block;mix-blend-mode:multiply}
+  .folha:focus{outline:none}
+  .trilha{display:flex;gap:6px;margin-left:auto;list-style:none;padding:0;margin-top:0;margin-bottom:0}
+  .trilha li{display:flex;flex-direction:column;align-items:center;gap:3px;font-size:10.5px;font-weight:600;color:var(--muted);min-width:40px}
+  .barra.compacta .sacola-btn{flex:none}
+  .barra.compacta .sacola-btn > span:last-child{display:none}
+  .barra.compacta .btn.pri,.barra.compacta .btn.rosa{flex:1;min-width:0}
+  .trilha .b{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;border:2px solid var(--rose);background:#fff;font-size:12px;color:var(--muted);transition:background .2s,border-color .2s}
+  .trilha li.feito .b{background:var(--choc);border-color:var(--choc);color:#fff}
+  .trilha li.atual{color:var(--choc)}
+  .trilha li.atual .b{border-color:var(--pink-dk);background:var(--pink);color:#fff}
+
+  main{padding-bottom:120px}
+  .passo{padding-top:18px}
+  .ola{background:linear-gradient(160deg,#fff 0%,#FFF6F1 100%);border:1px solid var(--line);border-radius:var(--r);padding:18px 18px 16px;margin-bottom:22px;box-shadow:var(--shadow)}
+  .ola h1{font-size:25px}
+  .ola p{margin:6px 0 12px;color:var(--muted)}
+  .como{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:0;padding:0;list-style:none}
+  .como li{background:var(--bg);border-radius:14px;padding:10px 8px;font-size:12px;line-height:1.35;text-align:center;color:var(--ink)}
+  .como li b{display:block;font-family:var(--title);font-size:20px;color:var(--pink-dk);line-height:1}
+
+  .chips{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 12px;margin:0 -16px;padding-left:16px;scrollbar-width:none;position:sticky;top:59px;z-index:10;background:var(--bg)}
+  .chips::-webkit-scrollbar{display:none}
+  .chip{flex:none;border:1.5px solid var(--rose);background:#fff;border-radius:999px;padding:7px 14px;font-size:13px;font-weight:600;color:var(--choc)}
+  .chip.on{background:var(--choc);border-color:var(--choc);color:#fff}
+
+  .cat{scroll-margin-top:120px;margin-bottom:22px}
+  .cat h2{font-size:19px;margin:4px 2px 10px}
+  .prod{display:flex;gap:14px;align-items:stretch;width:100%;text-align:left;border:1px solid var(--line);background:var(--card);border-radius:var(--r);padding:10px;margin-bottom:10px;box-shadow:var(--shadow);transition:transform .15s}
+  .prod:active{transform:scale(.985)}
+  .foto{flex:none;width:104px;height:104px;border-radius:14px;overflow:hidden;background:var(--peach);display:grid;place-items:center}
+  .foto img{width:100%;height:100%;object-fit:cover;display:block}
+  .foto svg{width:56px;height:56px}
+  .prod .tx{display:flex;flex-direction:column;min-width:0;padding:2px 0}
+  .prod .nm{font-family:var(--title);font-weight:700;font-size:17px;color:var(--choc);line-height:1.2}
+  .prod .ds{font-size:12.5px;color:var(--muted);margin-top:3px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+  .prod .pr{margin-top:auto;padding-top:6px;font-size:13px;color:var(--ink)}
+  .prod .pr b{font-size:15px;color:var(--choc)}
+  .prod .tem{display:inline-block;margin-left:6px;background:var(--mint);color:#2F5F58;border-radius:999px;font-size:11px;font-weight:700;padding:1px 8px;vertical-align:1px}
+
+  /* barra de baixo */
+  .barra{position:fixed;left:0;right:0;bottom:0;z-index:30;background:#fff;border-top:1px solid var(--line);box-shadow:0 -8px 24px rgba(134,79,48,.08);padding:10px 0 calc(10px + env(safe-area-inset-bottom))}
+  .barra .wrap{display:flex;gap:10px;align-items:center}
+  .sacola-btn{display:flex;align-items:center;gap:10px;border:0;background:none;padding:4px 2px;text-align:left;min-width:0;flex:1}
+  .sacola-btn .ic{position:relative;width:42px;height:42px;border-radius:50%;background:var(--peach);display:grid;place-items:center;flex:none}
+  .sacola-btn .ic svg{width:22px;height:22px}
+  .sacola-btn .n{position:absolute;top:-3px;right:-3px;background:var(--pink-dk);color:#fff;border-radius:999px;min-width:19px;height:19px;font-size:11px;font-weight:700;display:grid;place-items:center;padding:0 5px}
+  .sacola-btn small{display:block;font-size:11.5px;color:var(--muted)}
+  .sacola-btn b{font-family:var(--title);font-size:18px;color:var(--choc)}
+  .btn{border:1.5px solid var(--rose);background:#fff;border-radius:999px;padding:12px 20px;font-weight:700;font-size:14.5px;color:var(--choc);display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px}
+  .btn.pri{background:var(--choc);border-color:var(--choc);color:#fff}
+  .btn.rosa{background:#C9506D;border-color:#C9506D;color:#fff}
+  a.btn{text-decoration:none}
+  .btn:disabled{opacity:.45;cursor:not-allowed}
+  .btn.cheio{width:100%}
+  .barra .btn.pri{flex:none;min-width:150px}
+  .barra .voltar{flex:none}
+
+  /* folha (configurar produto / sacola) */
+  .fundo{position:fixed;inset:0;background:rgba(90,52,32,.38);z-index:40;opacity:0;transition:opacity .2s}
+  .fundo.on{opacity:1}
+  .folha{position:fixed;left:0;right:0;bottom:0;z-index:41;max-height:92vh;max-height:92dvh;display:flex;flex-direction:column;background:var(--bg);border-radius:24px 24px 0 0;transform:translateY(100%);transition:transform .25s ease-out;max-width:620px;margin:0 auto;box-shadow:0 -10px 40px rgba(90,52,32,.2)}
+  .folha.on{transform:none}
+  .folha .alca{width:44px;height:5px;border-radius:9px;background:var(--rose);margin:9px auto 0;flex:none}
+  .folha .cab{display:flex;gap:12px;align-items:center;padding:10px 16px 12px;flex:none;border-bottom:1px solid var(--line)}
+  .folha .cab .foto{width:64px;height:64px;border-radius:12px}
+  .folha .cab .foto svg{width:36px;height:36px}
+  .folha .cab h2{font-size:20px}
+  .folha .cab p{margin:2px 0 0;font-size:12.5px;color:var(--muted)}
+  .fechar{margin-left:auto;flex:none;width:40px;height:40px;border-radius:50%;border:0;background:#fff;font-size:20px;line-height:1;color:var(--choc)}
+  .folha .corpo{overflow-y:auto;padding:14px 16px 8px;flex:1;overscroll-behavior:contain}
+  .folha .pe{flex:none;padding:12px 16px calc(12px + env(safe-area-inset-bottom));background:#fff;border-top:1px solid var(--line)}
+  .folha .pe .aviso{font-size:12.5px;color:var(--danger);text-align:center;margin:0 0 8px;font-weight:600}
+
+  .grupo{margin-bottom:18px}
+  .grupo h3{font-size:16px;display:flex;align-items:baseline;gap:8px}
+  .grupo h3 small{font-family:"Montserrat",sans-serif;font-size:11.5px;font-weight:600;color:var(--muted)}
+  .grupo h3 small.falta{color:var(--danger)}
+  .sec{font-size:11.5px;font-weight:700;color:var(--muted);margin:12px 2px 6px;letter-spacing:.3px}
+  .opc{display:flex;gap:10px;align-items:center;width:100%;text-align:left;background:#fff;border:1.5px solid var(--line);border-radius:14px;padding:11px 12px;margin-top:7px;min-height:52px}
+  .opc .mk{flex:none;width:22px;height:22px;border-radius:50%;border:2px solid var(--rose);display:grid;place-items:center;background:#fff}
+  .opc.multi .mk{border-radius:7px}
+  .opc[aria-pressed="true"]{border-color:var(--pink-dk);background:#FFF4F6}
+  .opc[aria-pressed="true"] .mk{background:var(--pink-dk);border-color:var(--pink-dk)}
+  .opc[aria-pressed="true"] .mk::after{content:"";width:6px;height:10px;border:solid #fff;border-width:0 2.5px 2.5px 0;transform:rotate(45deg) translate(-1px,-1px)}
+  .opc .tt{min-width:0;flex:1}
+  .opc .tt b{display:block;font-weight:600;font-size:14.5px}
+  .opc .tt small{display:block;color:var(--muted);font-size:12px;line-height:1.35}
+  .opc .vl{flex:none;font-size:12.5px;font-weight:700;color:var(--choc);text-align:right}
+  .opc:disabled{opacity:.42;cursor:not-allowed}
+  .opc:disabled .tt small.pq{color:var(--danger);opacity:1}
+
+  .qtd{display:flex;align-items:center;gap:4px;flex:none}
+  .qtd button{width:38px;height:38px;border-radius:50%;border:1.5px solid var(--rose);background:#fff;font-size:20px;line-height:1;font-weight:600;color:var(--choc);display:grid;place-items:center}
+  .qtd button:disabled{opacity:.35}
+  .qtd output{min-width:42px;text-align:center;font-weight:700;font-variant-numeric:tabular-nums;font-size:15px}
+  .linha-sab{display:flex;align-items:center;gap:10px;background:#fff;border:1.5px solid var(--line);border-radius:14px;padding:9px 10px 9px 12px;margin-top:7px}
+  .linha-sab.tem{border-color:var(--pink-dk);background:#FFF4F6}
+  .linha-sab .bola{flex:none;width:14px;height:14px;border-radius:50%}
+  .linha-sab .tt{flex:1;min-width:0}
+  .linha-sab .tt b{display:block;font-weight:600;font-size:14.5px}
+  .linha-sab .tt small{display:block;color:var(--muted);font-size:12px;line-height:1.35}
+
+  .caixa{background:#fff;border:1px dashed var(--rose);border-radius:16px;padding:12px;margin-bottom:16px}
+  .caixa .bolinhas{display:flex;flex-wrap:wrap;gap:5px;min-height:22px}
+  .caixa .bolinhas i{width:18px;height:18px;border-radius:50%;display:block;box-shadow:inset 0 -3px 0 rgba(0,0,0,.12);animation:cai .25s ease-out}
+  .caixa .vazia{font-size:12.5px;color:var(--muted)}
+  .caixa .res{display:flex;justify-content:space-between;gap:8px;margin-top:8px;font-size:13px;color:var(--muted)}
+  .caixa .res b{color:var(--choc)}
+  @keyframes cai{from{transform:translateY(-8px) scale(.6);opacity:0}to{transform:none;opacity:1}}
+
+  .qtd-bloco{display:flex;align-items:center;justify-content:space-between;gap:12px;background:#fff;border:1.5px solid var(--line);border-radius:14px;padding:10px 12px}
+  .qtd-bloco .tt b{display:block;font-family:var(--title);font-size:16px;color:var(--choc)}
+  .qtd-bloco .tt small{color:var(--muted);font-size:12px}
+  .nota{font-size:12.5px;color:var(--muted);background:#fff;border-radius:12px;padding:10px 12px;margin-top:10px;border:1px solid var(--line)}
+  .nota.cons{background:#FFF8E8;border-color:#F2DFB4;color:#7A5A1A}
+
+  /* sacola */
+  .item{display:flex;gap:12px;background:#fff;border:1px solid var(--line);border-radius:16px;padding:10px;margin-bottom:9px}
+  .item .foto{width:58px;height:58px;border-radius:12px}
+  .item .foto svg{width:32px;height:32px}
+  .item .tx{flex:1;min-width:0}
+  .item .nm{font-weight:700;font-size:14.5px;color:var(--choc)}
+  .item .dt{font-size:12.5px;color:var(--muted);line-height:1.35}
+  .item .rod{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:6px}
+  .item .vl{font-weight:700;font-variant-numeric:tabular-nums}
+  .item .qtd button{width:32px;height:32px;font-size:17px}
+  .item .tirar{border:0;background:none;color:var(--danger);font-size:12.5px;font-weight:600;padding:6px 2px}
+  .vazio{text-align:center;color:var(--muted);padding:26px 10px}
+  .vazio b{display:block;font-family:var(--title);font-size:18px;color:var(--choc);margin-bottom:4px}
+  .totais{background:#fff;border:1px solid var(--line);border-radius:16px;padding:12px 14px;margin-top:12px}
+  .totais .l{display:flex;justify-content:space-between;gap:10px;padding:3px 0;font-size:14px}
+  .totais .l.big{font-size:17px;font-weight:700;color:var(--choc);border-top:1px solid var(--line);margin-top:6px;padding-top:9px}
+  .totais .l.big:first-child{border-top:0;margin-top:0;padding-top:3px}
+  .totais .l span:last-child{font-variant-numeric:tabular-nums;white-space:nowrap}
+
+  /* formulários */
+  .tit{font-size:23px;margin-bottom:4px}
+  .sub{color:var(--muted);margin:0 0 18px;font-size:14px}
+  .modo{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:20px}
+  .modo button{border:2px solid var(--line);background:#fff;border-radius:18px;padding:16px 12px;text-align:center}
+  .modo button svg{width:34px;height:34px;display:block;margin:0 auto 6px}
+  .modo button b{display:block;font-family:var(--title);font-size:17px;color:var(--choc)}
+  .modo button small{display:block;font-size:12px;color:var(--muted);line-height:1.35;margin-top:2px}
+  .modo button[aria-pressed="true"]{border-color:var(--pink-dk);background:#FFF4F6}
+  .campo{margin-bottom:16px}
+  .campo label{display:block;font-weight:600;font-size:13.5px;margin:0 0 6px 2px;color:var(--ink)}
+  .campo label small{font-weight:500;color:var(--muted)}
+  .campo input,.campo textarea{width:100%;border:1.5px solid var(--line);background:#fff;border-radius:14px;padding:13px 14px;font-size:16px;outline:none;min-height:50px}
+  .campo textarea{resize:vertical;min-height:84px}
+  .campo input:focus,.campo textarea:focus{border-color:var(--pink-dk)}
+  .campo .ajuda{font-size:12.5px;color:var(--muted);margin:6px 2px 0}
+  .campo .ajuda.ok{color:var(--ok);font-weight:600}
+  .campo .erro{font-size:12.5px;color:var(--danger);margin:6px 2px 0;font-weight:600}
+  .campo.ruim input,.campo.ruim textarea{border-color:var(--danger)}
+  .horas{display:flex;flex-wrap:wrap;gap:8px}
+  .horas button{border:1.5px solid var(--line);background:#fff;border-radius:999px;padding:9px 14px;font-weight:600;font-size:13.5px;color:var(--choc)}
+  .horas button[aria-pressed="true"]{background:var(--choc);border-color:var(--choc);color:#fff}
+
+  .bloco{background:#fff;border:1px solid var(--line);border-radius:18px;padding:14px;margin-bottom:12px}
+  .bloco h3{font-size:16px;display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
+  .bloco h3 button{border:0;background:none;color:var(--pink-dk);font-weight:700;font-size:13px;font-family:"Montserrat",sans-serif;padding:4px}
+  .bloco p{margin:2px 0;font-size:14px}
+  .bloco .mini{display:flex;justify-content:space-between;gap:10px;font-size:13.5px;padding:5px 0;border-bottom:1px solid var(--line)}
+  .bloco .mini:last-child{border-bottom:0}
+  .bloco .mini span:first-child{min-width:0}
+  .bloco .mini small{display:block;color:var(--muted);font-size:12px}
+  .pag{background:linear-gradient(160deg,#FFF4F6,#FFF9F4);border:1.5px solid var(--pink);border-radius:18px;padding:14px}
+  .pag h3{font-size:17px;margin-bottom:8px}
+  .pag .l{display:flex;justify-content:space-between;gap:10px;font-size:14px;padding:3px 0}
+  .pag .l b{white-space:nowrap}
+  .pag .chave{margin-top:10px;padding-top:10px;border-top:1px solid var(--rose);display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+  .pag .chave b{font-family:var(--title);font-size:19px;color:var(--choc)}
+
+  /* fim */
+  .fim{text-align:center;padding-top:26px}
+  .fim .ok{width:76px;height:76px;border-radius:50%;background:var(--mint);display:grid;place-items:center;margin:0 auto 14px;animation:pula .5s cubic-bezier(.3,1.6,.6,1)}
+  .fim .ok svg{width:38px;height:38px}
+  .fim h1{font-size:26px}
+  .fim .cod{display:inline-block;margin:8px 0 4px;background:#fff;border:1px solid var(--line);border-radius:999px;padding:4px 12px;font-size:12.5px;color:var(--muted)}
+  .fim .pag{text-align:left;margin:16px 0}
+  .fim .acoes{display:grid;gap:10px;margin-top:6px}
+  .fim .dica{font-size:12.5px;color:var(--muted);margin-top:14px}
+  @keyframes pula{from{transform:scale(.3);opacity:0}to{transform:none;opacity:1}}
+
+  .toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%) translateY(20px);background:var(--ink);color:#fff;padding:11px 18px;border-radius:14px;font-size:13.5px;font-weight:600;z-index:60;opacity:0;transition:.25s;max-width:calc(100% - 32px);text-align:center;pointer-events:none}
+  .toast.on{opacity:1;transform:translateX(-50%)}
+  .toast.erro{background:var(--danger)}
+  .carregando{text-align:center;color:var(--muted);padding:40px 0}
+  .rodape{text-align:center;color:var(--muted);font-size:12px;padding:10px 0 20px}
+  .rodape a{color:var(--choc);font-weight:600;text-decoration:none}
+
+  @media (max-width:350px){
+    .trilha li{min-width:34px;font-size:0}
+    .trilha li .b{font-size:12px}
+    .prod .foto{width:88px;height:88px}
+    .barra .btn.pri{min-width:0;padding:12px 16px}
+    .como li{font-size:11px}
+  }
+  @media (min-width:700px){
+    .ola h1{font-size:30px}
+    .chips{top:63px}
+    .topo img{height:46px}
+    .folha{bottom:auto;top:50%;border-radius:24px;transform:translateY(-40%);opacity:0;pointer-events:none;max-height:86vh;transition:transform .25s,opacity .2s}
+    .folha.on{transform:translateY(-50%);opacity:1;pointer-events:auto}
+    .folha .alca{display:none}
+    .folha .pe{border-radius:0 0 24px 24px}
+  }
+  @media (prefers-reduced-motion:reduce){ *,*::before,*::after{animation:none!important;transition:none!important} }
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap topo">
+    <img src="/pedido/img/logo.png" alt="Renata Martins Confeitaria">
+    <ol class="trilha" id="trilha" aria-label="Etapas da encomenda">
+      <li data-p="1"><span class="b">1</span>Doces</li>
+      <li data-p="2"><span class="b">2</span>Quando</li>
+      <li data-p="3"><span class="b">3</span>Você</li>
+      <li data-p="4"><span class="b">4</span>Enviar</li>
+    </ol>
+  </div>
+</header>
+
+<main class="wrap" id="main">
+  <!-- 1. escolher doces -->
+  <section class="passo" data-passo="1">
+    <div class="ola">
+      <h1>Monte sua encomenda</h1>
+      <p>Escolha os doces, a data e pronto. Você recebe o resumo em PDF no final.</p>
+      <ol class="como">
+        <li><b>1</b>Toque num doce e escolha os sabores</li>
+        <li><b>2</b>Diga quando quer retirar ou receber</li>
+        <li><b>3</b>Pague 50% no PIX para confirmar</li>
+      </ol>
+    </div>
+    <nav class="chips" id="chips" aria-label="Categorias"></nav>
+    <div id="cardapio"><div class="carregando">Carregando o cardápio…</div></div>
+  </section>
+
+  <!-- 2. quando -->
+  <section class="passo" data-passo="2" hidden>
+    <h2 class="tit">Quando e como?</h2>
+    <p class="sub">Encomendas com pelo menos <b id="antec-txt">7 dias</b> de antecedência.</p>
+    <div class="modo" id="modo">
+      <button type="button" data-m="Retirada" aria-pressed="true">
+        <svg viewBox="0 0 40 40" fill="none" stroke="#864F30" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17l13-9 13 9v15H7z"/><path d="M16 32v-9h8v9"/></svg>
+        <b>Retirada</b><small>Você busca na confeitaria</small></button>
+      <button type="button" data-m="Entrega" aria-pressed="false">
+        <svg viewBox="0 0 40 40" fill="none" stroke="#864F30" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h19v16H4zM23 17h7l5 6v5H23z"/><circle cx="11" cy="30" r="3"/><circle cx="29" cy="30" r="3"/></svg>
+        <b>Entrega</b><small>Levamos até você (taxa combinada no WhatsApp)</small></button>
+    </div>
+    <div class="campo" id="c-data">
+      <label for="f-data">Data</label>
+      <input type="date" id="f-data">
+      <p class="ajuda" id="data-txt"></p>
+    </div>
+    <div class="campo">
+      <label>Melhor horário <small>(vamos confirmar com você)</small></label>
+      <div class="horas" id="horas">
+        <button type="button" data-h="Manhã">Manhã</button>
+        <button type="button" data-h="Tarde">Tarde</button>
+        <button type="button" data-h="Noite">Noite</button>
+      </div>
+    </div>
+    <div class="campo" id="c-end" hidden>
+      <label for="f-end">Endereço de entrega</label>
+      <textarea id="f-end" rows="2" autocomplete="street-address" placeholder="Rua, número, bairro, cidade e um ponto de referência"></textarea>
+    </div>
+  </section>
+
+  <!-- 3. você -->
+  <section class="passo" data-passo="3" hidden>
+    <h2 class="tit">Seus dados</h2>
+    <p class="sub">Para confirmarmos o pedido com você pelo WhatsApp.</p>
+    <div class="campo" id="c-nome">
+      <label for="f-nome">Seu nome</label>
+      <input id="f-nome" autocomplete="name" maxlength="80" placeholder="Nome e sobrenome">
+    </div>
+    <div class="campo" id="c-tel">
+      <label for="f-tel">WhatsApp</label>
+      <input id="f-tel" type="tel" inputmode="tel" autocomplete="tel-national" maxlength="16" placeholder="(12) 99999-9999">
+    </div>
+    <div class="campo">
+      <label for="f-obs">Observações <small>(opcional)</small></label>
+      <textarea id="f-obs" rows="3" maxlength="900" placeholder="Tema da festa, cores, mensagem no topper, alergias…"></textarea>
+    </div>
+  </section>
+
+  <!-- 4. confirmar -->
+  <section class="passo" data-passo="4" hidden>
+    <h2 class="tit">Confira seu pedido</h2>
+    <p class="sub">Está tudo certo? Toque em <b>Enviar pedido</b> no final.</p>
+    <div id="resumo"></div>
+  </section>
+
+  <!-- fim -->
+  <section class="passo fim" data-passo="5" hidden>
+    <div class="ok"><svg viewBox="0 0 40 40" fill="none" stroke="#2F5F58" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21l7 7 15-16"/></svg></div>
+    <h1>Pedido enviado!</h1>
+    <span class="cod" id="fim-cod"></span>
+    <p id="fim-txt" class="sub" style="margin-top:8px"></p>
+    <div class="pag" id="fim-pag"></div>
+    <div class="acoes">
+      <button class="btn pri cheio" id="fim-pdf" type="button">Baixar pedido em PDF</button>
+      <a class="btn rosa cheio" id="fim-whats" target="_blank" rel="noopener">Enviar comprovante no WhatsApp</a>
+      <button class="btn cheio" id="fim-novo" type="button">Fazer outro pedido</button>
+    </div>
+    <p class="dica">Seu pedido fica confirmado assim que recebermos o PIX de 50%.</p>
+  </section>
+
+  <p class="rodape">Dúvidas? <a id="rod-whats" target="_blank" rel="noopener">Chame no WhatsApp</a> · <span id="rod-insta"></span></p>
+</main>
+
+<div class="barra" id="barra">
+  <div class="wrap">
+    <button type="button" class="btn voltar" id="voltar" hidden>Voltar</button>
+    <button type="button" class="sacola-btn" id="ver-sacola" aria-label="Ver sacola">
+      <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="#864F30" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 8h14l-1.2 12H6.2z"/><path d="M9 8V6a3 3 0 016 0v2"/></svg><span class="n" id="sac-n">0</span></span>
+      <span><small id="sac-sub">Sua sacola está vazia</small><b id="sac-tot">R$ 0,00</b></span>
+    </button>
+    <button type="button" class="btn pri" id="avancar">Continuar</button>
+  </div>
+</div>
+
+<div class="fundo" id="fundo" hidden></div>
+<div class="folha" id="folha" tabindex="-1" role="dialog" aria-modal="true" aria-labelledby="folha-tit" hidden>
+  <div class="alca"></div>
+  <div class="cab" id="folha-cab"></div>
+  <div class="corpo" id="folha-corpo"></div>
+  <div class="pe" id="folha-pe"></div>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+/* ===== Configuração ===== */
+const SB_URL = 'https://hfiposxwmysriuptohit.supabase.co';
+const SB_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImhmaXBvc3h3bXlzcml1cHRvaGl0Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY1ODU4MTcsImV4cCI6MjExMjE2MTgxN30.VDBa_7sDv3FD2nZnM_-ZYr8R08Cya8VNtgMvoGObOrk';
+const PAG = { pix: '12 981349562', whats: '12 98134 9562', wa: '5512981349562', insta: '@renatamartinsconfeitaria' };
+const ANTECEDENCIA = 7;   // dias
+const FOTOS = { 'Torre de Brigadeiros': 'torre.jpg', 'Brigadeiro gourmet': 'brigadeiro.jpg', 'Mini brownie': 'brownie.jpg', 'Guirlanda de Brownie': 'guirlanda.jpg' };
+const CORES = ['#864F30', '#FD9CAF', '#A3BAB4', '#E8C07D', '#ADDED8', '#C98B6B', '#F47F97', '#6E8F86', '#D9A9A0', '#B5651D'];
+const sb = window.supabase ? window.supabase.createClient(SB_URL, SB_KEY, { auth: { persistSession: false } }) : null;
+
+/* ===== Utilitários ===== */
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const round2 = n => Math.round((Number(n) || 0) * 100) / 100;
+const fmtMoney = v => (Number(v) || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+const fmtN = n => (Number(n) || 0).toLocaleString('pt-BR');
+const ymd = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+const parseYmd = s => { const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d); };
+const today = () => ymd(new Date());
+const addDays = (s, n) => { const d = parseYmd(s); d.setDate(d.getDate() + n); return ymd(d); };
+const fmtDate = s => s ? s.split('-').reverse().join('/') : '';
+const DIAS = ['domingo', 'segunda-feira', 'terça-feira', 'quarta-feira', 'quinta-feira', 'sexta-feira', 'sábado'];
+const MES = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
+const dataLonga = s => { const d = parseYmd(s); return `${DIAS[d.getDay()]}, ${d.getDate()} de ${MES[d.getMonth()]}`; };
+const soDig = s => String(s || '').replace(/\D/g, '');
+function fmtTel(v){
+  const d = soDig(v).slice(0, 11);
+  if (d.length <= 2) return d ? `(${d}` : '';
+  if (d.length <= 6) return `(${d.slice(0, 2)}) ${d.slice(2)}`;
+  if (d.length <= 10) return `(${d.slice(0, 2)}) ${d.slice(2, 6)}-${d.slice(6)}`;
+  return `(${d.slice(0, 2)}) ${d.slice(2, 7)}-${d.slice(7)}`;
+}
+const plural = (n, um, varios) => `${fmtN(n)} ${n === 1 ? um : varios}`;
+let toastT;
+function toast(msg, erro){ const t = $('#toast'); t.textContent = msg; t.classList.toggle('erro', !!erro); t.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('on'), erro ? 4200 : 2400); }
+
+/* ===== Ícones para produtos sem foto ===== */
+const ICONES = {
+  bolo: '<svg viewBox="0 0 64 64" fill="none" stroke="#864F30" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 52h40V34a4 4 0 00-4-4H16a4 4 0 00-4 4z" fill="#fff"/><path d="M12 40c4 3 8 3 10 0s6-3 10 0 6 3 10 0 6-3 10 0" stroke="#FD9CAF"/><path d="M22 30v-8M32 30v-8M42 30v-8"/><path d="M22 18c-1.5-2 0-4 0-4s1.5 2 0 4zM32 18c-1.5-2 0-4 0-4s1.5 2 0 4zM42 18c-1.5-2 0-4 0-4s1.5 2 0 4z" fill="#F47F97" stroke="#F47F97"/><path d="M8 52h48"/></svg>',
+  cupcake: '<svg viewBox="0 0 64 64" fill="none" stroke="#864F30" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M18 34h28l-4 20H22z" fill="#fff"/><path d="M27 34l-1 20M37 34l1 20"/><path d="M16 34c-3-9 5-12 8-12 1-7 15-8 17 0 5 0 9 5 7 12z" fill="#FD9CAF" stroke="#F47F97"/><circle cx="32" cy="14" r="3" fill="#C24E68" stroke="#C24E68"/></svg>',
+  doce: '<svg viewBox="0 0 64 64" fill="none" stroke="#864F30" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M14 36l4 16h28l4-16" fill="#fff"/><circle cx="32" cy="28" r="13" fill="#864F30"/><path d="M26 22l2 1M34 20l1 2M37 28l2 0M28 31l1 2M31 25l2 1" stroke="#F5E0CD"/></svg>'
+};
+const iconeDe = p => /bolo|cake/i.test(p.nome) ? ICONES.bolo : /cupcake/i.test(p.nome) ? ICONES.cupcake : ICONES.doce;
+const fotoHtml = p => `<span class="foto" aria-hidden="true">${FOTOS[p.nome] ? `<img src="/pedido/img/${FOTOS[p.nome]}" alt="" loading="lazy">` : iconeDe(p)}</span>`;
+
+/* ===== Cardápio ===== */
+let CAT = [];
+const produto = n => CAT.find(p => p.nome === n) || null;
+const grupos = p => p?.dados?.grupos || [];
+/* produtos vendidos por sabor (ex.: brigadeiro, mini brownie): cada sabor tem sua quantidade, de "mínimo" em "mínimo" */
+function grupoPorSabor(p){
+  if (!(Number(p?.dados?.minimo) > 1)) return null;
+  return grupos(p).find(g => g.dividir && (g.sabor || (g.opcoes || []).some(o => Number(o.preco) > 0))) || null;
+}
+function precoUnit(nome, op){
+  const p = produto(nome); if (!p) return 0;
+  let base = Number(p.dados?.preco) || 0, add = 0;
+  grupos(p).forEach(g => {
+    const sel = (op[g.nome] || []).map(n => g.opcoes.find(o => o.nome === n)).filter(Boolean);
+    if (!sel.length) return;
+    const comPreco = sel.filter(o => o.preco !== undefined && o.preco !== null && o.preco !== '');
+    if (comPreco.length) base = g.dividir ? comPreco.reduce((a, o) => a + Number(o.preco), 0) / comPreco.length : Math.max(...comPreco.map(o => Number(o.preco)));
+    add += sel.reduce((a, o) => a + (Number(o.adicional) || 0), 0) / (g.dividir ? sel.length : 1);
+  });
+  return round2(base + add);
+}
+const SEM_ROTULO = /^(sabor(es)?|tamanho|cobertura)$/i;
+function textoOpcoes(it){
+  const p = produto(it.produto), op = it.opcoes || {};
+  const un = (Number(it.quantidade) || 1) * (Number(p?.dados?.brigadeiros) || 1);
+  return grupos(p).filter(g => op[g.nome]?.length).map(g => {
+    const sel = op[g.nome];
+    const t = g.dividir && sel.length > 1 && un % sel.length === 0 ? sel.map(s => `${un / sel.length} ${s}`).join(' + ') : sel.join(g.dividir ? ' + ' : ', ');
+    return SEM_ROTULO.test(g.nome) ? t : `${g.nome.replace(/\s*\(.*\)\s*$/, '')}: ${t}`;
+  }).join(' · ');
+}
+const detalheItem = it => [textoOpcoes(it), it.detalhes].filter(Boolean).join(' · ');
+const sobConsulta = p => !(Number(p.dados?.preco) > 0) && !grupos(p).some(g => g.opcoes.some(o => Number(o.preco) > 0));
+const unidadeTxt = (p, n) => {
+  const u = p.dados?.unidade || 'un';
+  if (u === 'un') return n === 1 ? 'unidade' : 'unidades';
+  return n === 1 ? u : u === 'bolo' ? 'bolos' : u + 's';
+};
+function aPartirDe(p){
+  if (sobConsulta(p)) return '<span>Valor sob consulta</span>';
+  const vals = [];
+  if (Number(p.dados.preco) > 0) vals.push(Number(p.dados.preco));
+  grupos(p).forEach(g => g.opcoes.forEach(o => { if (Number(o.preco) > 0) vals.push(Number(o.preco)); }));
+  const v = Math.min(...vals), varia = new Set(vals).size > 1;
+  const u = p.dados?.unidade || 'un';
+  return `${varia ? 'a partir de ' : ''}<b>${fmtMoney(v)}</b> ${u === 'un' ? 'a unidade' : u === 'bolo' ? '' : 'a ' + u}`;
+}
+
+/* regras escritas no cardápio: "Premium (… só 15 cm)", "Premium (… 17 e 20 cm)", massa "Só nos sabores clássicos e no caramelo salgado" */
+function bloqueio(p, g, o, op){
+  const tam = (op['Tamanho'] || [])[0], cm = tam ? parseInt(tam) : null;
+  const m = String(o.secao || '').match(/(\d+)(?:\s*e\s*(\d+))?\s*cm\)?\s*$/i);
+  if (m && /s[óo]|\be\b/i.test(o.secao || '') && /tamanho/i.test(grupos(p).map(x => x.nome).join())){
+    const ok = [m[1], m[2]].filter(Boolean).map(Number);
+    if (cm && !ok.includes(cm)) return `Só no tamanho ${ok.join(' ou ')} cm`;
+  }
+  if (/s[óo] nos sabores cl[áa]ssicos/i.test(o.descricao || '')){
+    const gs = grupos(p).find(x => x.nome === 'Sabor'), s = gs && gs.opcoes.find(y => (op['Sabor'] || []).includes(y.nome));
+    if (s && !/^cl[áa]ssicos/i.test(s.secao || '') && !/caramelo salgado/i.test(s.nome)) return 'Só nos sabores clássicos e no caramelo salgado';
+  }
+  return '';
+}
+
+/* ===== Estado (fica salvo no aparelho) ===== */
+const GUARDA = 'rm-encomenda-v1';
+let st = { sacola: [], modalidade: 'Retirada', dataEntrega: '', horario: '', endereco: '', cliente: '', telefone: '', obs: '' };
+try { Object.assign(st, JSON.parse(localStorage.getItem(GUARDA) || '{}')); } catch (e) {}
+const salvar = () => { try { localStorage.setItem(GUARDA, JSON.stringify(st)); } catch (e) {} };
+let passo = 1, enviado = null;
+const minData = () => addDays(today(), ANTECEDENCIA);
+
+/* ===== Passo 1: cardápio ===== */
+function renderCardapio(){
+  if (!CAT.length) return;
+  const cats = [];
+  CAT.forEach(p => { const c = p.categoria || 'Outros'; let x = cats.find(k => k.nome === c); if (!x) cats.push(x = { nome: c, ps: [] }); x.ps.push(p); });
+  $('#chips').innerHTML = cats.map((c, i) => `<button type="button" class="chip ${i ? '' : 'on'}" data-cat="c${i}">${esc(c.nome)}</button>`).join('');
+  $('#cardapio').innerHTML = cats.map((c, i) => `<section class="cat" id="c${i}"><h2>${esc(c.nome)}</h2>${c.ps.map(p => {
+    const n = st.sacola.filter(it => it.produto === p.nome).reduce((a, it) => a + Number(it.quantidade), 0);
+    return `<button type="button" class="prod" data-prod="${esc(p.nome)}">${fotoHtml(p)}<span class="tx">
+      <span class="nm">${esc(p.nome)}${n ? `<span class="tem">${fmtN(n)} na sacola</span>` : ''}</span>
+      <span class="ds">${esc(p.dados?.descricao || '')}</span>
+      <span class="pr">${aPartirDe(p)}</span></span></button>`; }).join('')}</section>`).join('');
+}
+$('#chips').addEventListener('click', e => {
+  const b = e.target.closest('.chip'); if (!b) return;
+  document.querySelectorAll('.chip').forEach(x => x.classList.toggle('on', x === b));
+  document.getElementById(b.dataset.cat).scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+});
+/* a categoria da tela fica marcada nos chips enquanto rola */
+window.addEventListener('scroll', () => {
+  if (passo !== 1) return;
+  let atual = null;
+  document.querySelectorAll('.cat').forEach(c => { if (c.getBoundingClientRect().top < 160) atual = c.id; });
+  if (!atual) atual = document.querySelector('.cat')?.id;
+  document.querySelectorAll('.chip').forEach(x => { const on = x.dataset.cat === atual; if (on && !x.classList.contains('on')) x.scrollIntoView({ block: 'nearest', inline: 'center' }); x.classList.toggle('on', on); });
+}, { passive: true });
+$('#cardapio').addEventListener('click', e => { const b = e.target.closest('[data-prod]'); if (b) abrirProduto(b.dataset.prod); });
+
+/* ===== Folha (bottom sheet) ===== */
+let folhaAberta = null, voltarFoco = null;
+function abrirFolha(tipo){
+  voltarFoco = document.activeElement;
+  folhaAberta = tipo;
+  $('#fundo').hidden = $('#folha').hidden = false;
+  document.body.classList.add('travado');
+  requestAnimationFrame(() => { $('#fundo').classList.add('on'); $('#folha').classList.add('on'); });
+  setTimeout(() => $('#folha').focus({ preventScroll: true }), 60);
+}
+function fecharFolha(){
+  if (!folhaAberta) return;
+  folhaAberta = null; cfg = null;
+  $('#fundo').classList.remove('on'); $('#folha').classList.remove('on');
+  document.body.classList.remove('travado');
+  setTimeout(() => { if (!folhaAberta){ $('#fundo').hidden = $('#folha').hidden = true; } }, 260);
+  voltarFoco?.focus?.();
+}
+$('#fundo').onclick = fecharFolha;
+document.addEventListener('keydown', e => { if (e.key === 'Escape') fecharFolha(); });
+$('#folha').addEventListener('click', e => { if (e.target.closest('.fechar')) fecharFolha(); });
+const cabFolha = (p, titulo, sub) => `${p ? fotoHtml(p) : ''}<div><h2 id="folha-tit">${esc(titulo)}</h2>${sub ? `<p>${esc(sub)}</p>` : ''}</div><button type="button" class="fechar" aria-label="Fechar">×</button>`;
+
+/* ===== Configurar um produto ===== */
+let cfg = null;   // { p, op, q, porSab: {sabor: qtd} }
+function abrirProduto(nome){
+  const p = produto(nome); if (!p) return;
+  const min = Number(p.dados?.minimo) || 1;
+  cfg = { p, op: {}, q: min, porSab: {} };
+  grupos(p).forEach(g => { if (Number(g.min) >= 1 && g.opcoes.length === 1) cfg.op[g.nome] = [g.opcoes[0].nome]; });
+  $('#folha-cab').innerHTML = cabFolha(p, p.nome, p.dados?.descricao);
+  renderCfg();
+  abrirFolha('produto');
+  $('#folha-corpo').scrollTop = 0;
+}
+function hintGrupo(g){
+  const min = Number(g.min) || 0, max = Number(g.max) || 99;
+  if (max === 1) return min ? 'escolha 1' : 'opcional';
+  if (min) return min === max ? `escolha ${max}` : `escolha até ${max}`;
+  return `opcional${max < 99 ? ` · até ${max}` : ''}`;
+}
+function opcoesHtml(g, porSab){
+  const p = cfg.p, multi = (Number(g.max) || 99) > 1, sel = cfg.op[g.nome] || [];
+  let secao = null;
+  return g.opcoes.map(o => {
+    const sec = o.secao && o.secao !== secao ? `<div class="sec">${esc(o.secao)}</div>` : ''; if (o.secao) secao = o.secao;
+    if (porSab){
+      const q = cfg.porSab[o.nome] || 0, cor = CORES[g.opcoes.indexOf(o) % CORES.length], passoQ = Number(p.dados.minimo) || 1;
+      return `${sec}<div class="linha-sab ${q ? 'tem' : ''}"><span class="bola" style="background:${cor}"></span><span class="tt"><b>${esc(o.nome)}</b>${o.descricao ? `<small>${esc(o.descricao)}</small>` : ''}${!o.secao && Number(o.preco) ? `<small>${fmtMoney(o.preco)} a unidade</small>` : ''}</span>
+        <span class="qtd"><button type="button" data-sab="${esc(o.nome)}" data-d="-${passoQ}" ${q ? '' : 'disabled'} aria-label="Menos ${esc(o.nome)}">−</button><output aria-live="polite">${q}</output><button type="button" data-sab="${esc(o.nome)}" data-d="${passoQ}" aria-label="Mais ${esc(o.nome)}">+</button></span></div>`;
+    }
+    const on = sel.includes(o.nome), bl = on ? '' : bloqueio(p, g, o, cfg.op);
+    const cheio = multi && !on && sel.length >= (Number(g.max) || 99);
+    const vl = !o.secao && Number(o.preco) ? fmtMoney(o.preco) : Number(o.adicional) && !o.secao ? `+ ${fmtMoney(o.adicional)}` : '';
+    return `${sec}<button type="button" class="opc ${multi ? 'multi' : ''}" data-g="${esc(g.nome)}" data-o="${esc(o.nome)}" aria-pressed="${on}" ${bl || cheio ? 'disabled' : ''}>
+      <span class="mk"></span><span class="tt"><b>${esc(o.nome)}</b>${bl ? `<small class="pq">${esc(bl)}</small>` : o.descricao ? `<small>${esc(o.descricao)}</small>` : ''}</span>${vl ? `<span class="vl">${vl}</span>` : ''}</button>`;
+  }).join('');
+}
+function estadoCfg(){
+  const p = cfg.p, gs = grupoPorSabor(p);
+  if (gs){
+    const itens = Object.entries(cfg.porSab).filter(([, q]) => q > 0).map(([s, q]) => {
+      const op = { ...cfg.op, [gs.nome]: [s] };
+      return { produto: p.nome, quantidade: q, opcoes: op, valor: round2(precoUnit(p.nome, op) * q) };
+    });
+    const total = itens.reduce((a, it) => a + it.valor, 0), un = itens.reduce((a, it) => a + it.quantidade, 0);
+    const falta = !itens.length ? `Escolha pelo menos um sabor` : '';
+    return { itens, total, un, falta };
+  }
+  const faltaG = grupos(p).find(g => (Number(g.min) || 0) > (cfg.op[g.nome] || []).length);
+  const it = { produto: p.nome, quantidade: cfg.q, opcoes: JSON.parse(JSON.stringify(cfg.op)) };
+  it.valor = round2(precoUnit(p.nome, it.opcoes) * cfg.q);
+  return { itens: [it], total: it.valor, un: cfg.q, falta: faltaG ? `Escolha: ${faltaG.nome.replace(/\s*\(.*\)\s*$/, '')}` : '' };
+}
+function renderCfg(){
+  const p = cfg.p, gs = grupoPorSabor(p), est = estadoCfg(), min = Number(p.dados?.minimo) || 1;
+  let h = '';
+  if (gs){
+    const bol = [];
+    gs.opcoes.forEach((o, i) => { for (let k = 0; k < (cfg.porSab[o.nome] || 0) / min; k++) bol.push(CORES[i % CORES.length]); });
+    h += `<div class="caixa" aria-live="polite"><div class="bolinhas">${bol.length ? bol.map(c => `<i style="background:${c}"></i>`).join('') : `<span class="vazia">Cada bolinha são ${min} ${unidadeTxt(p, min)}. Toque em + nos sabores que quiser.</span>`}</div>
+      <div class="res"><span>${est.un ? `<b>${fmtN(est.un)}</b> ${unidadeTxt(p, est.un)} · ${plural(est.itens.length, 'sabor', 'sabores')}` : `Mínimo de ${min} por sabor`}</span><b>${fmtMoney(est.total)}</b></div></div>`;
+    h += `<div class="grupo"><h3>${esc(gs.nome)}<small>${min} em ${min}</small></h3>${opcoesHtml(gs, true)}</div>`;
+  }
+  grupos(p).filter(g => g !== gs).forEach(g => {
+    const falta = (Number(g.min) || 0) > (cfg.op[g.nome] || []).length;
+    h += `<div class="grupo"><h3>${esc(g.nome)}<small class="${falta ? 'falta' : ''}">${hintGrupo(g)}</small></h3>${opcoesHtml(g, false)}</div>`;
+  });
+  if (!gs){
+    const u = unidadeTxt(p, cfg.q), pu = precoUnit(p.nome, cfg.op);
+    h += `<div class="qtd-bloco"><span class="tt"><b>Quantidade</b><small>${min > 1 ? `mínimo de ${min} ${unidadeTxt(p, min)}` : pu ? `${fmtMoney(pu)} cada` : ''}</small></span>
+      <span class="qtd"><button type="button" data-q="-1" ${cfg.q <= min ? 'disabled' : ''} aria-label="Menos">−</button><output aria-live="polite">${cfg.q}</output><button type="button" data-q="1" aria-label="Mais">+</button></span></div>`;
+    if (!pu) h += `<div class="nota cons">Este doce tem valor sob consulta: confirmamos o preço com você pelo WhatsApp.</div>`;
+    else if (grupos(p).some(g => /consultar/i.test(g.nome) && (cfg.op[g.nome] || []).length)) h += `<div class="nota cons">Os adicionais escolhidos têm valor a combinar: confirmamos pelo WhatsApp.</div>`;
+  }
+  $('#folha-corpo').innerHTML = h;
+  const pu = est.total;
+  $('#folha-pe').innerHTML = `${est.falta ? `<p class="aviso">${esc(est.falta)}</p>` : ''}<button type="button" class="btn pri cheio" id="cfg-add" ${est.falta ? 'disabled' : ''}>Adicionar à sacola${pu ? ` · ${fmtMoney(pu)}` : ''}</button>`;
+}
+$('#folha-corpo').addEventListener('click', e => {
+  if (folhaAberta !== 'produto' || !cfg) return;
+  const b = e.target.closest('button'); if (!b || b.disabled) return;
+  const y = $('#folha-corpo').scrollTop;
+  if (b.dataset.sab){ const s = b.dataset.sab; cfg.porSab[s] = Math.max(0, (cfg.porSab[s] || 0) + Number(b.dataset.d)); }
+  else if (b.dataset.q){ cfg.q = Math.max(Number(cfg.p.dados?.minimo) || 1, cfg.q + Number(b.dataset.q)); }
+  else if (b.dataset.g){
+    const g = grupos(cfg.p).find(x => x.nome === b.dataset.g), sel = cfg.op[g.nome] || [], o = b.dataset.o;
+    if ((Number(g.max) || 99) === 1) cfg.op[g.nome] = sel.includes(o) && !(Number(g.min) >= 1) ? [] : [o];
+    else cfg.op[g.nome] = sel.includes(o) ? sel.filter(x => x !== o) : [...sel, o];
+    if (!cfg.op[g.nome].length) delete cfg.op[g.nome];
+    // tira escolhas que ficaram incompatíveis (ex.: sabor premium x tamanho)
+    let mudou = true;
+    while (mudou){ mudou = false;
+      grupos(cfg.p).forEach(gg => { if (gg === g) return; (cfg.op[gg.nome] || []).forEach(n => {
+        const oo = gg.opcoes.find(x => x.nome === n), r = oo && bloqueio(cfg.p, gg, oo, cfg.op);
+        if (r){ cfg.op[gg.nome] = cfg.op[gg.nome].filter(x => x !== n); if (!cfg.op[gg.nome].length) delete cfg.op[gg.nome]; toast(`${n} saiu: ${r.toLowerCase()}`); mudou = true; }
+      }); });
+    }
+  } else return;
+  renderCfg(); $('#folha-corpo').scrollTop = y;
+});
+$('#folha-pe').addEventListener('click', e => {
+  if (e.target.id === 'cfg-add'){
+    const est = estadoCfg(); if (est.falta) return;
+    est.itens.forEach(novo => {
+      const chave = JSON.stringify([novo.produto, novo.opcoes]);
+      const igual = st.sacola.find(it => JSON.stringify([it.produto, it.opcoes]) === chave);
+      if (igual){ igual.quantidade += novo.quantidade; igual.valor = round2(precoUnit(igual.produto, igual.opcoes) * igual.quantidade); }
+      else st.sacola.push({ id: Math.random().toString(36).slice(2, 9), ...novo });
+    });
+    salvar(); const nome = cfg.p.nome; fecharFolha(); atualizar(); toast(`${nome} na sacola`);
+  }
+  if (e.target.id === 'sac-continuar'){ fecharFolha(); irPara(2); }
+});
+
+/* ===== Sacola ===== */
+const totalSacola = () => round2(st.sacola.reduce((a, it) => a + (Number(it.valor) || 0), 0));
+const temConsulta = () => st.sacola.some(it => !(Number(it.valor) > 0));
+function itensHtml(editavel){
+  if (!st.sacola.length) return `<div class="vazio"><b>Sua sacola está vazia</b>Toque num doce do cardápio para começar.</div>`;
+  return st.sacola.map(it => {
+    const p = produto(it.produto) || { nome: it.produto, dados: {} }, min = Number(p.dados?.minimo) || 1;
+    const passoQ = grupoPorSabor(p) ? min : 1;
+    return `<div class="item">${fotoHtml(p)}<div class="tx"><div class="nm">${esc(it.produto)}</div><div class="dt">${esc(detalheItem(it)) || '&nbsp;'}</div>
+      <div class="rod">${editavel ? `<span class="qtd"><button type="button" data-it="${it.id}" data-d="-${passoQ}" ${it.quantidade - passoQ < min ? 'disabled' : ''} aria-label="Menos">−</button><output>${fmtN(it.quantidade)}</output><button type="button" data-it="${it.id}" data-d="${passoQ}" aria-label="Mais">+</button></span>` : `<span>${fmtN(it.quantidade)} ${unidadeTxt(p, it.quantidade)}</span>`}
+      <span class="vl">${it.valor ? fmtMoney(it.valor) : 'a consultar'}</span></div>
+      ${editavel ? `<button type="button" class="tirar" data-tirar="${it.id}">Remover</button>` : ''}</div></div>`;
+  }).join('');
+}
+function totaisHtml(){
+  const t = totalSacola(), m = round2(t / 2);
+  return `<div class="totais"><div class="l big"><span>Total</span><span>${fmtMoney(t)}</span></div>
+    ${temConsulta() ? `<div class="l"><span style="color:var(--muted);font-size:12.5px">+ itens com valor a confirmar pelo WhatsApp</span></div>` : ''}</div>`;
+}
+function abrirSacola(){
+  $('#folha-cab').innerHTML = cabFolha(null, 'Sua sacola', st.sacola.length ? plural(st.sacola.length, 'item', 'itens') : '');
+  renderSacola(); abrirFolha('sacola');
+}
+function renderSacola(){
+  $('#folha-corpo').innerHTML = itensHtml(true) + (st.sacola.length ? totaisHtml() : '');
+  $('#folha-pe').innerHTML = st.sacola.length && passo === 1 ? `<button type="button" class="btn pri cheio" id="sac-continuar">Continuar para a data</button>` : `<button type="button" class="btn cheio fechar">Fechar</button>`;
+}
+function mexerItem(e, depois){
+  const b = e.target.closest('button'); if (!b) return false;
+  if (b.dataset.tirar){ st.sacola = st.sacola.filter(it => it.id !== b.dataset.tirar); }
+  else if (b.dataset.it){
+    const it = st.sacola.find(x => x.id === b.dataset.it), p = produto(it.produto), min = Number(p?.dados?.minimo) || 1;
+    it.quantidade = Math.max(min, it.quantidade + Number(b.dataset.d));
+    it.valor = round2(precoUnit(it.produto, it.opcoes || {}) * it.quantidade);
+  } else return false;
+  salvar(); atualizar(); depois(); return true;
+}
+$('#folha-corpo').addEventListener('click', e => { if (folhaAberta === 'sacola') mexerItem(e, renderSacola); });
+$('#ver-sacola').onclick = abrirSacola;
+
+/* ===== Passo 2: quando ===== */
+function renderQuando(){
+  document.querySelectorAll('#modo button').forEach(b => b.setAttribute('aria-pressed', b.dataset.m === st.modalidade));
+  document.querySelectorAll('#horas button').forEach(b => b.setAttribute('aria-pressed', b.dataset.h === st.horario));
+  $('#c-end').hidden = st.modalidade !== 'Entrega';
+  $('#f-end').value = st.endereco;
+  const f = $('#f-data'); f.min = minData(); f.max = addDays(today(), 365);
+  if (st.dataEntrega && st.dataEntrega < f.min) st.dataEntrega = '';
+  f.value = st.dataEntrega; dataInfo();
+}
+function dataInfo(){
+  const v = $('#f-data').value, t = $('#data-txt');
+  $('#c-data').classList.remove('ruim');
+  if (!v){ t.className = 'ajuda'; t.textContent = `A partir de ${dataLonga(minData())}.`; return; }
+  if (v < minData()){ t.className = 'erro'; t.textContent = `Escolha a partir de ${dataLonga(minData())} (${ANTECEDENCIA} dias de antecedência).`; $('#c-data').classList.add('ruim'); return; }
+  t.className = 'ajuda ok'; t.textContent = dataLonga(v).replace(/^./, c => c.toUpperCase());
+}
+$('#modo').onclick = e => { const b = e.target.closest('[data-m]'); if (!b) return; st.modalidade = b.dataset.m; salvar(); renderQuando(); atualizar(); if (st.modalidade === 'Entrega') setTimeout(() => $('#f-end').focus(), 50); };
+$('#horas').onclick = e => { const b = e.target.closest('[data-h]'); if (!b) return; st.horario = st.horario === b.dataset.h ? '' : b.dataset.h; salvar(); renderQuando(); };
+$('#f-data').oninput = () => { st.dataEntrega = $('#f-data').value; salvar(); dataInfo(); atualizar(); };
+$('#f-end').oninput = () => { st.endereco = $('#f-end').value; $('#c-end').classList.remove('ruim'); salvar(); atualizar(); };
+
+/* ===== Passo 3: você ===== */
+function renderVoce(){ $('#f-nome').value = st.cliente; $('#f-tel').value = fmtTel(st.telefone); $('#f-obs').value = st.obs; }
+$('#f-nome').oninput = () => { st.cliente = $('#f-nome').value; $('#c-nome').classList.remove('ruim'); salvar(); atualizar(); };
+$('#f-tel').oninput = () => { const f = $('#f-tel'); f.value = fmtTel(f.value); st.telefone = f.value; $('#c-tel').classList.remove('ruim'); salvar(); atualizar(); };
+$('#f-obs').oninput = () => { st.obs = $('#f-obs').value; salvar(); };
+
+/* ===== Passo 4: confirmar ===== */
+function pagHtml(t, mod, comChave = true){
+  const m = round2(t / 2);
+  return `<h3>Pagamento</h3>
+    <div class="l"><span>50% via PIX para confirmar</span><b>${fmtMoney(m)}</b></div>
+    <div class="l"><span>50% na ${mod === 'Entrega' ? 'entrega' : 'retirada'}</span><b>${fmtMoney(round2(t - m))}</b></div>
+    ${comChave ? `<div class="chave"><span>Chave PIX<br><b>${PAG.pix}</b></span><button type="button" class="btn" data-copiar="${PAG.pix.replace(/\D/g, '')}">Copiar chave</button></div>` : ''}`;
+}
+function renderResumo(){
+  const quando = st.dataEntrega ? dataLonga(st.dataEntrega).replace(/^./, c => c.toUpperCase()) : '';
+  $('#resumo').innerHTML = `
+    <div class="bloco"><h3>Doces <button type="button" data-ir="1">Alterar</button></h3>${itensHtml(true)}${totaisHtml()}</div>
+    <div class="bloco"><h3>${st.modalidade} <button type="button" data-ir="2">Alterar</button></h3>
+      <p><b>${esc(quando)}</b>${st.horario ? ` · ${esc(st.horario)}` : ''}</p>
+      ${st.modalidade === 'Entrega' ? `<p>${esc(st.endereco)}</p><p style="color:var(--muted);font-size:12.5px">Taxa de entrega combinada pelo WhatsApp.</p>` : `<p style="color:var(--muted);font-size:13px">Retirada na confeitaria.</p>`}</div>
+    <div class="bloco"><h3>Seus dados <button type="button" data-ir="3">Alterar</button></h3>
+      <p><b>${esc(st.cliente)}</b> · ${esc(fmtTel(st.telefone))}</p>${st.obs ? `<p style="color:var(--muted);font-size:13px">${esc(st.obs)}</p>` : ''}</div>
+    <div class="pag">${pagHtml(totalSacola(), st.modalidade, false)}<p style="font-size:12.5px;color:var(--muted);margin:8px 0 0">A chave PIX aparece depois de enviar.</p></div>`;
+}
+$('#resumo').addEventListener('click', e => {
+  const ir = e.target.closest('[data-ir]'); if (ir) return irPara(+ir.dataset.ir);
+  mexerItem(e, () => { if (!st.sacola.length) irPara(1); else renderResumo(); });
+});
+document.addEventListener('click', async e => {
+  const b = e.target.closest('[data-copiar]'); if (!b) return;
+  try { await navigator.clipboard.writeText(b.dataset.copiar); b.textContent = 'Copiada!'; }
+  catch (er) { toast('Chave PIX: ' + PAG.pix); }
+});
+
+/* ===== Navegação ===== */
+function erroPasso(n){
+  if (n >= 1 && !st.sacola.length) return { p: 1, msg: 'Escolha pelo menos um doce' };
+  if (n >= 2){
+    if (!st.dataEntrega) return { p: 2, msg: 'Escolha a data', campo: '#c-data' };
+    if (st.dataEntrega < minData()) return { p: 2, msg: `A data precisa ser a partir de ${fmtDate(minData())}`, campo: '#c-data' };
+    if (st.modalidade === 'Entrega' && st.endereco.trim().length < 8) return { p: 2, msg: 'Escreva o endereço de entrega', campo: '#c-end' };
+  }
+  if (n >= 3){
+    if (st.cliente.trim().length < 2) return { p: 3, msg: 'Escreva seu nome', campo: '#c-nome' };
+    const d = soDig(st.telefone); if (d.length < 10 || d.length > 11) return { p: 3, msg: 'Confira o WhatsApp com DDD', campo: '#c-tel' };
+  }
+  return null;
+}
+function irPara(n){
+  passo = n;
+  document.querySelectorAll('.passo').forEach(s => s.hidden = +s.dataset.passo !== n);
+  document.querySelectorAll('#trilha li').forEach(li => { const k = +li.dataset.p; li.classList.toggle('feito', k < n); li.classList.toggle('atual', k === n); li.toggleAttribute('aria-current', k === n); });
+  if (n === 1) renderCardapio();
+  if (n === 2) renderQuando();
+  if (n === 3) renderVoce();
+  if (n === 4) renderResumo();
+  atualizar();
+  window.scrollTo({ top: 0 });
+}
+function atualizar(){
+  const n = st.sacola.length, t = totalSacola();
+  $('#sac-n').textContent = n; $('#sac-n').hidden = !n;
+  $('#sac-sub').textContent = n ? `${plural(n, 'item', 'itens')} na sacola${temConsulta() ? ' + a consultar' : ''}` : 'Sua sacola está vazia';
+  $('#sac-tot').textContent = fmtMoney(t);
+  $('#barra').hidden = passo === 5;
+  $('#barra').classList.toggle('compacta', passo > 1);
+  $('#voltar').hidden = passo === 1;
+  $('#ver-sacola').hidden = passo === 4;
+  const av = $('#avancar');
+  av.textContent = passo === 4 ? 'Enviar pedido' : 'Continuar';
+  av.classList.toggle('rosa', passo === 4); av.classList.toggle('pri', passo !== 4);
+  av.disabled = passo === 1 && !n;
+  if (passo === 1) document.querySelectorAll('[data-prod]').forEach(b => {
+    const q = st.sacola.filter(it => it.produto === b.dataset.prod).reduce((a, it) => a + Number(it.quantidade), 0);
+    const nm = b.querySelector('.nm'); nm.querySelector('.tem')?.remove();
+    if (q) nm.insertAdjacentHTML('beforeend', `<span class="tem">${fmtN(q)} na sacola</span>`);
+  });
+}
+$('#voltar').onclick = () => irPara(Math.max(1, passo - 1));
+$('#avancar').onclick = async () => {
+  if (passo < 4){
+    const er = erroPasso(passo);
+    if (er){ toast(er.msg, true); if (er.p !== passo) irPara(er.p); if (er.campo){ $(er.campo).classList.add('ruim'); $(er.campo).querySelector('input,textarea')?.focus(); } return; }
+    return irPara(passo + 1);
+  }
+  enviar();
+};
+
+/* ===== Enviar ===== */
+async function enviar(){
+  const er = erroPasso(3); if (er){ toast(er.msg, true); irPara(er.p); return; }
+  const av = $('#avancar'); av.disabled = true; av.textContent = 'Enviando…';
+  const ped = {
+    cliente: st.cliente.trim(), telefone: fmtTel(st.telefone), modalidade: st.modalidade,
+    endereco: st.modalidade === 'Entrega' ? st.endereco.trim() : '', dataEntrega: st.dataEntrega,
+    horario: st.horario, obs: st.obs.trim(),
+    itens: st.sacola.map(it => ({ produto: it.produto, quantidade: it.quantidade, detalhes: '', valor: Number(it.valor) || 0, opcoes: it.opcoes || {} }))
+  };
+  try {
+    if (!sb) throw new Error('Sem conexão. Confira a internet e tente de novo.');
+    const { data, error } = await sb.rpc('enviar_pedido_cliente', { p: ped });
+    if (error) throw new Error(/fetch|network/i.test(error.message || '') ? 'Sem conexão. Confira a internet e tente de novo.' : error.message || 'Não foi possível enviar.');
+    enviado = { ...ped, id: data, dataPedido: today() };
+    st.sacola = []; st.obs = ''; salvar();
+    mostrarFim();
+  } catch (e){
+    toast(e.message || 'Não foi possível enviar. Tente de novo.', true);
+    av.disabled = false; av.textContent = 'Enviar pedido';
+  }
+}
+function mostrarFim(){
+  const t = enviado.itens.reduce((a, it) => a + it.valor, 0), m = round2(t / 2), nome = enviado.cliente.split(' ')[0];
+  $('#fim-cod').textContent = `Pedido ${enviado.id}`;
+  $('#fim-txt').innerHTML = `Obrigada, ${esc(nome)}! Para confirmar, faça o PIX de <b>${fmtMoney(m)}</b> e mande o comprovante pelo WhatsApp.`
+    + (enviado.itens.some(it => !it.valor) ? ' Os itens com valor a consultar serão combinados por lá.' : '');
+  $('#fim-pag').innerHTML = pagHtml(t, enviado.modalidade, true);
+  const msg = `Olá! Fiz o pedido ${enviado.id} pelo site (${enviado.cliente}, ${fmtDate(enviado.dataEntrega)}). Segue o comprovante do PIX de ${fmtMoney(m)}.`;
+  $('#fim-whats').href = `https://wa.me/${PAG.wa}?text=${encodeURIComponent(msg)}`;
+  irPara(5);
+  carregarJsPdf().catch(() => {});
+}
+$('#fim-novo').onclick = () => { enviado = null; irPara(1); };
+$('#fim-pdf').onclick = async () => {
+  const b = $('#fim-pdf'); b.disabled = true; b.textContent = 'Gerando PDF…';
+  try { const blob = await gerarPdf(enviado); salvarBlob(blob, nomeArquivoPdf(enviado)); toast('PDF baixado'); }
+  catch (e){ toast('Não consegui gerar o PDF' + (e.message === 'sem internet' ? ': sem internet.' : '.'), true); }
+  b.disabled = false; b.textContent = 'Baixar pedido em PDF';
+};
+
+/* ===== PDF do pedido ===== */
+function carregarJsPdf(){
+  if (window.jspdf) return Promise.resolve();
+  if (!carregarJsPdf._p) carregarJsPdf._p = new Promise((ok, erro) => {
+    const s = document.createElement('script');
+    s.src = 'https://cdn.jsdelivr.net/npm/jspdf@2.5.2/dist/jspdf.umd.min.js';
+    s.onload = () => ok(); s.onerror = () => { carregarJsPdf._p = null; erro(new Error('sem internet')); };
+    document.head.appendChild(s);
+  });
+  return carregarJsPdf._p;
+}
+const semAcento = s => String(s).normalize('NFD').replace(/[̀-ͯ]/g, '');
+function nomeArquivoPdf(p){
+  const nome = semAcento(p.cliente || 'cliente').replace(/[^\w ]+/g, '').trim().replace(/\s+/g, '-');
+  return `Pedido-${nome}${p.dataEntrega ? '-' + fmtDate(p.dataEntrega).slice(0, 5).replace('/', '-') : ''}.pdf`;
+}
+function carregarLogo(){
+  return new Promise(ok => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => ok(null); i.src = '/pedido/img/logo.png'; });
+}
+async function gerarPdf(p){
+  await carregarJsPdf();
+  const logo = await carregarLogo();
+  const { jsPDF } = window.jspdf;
+  const doc = new jsPDF({ unit: 'mm', format: 'a4' });
+  const W = 210, M = 18, R = W - M;
+  const CHOC = [134, 79, 48], INK = [90, 52, 32], MUTED = [154, 123, 107], PINK = [253, 156, 175], PEACH = [245, 224, 205], ROSE = [226, 202, 198], LINE = [239, 225, 218];
+  const cor = c => doc.setTextColor(...c);
+  const fonte = (tam, peso = 'normal') => { doc.setFont('helvetica', peso); doc.setFontSize(tam); };
+  let y = 0;
+  const rodape = () => {
+    doc.setDrawColor(...ROSE); doc.setLineWidth(0.3); doc.line(M, 284, R, 284);
+    fonte(8.5); cor(MUTED);
+    doc.text(`Renata Martins Confeitaria  ·  WhatsApp ${PAG.whats}  ·  ${PAG.insta}`, W / 2, 289, { align: 'center' });
+  };
+  const novaPagina = () => { rodape(); doc.addPage(); doc.setFillColor(...PINK); doc.rect(0, 0, W, 3, 'F'); y = 16; };
+  const cabe = h => { if (y + h > 276) novaPagina(); };
+
+  doc.setFillColor(...PINK); doc.rect(0, 0, W, 3, 'F');
+  if (logo) try { doc.addImage(logo, 'PNG', M, 9, 44, 21.1); } catch (e) {}
+  fonte(18, 'bold'); cor(CHOC); doc.text('Resumo do pedido', R, 18, { align: 'right' });
+  fonte(9.5); cor(MUTED);
+  doc.text(`Pedido ${p.id} · feito em ${fmtDate(p.dataPedido || today())}`, R, 24, { align: 'right' });
+  y = 36;
+  doc.setDrawColor(...ROSE); doc.setLineWidth(0.4); doc.line(M, y, R, y); y += 8;
+
+  const meio = M + (R - M) / 2 + 4;
+  const bloco = (x, titulo, linhas, larg) => {
+    let yy = y;
+    fonte(8.5, 'bold'); cor(MUTED); doc.text(titulo, x, yy); yy += 5.5;
+    linhas.filter(Boolean).forEach(([t, forte]) => {
+      fonte(forte ? 11.5 : 10, forte ? 'bold' : 'normal'); cor(INK);
+      doc.splitTextToSize(t, larg).forEach(l => { doc.text(l, x, yy); yy += forte ? 5.6 : 5; });
+    });
+    return yy;
+  };
+  const dEnt = p.dataEntrega ? `${fmtDate(p.dataEntrega)} (${DIAS[parseYmd(p.dataEntrega).getDay()]})` : 'Data a combinar';
+  const y1 = bloco(M, 'CLIENTE', [[p.cliente || '', true], p.telefone ? [p.telefone] : null], meio - M - 8);
+  const y2 = bloco(meio, p.modalidade === 'Entrega' ? 'ENTREGA' : 'RETIRADA', [
+    [dEnt + (p.horario ? ` · ${p.horario.toLowerCase()}` : ''), true],
+    [p.modalidade === 'Entrega' ? 'Entrega no endereço:' : 'Retirada na confeitaria'],
+    p.modalidade === 'Entrega' && p.endereco ? [p.endereco] : null
+  ], R - meio);
+  y = Math.max(y1, y2) + 6;
+
+  const cQ = 128, cU = 156, cS = R;
+  doc.setFillColor(...PEACH); doc.roundedRect(M, y, R - M, 8, 1.5, 1.5, 'F');
+  fonte(9, 'bold'); cor(CHOC);
+  doc.text('Produto', M + 3, y + 5.4); doc.text('Qtd.', cQ, y + 5.4, { align: 'right' });
+  doc.text('Valor unit.', cU, y + 5.4, { align: 'right' }); doc.text('Subtotal', cS - 3, y + 5.4, { align: 'right' });
+  y += 13;
+  p.itens.forEach(it => {
+    const det = doc.splitTextToSize(detalheItem(it), cQ - 18 - M);
+    fonte(10.5, 'bold');
+    const nome = doc.splitTextToSize(it.produto || '', cQ - 18 - M);
+    const h = nome.length * 5 + det.length * 4.4 + 4;
+    cabe(h);
+    cor(INK); nome.forEach((l, i) => doc.text(l, M + 3, y + i * 5));
+    fonte(10); cor(INK);
+    doc.text(fmtN(it.quantidade), cQ, y, { align: 'right' });
+    doc.text(it.valor ? fmtMoney(it.valor / it.quantidade) : 'a consultar', cU, y, { align: 'right' });
+    fonte(10.5, 'bold'); doc.text(it.valor ? fmtMoney(it.valor) : '—', cS - 3, y, { align: 'right' });
+    fonte(9); cor(MUTED);
+    det.forEach((l, i) => doc.text(l, M + 3, y + nome.length * 5 + i * 4.4));
+    y += h;
+    doc.setDrawColor(...LINE); doc.setLineWidth(0.3); doc.line(M, y - 2.5, R, y - 2.5);
+    y += 3;
+  });
+
+  const tot = p.itens.reduce((a, it) => a + (Number(it.valor) || 0), 0);
+  cabe(20);
+  fonte(10); cor(MUTED); doc.text('Total do pedido', cU, y + 1, { align: 'right' });
+  fonte(14, 'bold'); cor(CHOC); doc.text(fmtMoney(tot), cS - 3, y + 1.5, { align: 'right' });
+  y += 7;
+  if (p.itens.some(it => !it.valor)){ fonte(9); cor(MUTED); doc.text('+ itens com valor a confirmar pelo WhatsApp', cS - 3, y, { align: 'right' }); y += 5; }
+  y += 6;
+
+  const metade = round2(tot / 2);
+  const hPg = 40;
+  cabe(hPg);
+  doc.setFillColor(253, 244, 238); doc.setDrawColor(...PINK); doc.setLineWidth(0.5);
+  doc.roundedRect(M, y, R - M, hPg, 3, 3, 'FD');
+  let yp = y + 8;
+  fonte(12, 'bold'); cor(CHOC); doc.text('Pagamento', M + 6, yp); yp += 7.5;
+  [['50% via PIX para confirmação do pedido', fmtMoney(metade)], [`50% pago na ${p.modalidade === 'Entrega' ? 'entrega' : 'retirada'}`, fmtMoney(round2(tot - metade))]]
+    .forEach(([t, v]) => { fonte(10.5); cor(INK); doc.text(t, M + 6, yp); fonte(10.5, 'bold'); doc.text(v, R - 6, yp, { align: 'right' }); yp += 6.5; });
+  doc.setDrawColor(...ROSE); doc.setLineWidth(0.3); doc.line(M + 6, yp - 2.5, R - 6, yp - 2.5);
+  yp += 4;
+  fonte(12.5, 'bold'); cor(CHOC); doc.text(`CHAVE PIX: ${PAG.pix}`, M + 6, yp);
+  y += hPg + 8;
+
+  if (p.obs){
+    const ob = doc.splitTextToSize(p.obs, R - M);
+    cabe(8 + ob.length * 4.8);
+    fonte(8.5, 'bold'); cor(MUTED); doc.text('OBSERVAÇÕES', M, y); y += 5.5;
+    fonte(10); cor(INK); ob.forEach(l => { doc.text(l, M, y); y += 4.8; });
+    y += 4;
+  }
+  cabe(12);
+  fonte(9); cor(MUTED);
+  doc.text('O pedido é confirmado após o PIX de 50%. Envie o comprovante pelo WhatsApp.', M, y);
+  rodape();
+  return doc.output('blob');
+}
+function salvarBlob(blob, nome){
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = nome;
+  document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+}
+
+/* ===== Início ===== */
+$('#antec-txt').textContent = `${ANTECEDENCIA} dias`;
+$('#rod-whats').href = `https://wa.me/${PAG.wa}`;
+$('#rod-insta').textContent = PAG.insta;
+async function iniciar(){
+  try {
+    if (!sb) throw new Error();
+    const { data, error } = await sb.rpc('cardapio_publico');
+    if (error) throw error;
+    CAT = data || [];
+  } catch (e){
+    $('#cardapio').innerHTML = `<div class="vazio"><b>Não consegui carregar o cardápio</b>Confira a internet e <a href="" style="color:var(--choc)">tente de novo</a>.</div>`;
+    return;
+  }
+  // tira da sacola o que saiu do cardápio e recalcula preços
+  st.sacola = st.sacola.filter(it => produto(it.produto)).map(it => ({ ...it, valor: round2(precoUnit(it.produto, it.opcoes || {}) * it.quantidade) }));
+  salvar();
+  irPara(1);
+}
+irPara(1);
+iniciar();
+</script>
+</body>
+</html>
