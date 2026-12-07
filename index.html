@@ -527,6 +527,10 @@
   .rc-sab.vazio>span:first-child{color:#B4535F}
   .px-a small.px-mc{margin-top:2px;line-height:1.35}
   .px-panela{color:var(--choc);font-weight:600}
+  .px-novo{color:var(--pink);font-weight:700}
+  .px-barra{position:sticky;bottom:0;z-index:2;display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:#fff;border-top:2px solid var(--rose);margin:10px -4px 0;padding:10px 4px 4px}
+  .px-barra span{flex:1 1 220px;font-size:12px;color:var(--muted)}
+  #pr-aplicar:disabled{opacity:.5;cursor:default}
   .px-panelas{margin-top:6px;padding:6px 10px;background:var(--peach);border-radius:10px;display:inline-block;color:var(--choc);font-size:13px}
   .px-panelas .c{display:block;font-weight:400}
   @media (min-width:1100px){
@@ -711,6 +715,9 @@
         <div class="card-head"><h2>Para Produzir</h2><span class="muted">pela receita, já descontado o que foi feito</span>
           <div class="spacer"></div><button class="btn small ghost no-print" id="pr-zerar" type="button" title="Zerar todas as quantidades de Já Produzido">Zerar Já Produzido</button></div>
         <div id="pr-preparar"></div>
+        <div class="px-barra no-print"><span>Digite os gramas que acabaram de sair e aplique: o Para Produzir desconta e os campos voltam a zero.</span>
+          <button class="btn small ghost" id="pr-desfazer" type="button" hidden>Desfazer última</button>
+          <button class="btn primary small" id="pr-aplicar" type="button" disabled>Aplicar Já Produzido</button></div>
       </div>
     </div>
 
@@ -1924,18 +1931,23 @@ function pxColA(l){
 function pesoPanela(){ return Number(cadBrig()?.dados?.pesoPanela) || 470; }
 const pxMassaG = l => l.chave.startsWith('brig:') && l.gUn ? (l.mc ? pxFaltaG(l) * l.mc.massa / l.mc.total : pxFaltaG(l)) : 0;
 const fmtMassas = n => `${n.toLocaleString('pt-BR', { maximumFractionDigits: 1 })} ${n > 0 && n <= 1 ? 'massa' : 'massas'}`;
+/* O campo de "Já Produzido" é só o que acabou de sair (rascunho). Ao clicar em Aplicar, soma no total aplicado (FEITO, no banco)
+   e o campo volta a zero. "Para Produzir" = pedidos − total aplicado; não se edita à mão. */
+let RASCUNHO = {}, ultimoAplicado = null;
+const unAprox = (l, g) => { const u = g / l.gUn; return `≈ ${u.toLocaleString('pt-BR', { maximumFractionDigits: u < 10 ? 1 : 0 })} un`; };
 function pxFeitoSub(l){
-  const v = pxFeito(l); if (!v || l.un === 'g') return '';
-  if (!l.gUn) return 'sem peso: não desconta';
-  const u = v / l.gUn;
-  return `≈ ${u.toLocaleString('pt-BR', { maximumFractionDigits: u < 10 ? 1 : 0 })} un`;
+  const r = Number(RASCUNHO[l.chave]) || 0, v = pxFeito(l), out = [];
+  if (r) out.push(`<span class="px-novo">+ ${l.un === 'g' || !l.gUn ? fmtPeso(Math.round(r)) : unAprox(l, r)} ao aplicar</span>`);
+  if (v) out.push(`aplicado: ${fmtPeso(Math.round(v))}${l.un !== 'g' && l.gUn ? `<br>${unAprox(l, v)}` : ''}`);
+  if ((r || v) && l.un !== 'g' && !l.gUn) out.push('sem peso: não desconta');
+  return out.join('<br>');
 }
 function pxLinhaHtml(l, barra, max){
-  const f = pxFeito(l);
+  const r = Number(RASCUNHO[l.chave]) || 0;
   return `<div class="px-row${pxFalta(l) === 0 ? ' ok' : ''}${l.sem ? ' sem' : ''}" data-px="${esc(l.chave)}">
     <div class="px-n">${l.nome}${l.extra ? `<div class="c">${l.extra}</div>` : ''}${barra ? `<i class="sab-bar" style="width:${Math.round(l.need / max * 100)}%"></i>` : ''}</div>
     <div class="px-a">${pxColA(l)}</div>
-    <div class="px-f"><label><input type="number" min="0" step="1" inputmode="numeric" data-feito="${esc(l.chave)}" value="${f || ''}" placeholder="0" aria-label="Já produzido em gramas: ${esc(l.chave.replace(/^\w+:/, ''))}"><span>g</span></label><small class="px-fg">${pxFeitoSub(l)}</small></div>
+    <div class="px-f"><label><input type="number" min="0" step="1" inputmode="numeric" data-feito="${esc(l.chave)}" value="${r || ''}" placeholder="0" aria-label="Gramas produzidas agora: ${esc(l.chave.replace(/^\w+:/, ''))}"><span>g</span></label><small class="px-fg">${pxFeitoSub(l)}</small></div>
   </div>`;
 }
 function pxTotalSec(s){
@@ -1970,43 +1982,65 @@ function renderParaProduzir(r){
         ${s.total ? `<div class="px-row px-t" data-sec="${i}">${pxTotalSec(s)}</div>` : ''}</div>`; }).join('')
     + `<div class="px-row px-tot" id="px-tot">${pxResumo()}</div>`;
 }
-const pxTimers = {};
-function salvarFeito(chave, qtd){
-  clearTimeout(pxTimers[chave]);
-  pxTimers[chave] = setTimeout(async () => {
-    const { error } = qtd > 0
-      ? await sb.from('producao_feita').upsert({ chave, qtd, atualizado_em: new Date().toISOString() })
-      : await sb.from('producao_feita').delete().eq('chave', chave);
-    if (error) toast('Não consegui salvar o “já produzido”: ' + error.message, true);
-  }, 600);
+async function gravarFeito(chaves){
+  const sobe = chaves.filter(k => FEITO[k] > 0).map(k => ({ chave: k, qtd: Math.round(FEITO[k] * 10) / 10, atualizado_em: new Date().toISOString() }));
+  const tira = chaves.filter(k => !(FEITO[k] > 0));
+  const r1 = sobe.length ? await sb.from('producao_feita').upsert(sobe) : { error: null };
+  const r2 = tira.length ? await sb.from('producao_feita').delete().in('chave', tira) : { error: null };
+  const error = r1.error || r2.error;
+  if (error) toast('Não consegui salvar o “já produzido”: ' + error.message, true);
+  return !error;
 }
 async function carregarFeito(){
   const { data, error } = await sb.from('producao_feita').select('chave,qtd');
   if (error){ toast('Não consegui carregar o “já produzido”: ' + error.message, true); return; }
   FEITO = Object.fromEntries(data.map(x => [x.chave, Number(x.qtd) || 0]));
 }
+function pxBotoes(){
+  const n = Object.keys(RASCUNHO).length;
+  $('#pr-aplicar').disabled = !n;
+  $('#pr-aplicar').textContent = n ? `Aplicar Já Produzido (${n})` : 'Aplicar Já Produzido';
+  $('#pr-desfazer').hidden = !ultimoAplicado;
+}
 $('#pr-preparar').addEventListener('input', e => {
   const inp = e.target.closest('[data-feito]'); if (!inp) return;
   const k = inp.dataset.feito, l = pxLinhas.get(k); if (!l) return;
   const v = Math.max(0, Number(inp.value) || 0);
-  FEITO[k] = v; if (!v) delete FEITO[k];
-  const row = inp.closest('.px-row');
-  row.querySelector('.px-a').innerHTML = pxColA(l);
-  row.querySelector('.px-fg').textContent = pxFeitoSub(l);
-  row.classList.toggle('ok', pxFalta(l) === 0);
-  pxSecs.forEach((s, i) => { const t = $(`#pr-preparar [data-sec="${i}"]`); if (t) t.innerHTML = pxTotalSec(s); });
-  $('#px-tot').innerHTML = pxResumo();
-  salvarFeito(k, v);
+  if (v) RASCUNHO[k] = v; else delete RASCUNHO[k];
+  inp.closest('.px-row').querySelector('.px-fg').innerHTML = pxFeitoSub(l);
+  pxBotoes();
 });
+$('#pr-preparar').addEventListener('keydown', e => {
+  if (e.key === 'Enter' && e.target.matches('[data-feito]')){ e.preventDefault(); aplicarFeito(); }
+});
+async function aplicarFeito(){
+  const chaves = Object.keys(RASCUNHO); if (!chaves.length) return toast('Digite os gramas produzidos antes de aplicar');
+  const antes = Object.fromEntries(chaves.map(k => [k, FEITO[k] || 0]));
+  chaves.forEach(k => { FEITO[k] = (FEITO[k] || 0) + RASCUNHO[k]; });
+  $('#pr-aplicar').disabled = true;
+  if (!await gravarFeito(chaves)){ Object.assign(FEITO, antes); pxBotoes(); return; }
+  const total = chaves.reduce((a, k) => a + RASCUNHO[k], 0);
+  ultimoAplicado = { ...RASCUNHO }; RASCUNHO = {};
+  document.activeElement?.blur(); pxPendente = false; renderProducao(); pxBotoes();
+  toast(`${fmtPeso(Math.round(total))} aplicados ao Já Produzido`);
+}
+$('#pr-aplicar').onclick = aplicarFeito;
+$('#pr-desfazer').onclick = async () => {
+  if (!ultimoAplicado) return;
+  const chaves = Object.keys(ultimoAplicado), antes = Object.fromEntries(chaves.map(k => [k, FEITO[k] || 0]));
+  chaves.forEach(k => { FEITO[k] = Math.max(0, (FEITO[k] || 0) - ultimoAplicado[k]); if (!FEITO[k]) delete FEITO[k]; });
+  if (!await gravarFeito(chaves)){ Object.assign(FEITO, antes); return; }
+  ultimoAplicado = null; renderProducao(); pxBotoes(); toast('Última aplicação desfeita');
+};
 $('#pr-preparar').addEventListener('focusout', () => setTimeout(() => {
   if (pxPendente && !$('#pr-preparar').contains(document.activeElement)){ pxPendente = false; renderProducao(); }
 }, 0));
 $('#pr-zerar').onclick = async () => {
-  if (!Object.keys(FEITO).length) return toast('Nada marcado como já produzido');
-  if (!confirm('Zerar todas as quantidades de “Já Produzido”?\n\nUse quando os pedidos dessa produção já foram entregues.')) return;
+  if (!Object.keys(FEITO).length) return toast('Nada aplicado como já produzido');
+  if (!confirm('Zerar todo o “Já Produzido” aplicado?\n\nO “Para Produzir” volta a mostrar tudo o que os pedidos pedem. Use quando os pedidos dessa produção já foram entregues.')) return;
   const { error } = await sb.from('producao_feita').delete().neq('chave', '');
   if (error) return toast('Não consegui zerar: ' + error.message, true);
-  FEITO = {}; renderProducao(); toast('“Já Produzido” zerado');
+  FEITO = {}; ultimoAplicado = null; renderProducao(); pxBotoes(); toast('“Já Produzido” zerado');
 };
 $('#pr-periodo').addEventListener('click', e => {
   const b = e.target.closest('[data-p]'); if (!b) return;
