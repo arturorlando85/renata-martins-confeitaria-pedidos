@@ -512,6 +512,28 @@
   .rc-in input:focus{outline:2px solid #FFD3DC;border-color:var(--pink)}
   .rc-in i{font-style:normal;font-size:12px;color:var(--muted)}
   .rc-dica{margin:0;font-size:12px;color:var(--muted)}
+  .rc-item.rc-wide{grid-column:1 / -1}
+  .rc-top{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+  .rc-falta{margin-left:auto;font-size:12px;color:var(--muted)}
+  .rc-padrao{max-width:440px}
+  .rc-sabs{display:grid;column-gap:36px}
+  .rc-sab{display:grid;grid-template-columns:minmax(0,1fr) 92px 104px 62px;gap:8px;align-items:center;font-size:13.5px;padding:4px 0;border-bottom:1px dashed var(--line)}
+  .rc-sab-h{font-size:11.5px;font-weight:700;color:var(--muted);border-bottom:2px solid var(--rose);padding-bottom:6px}
+  .rc-sab-h span:not(:first-child){text-align:right}
+  .rc-sab-h ~ .rc-sab-h{display:none}
+  .rc-sab input{width:100%;min-width:0;text-align:right;border:1px solid var(--line);border-radius:10px;padding:5px 8px;background:#fff;font:inherit;font-size:14px;color:var(--choc);font-variant-numeric:tabular-nums}
+  .rc-sab input:focus{outline:2px solid #FFD3DC;border-color:var(--pink)}
+  .rc-tot{text-align:right;color:var(--choc);font-variant-numeric:tabular-nums;font-weight:600}
+  .rc-sab.vazio>span:first-child{color:#B4535F}
+  .px-a small.px-mc{margin-top:2px;line-height:1.35}
+  @media (min-width:1100px){
+    .rc-sabs{grid-template-columns:1fr 1fr;grid-template-rows:repeat(var(--linhas),auto);grid-auto-flow:column}
+    .rc-sab-h ~ .rc-sab-h{display:grid}
+  }
+  @media (max-width:640px){
+    .rc-sab{grid-template-columns:minmax(0,1fr) 62px 74px 50px;gap:6px;font-size:12.5px}
+    .rc-sab input{padding:5px 6px;font-size:13.5px}
+  }
   .f.pd-ativo{flex-direction:row;align-items:center;gap:8px;font-size:13.5px}
   .f.pd-ativo input{width:auto}
   #pd-grupos{display:flex;flex-direction:column;gap:12px}
@@ -1864,8 +1886,8 @@ function linhasParaProduzir(r){
   const origem = s => [s.torre && `${fmtN(s.torre)} p/ torres`, s.guirlanda && `${fmtN(s.guirlanda)} p/ guirlandas`, s.avulso && `${fmtN(s.avulso)} avulsos`].filter(Boolean).join(' · ');
   const sobras = pref => Object.keys(FEITO).filter(k => k.startsWith(pref) && FEITO[k] > 0);
   // brigadeiros por sabor (inclui sabores já produzidos que não estão mais nos pedidos)
-  const brig = r.sabores.map(s => ({ chave: 'brig:' + s.sabor, nome: esc(s.sabor), extra: origem(s), need: s.torre + s.guirlanda + s.avulso, un: 'un', gUn: pb, sem: s.sabor === 'Sabor não informado' }));
-  sobras('brig:').forEach(k => { if (!brig.some(x => x.chave === k)) brig.push({ chave: k, nome: esc(k.slice(5)), extra: 'não está nos pedidos do período', need: 0, un: 'un', gUn: pb }); });
+  const brig = r.sabores.map(s => ({ chave: 'brig:' + s.sabor, nome: esc(s.sabor), extra: origem(s), need: s.torre + s.guirlanda + s.avulso, un: 'un', gUn: pesoSabor(s.sabor)?.total || pb, mc: pesoSabor(s.sabor), sem: s.sabor === 'Sabor não informado' }));
+  sobras('brig:').forEach(k => { if (!brig.some(x => x.chave === k)) brig.push({ chave: k, nome: esc(k.slice(5)), extra: 'não está nos pedidos do período', need: 0, un: 'un', gUn: pesoSabor(k.slice(5))?.total || pb, mc: pesoSabor(k.slice(5)) }); });
   if (brig.length) secs.push({ titulo: 'Brigadeiros por sabor', cor: 1, linhas: brig, total: 'Total de brigadeiros', barra: true });
   const comp = (nome, rotulo, un, extra = '') => ({ chave: 'comp:' + nome, nome: rotulo, extra, need: (r.comp.get(nome) || { q: 0 }).q, un, gUn: un === 'g' ? 1 : null });
   if (nG) secs.push({ titulo: 'Guirlandas de brownie', cor: 2, linhas: [
@@ -1884,7 +1906,7 @@ const pxFeito = l => Math.max(0, Number(FEITO[l.chave]) || 0);
 const pxFalta = l => Math.max(0, l.need - pxFeito(l));
 const pxQtd = (l, v) => l.un === 'g' ? fmtPeso(Math.round(v)) : fmtN(v);
 const pxG = (l, v) => l.un === 'g' || !v ? '' : l.gUn ? fmtPeso(Math.round(v * l.gUn)) : (v ? 'sem peso' : '');
-function pxColA(l){ const f = pxFalta(l); return `<b>${pxQtd(l, f)}</b><small>${pxG(l, f)}</small>`; }
+function pxColA(l){ const f = pxFalta(l); return `<b>${pxQtd(l, f)}</b><small>${pxG(l, f)}</small>${l.mc && f ? `<small class="px-mc">massa ${fmtPeso(Math.round(f * l.mc.massa))}<br>cobertura ${fmtPeso(Math.round(f * l.mc.cobertura))}</small>` : ""}`; }
 function pxLinhaHtml(l, barra, max){
   const f = pxFeito(l);
   return `<div class="px-row${pxFalta(l) === 0 ? ' ok' : ''}${l.sem ? ' sem' : ''}" data-px="${esc(l.chave)}">
@@ -1896,7 +1918,9 @@ function pxLinhaHtml(l, barra, max){
 function pxTotalSec(s){
   const need = s.linhas.reduce((a, l) => a + pxFalta(l), 0), feito = s.linhas.reduce((a, l) => a + pxFeito(l), 0);
   const g = fn => s.linhas.every(l => l.gUn) ? fmtPeso(Math.round(s.linhas.reduce((a, l) => a + fn(l) * l.gUn, 0))) : '';
-  return `<div class="px-n"><b>${s.total}</b></div><div class="px-a"><b>${fmtN(need)}</b><small>${g(pxFalta)}</small></div><div class="px-f"><b>${fmtN(feito)}</b><small>${g(pxFeito)}</small></div>`;
+  const comMc = s.linhas.filter(l => l.mc && pxFalta(l));
+  const mc = comMc.length ? `<div class="c">massa ${fmtPeso(Math.round(comMc.reduce((a, l) => a + pxFalta(l) * l.mc.massa, 0)))} · cobertura ${fmtPeso(Math.round(comMc.reduce((a, l) => a + pxFalta(l) * l.mc.cobertura, 0)))} para produzir${comMc.length < s.linhas.filter(l => pxFalta(l)).length ? ' (só sabores com peso)' : ''}</div>` : '';
+  return `<div class="px-n"><b>${s.total}</b>${mc}</div><div class="px-a"><b>${fmtN(need)}</b><small>${g(pxFalta)}</small></div><div class="px-f"><b>${fmtN(feito)}</b><small>${g(pxFeito)}</small></div>`;
 }
 function pxResumo(){
   let gA = 0, gF = 0, sem = 0;
@@ -1968,6 +1992,29 @@ $('#pr-print').onclick = () => window.print();
 
 /* ================= Receitas (peso final de cada produto) ================= */
 const ehTamanho = g => /tamanho/i.test(g.nome || '');
+/* Brigadeiros: peso da massa e da cobertura de cada sabor (guardado no produto de 1 brigadeiro, em dados.pesosSabor) */
+function cadBrig(){ return CATALOGO.find(p => Number(p.dados?.brigadeiros) === 1) || null; }
+function saboresBrig(){
+  return [...new Set([...saboresConhecidos(), ...Object.keys(cadBrig()?.dados?.pesosSabor || {})])].sort((a, b) => a.localeCompare(b, 'pt-BR'));
+}
+function pesoSabor(nome){
+  const ps = cadBrig()?.dados?.pesosSabor?.[nome], m = Number(ps?.massa) || 0, c = Number(ps?.cobertura) || 0;
+  return m || c ? { massa: m, cobertura: c, total: m + c } : null;
+}
+const fmtG = v => (Number(v) || 0).toLocaleString('pt-BR', { maximumFractionDigits: 1 }) + ' g';
+const rcFaltaTxt = () => { const f = saboresBrig().filter(s => !pesoSabor(s)).length; return f ? `${plural(f, 'sabor ainda sem peso', 'sabores ainda sem peso')}` : 'todos os sabores com peso'; };
+function rcBrigHtml(p){
+  const d = p.dados || {}, ps = d.pesosSabor || {}, sabs = saboresBrig(), meio = Math.ceil(sabs.length / 2);
+  const cel = (s, k) => `<input type="number" min="0" step="0.1" inputmode="decimal" value="${ps[s]?.[k] || ''}" placeholder="—" data-rc="${esc(p.id)}" data-s="${esc(s)}" data-k="${k}" aria-label="${k === 'massa' ? 'Massa' : 'Cobertura'} de ${esc(s)} em gramas">`;
+  const cab = `<div class="rc-sab rc-sab-h"><span>Sabor</span><span>Massa (g)</span><span>Cobertura (g)</span><span>Total</span></div>`;
+  const linha = s => { const t = pesoSabor(s); return `<div class="rc-sab${t ? '' : ' vazio'}"><span>${esc(s)}</span>${cel(s, 'massa')}${cel(s, 'cobertura')}<b class="rc-tot">${t ? fmtG(t.total) : '—'}</b></div>`; };
+  return `<div class="rc-item rc-wide">
+    <div class="rc-top"><span class="rc-nome">${esc(p.nome)} · peso por sabor</span><span class="rc-falta">${rcFaltaTxt()}</span></div>
+    <p class="rc-dica">Peso de 1 brigadeiro pronto: massa + cobertura. Vale para os brigadeiros avulsos, das torres e das guirlandas.</p>
+    <div class="rc-campos rc-padrao">${rcCampo(p.id, '', '', d.peso, 'Peso padrão (para sabor sem peso)')}</div>
+    <div class="rc-sabs" style="--linhas:${meio + 1}">${cab}${sabs.slice(0, meio).map(linha).join('')}${cab}${sabs.slice(meio).map(linha).join('')}</div>
+  </div>`;
+}
 function composicao(p){
   const rc = RECEITAS[p.nome], d = p.dados || {}, out = [];
   if (Number(d.brigadeiros) > 1) out.push(`${fmtN(d.brigadeiros)} brigadeiros${rc?.saborFixo ? ' (' + rc.saborFixo.toLowerCase() + ')' : ''}`);
@@ -1983,9 +2030,10 @@ function renderReceitas(){
   if (el.contains(document.activeElement) && document.activeElement.matches('input')){ renderReceitas._pend = true; return; }
   const ativos = CATALOGO.filter(p => p.ativo !== false && p.nome !== 'Outros');
   if (!ativos.length){ el.innerHTML = `<div class="empty">Nenhum produto cadastrado. Inclua produtos na aba Produtos.</div>`; return; }
-  const pb = pesoBrigadeiro();
+  const pb = pesoBrigadeiro(), cb = cadBrig();
   const cats = [...new Set(ativos.map(p => p.categoria || 'Outros'))];
   el.innerHTML = cats.map(c => `<h3 class="pd-cat">${esc(c)}</h3><div class="rc-grid">${ativos.filter(p => (p.categoria || 'Outros') === c).map(p => {
+    if (p === cb) return rcBrigHtml(p);
     const d = p.dados || {}, tam = (d.grupos || []).find(ehTamanho), comp = composicao(p);
     const un = d.unidade && d.unidade !== 'un' ? d.unidade : 'unidade';
     const dica = Number(d.brigadeiros) > 1 && pb && !RECEITAS[p.nome]?.itens ? `<p class="rc-dica">${fmtN(d.brigadeiros)} × ${fmtPeso(Math.round(pb))} = ${fmtPeso(Math.round(d.brigadeiros * pb))}</p>` : '';
@@ -2000,19 +2048,32 @@ const rcTimers = {};
 $('#rc-lista').addEventListener('input', e => {
   const inp = e.target.closest('[data-rc]'); if (!inp) return;
   const p = CATALOGO.find(x => x.id === inp.dataset.rc); if (!p) return;
-  const v = Math.max(0, Math.round(Number(inp.value) || 0));
-  const dados = structuredClone(p.dados || {});
-  if (inp.dataset.g){
-    const o = (dados.grupos || []).find(g => g.nome === inp.dataset.g)?.opcoes?.find(o => o.nome === inp.dataset.o);
-    if (o){ if (v) o.peso = v; else delete o.peso; }
-  } else { if (v) dados.peso = v; else delete dados.peso; }
-  p.dados = dados;
-  inp.closest('.rc-item').classList.toggle('vazio', !inp.closest('.rc-item').querySelector('input:not(:placeholder-shown)'));
+  const dados = structuredClone(p.dados || {}), card = inp.closest('.rc-item');
+  let rotulo = p.nome;
+  if (inp.dataset.s){                                   // massa / cobertura de um sabor
+    const s = inp.dataset.s, v = Math.max(0, Math.round((Number(inp.value) || 0) * 10) / 10);
+    const ps = dados.pesosSabor = dados.pesosSabor || {}, e = ps[s] = { ...(ps[s] || {}) };
+    if (v) e[inp.dataset.k] = v; else delete e[inp.dataset.k];
+    if (!e.massa && !e.cobertura) delete ps[s];
+    p.dados = dados; rotulo = s;
+    const row = inp.closest('.rc-sab'), t = pesoSabor(s);
+    row.querySelector('.rc-tot').textContent = t ? fmtG(t.total) : '—';
+    row.classList.toggle('vazio', !t);
+    card.querySelector('.rc-falta').textContent = rcFaltaTxt();
+  } else {
+    const v = Math.max(0, Math.round(Number(inp.value) || 0));
+    if (inp.dataset.g){
+      const o = (dados.grupos || []).find(g => g.nome === inp.dataset.g)?.opcoes?.find(o => o.nome === inp.dataset.o);
+      if (o){ if (v) o.peso = v; else delete o.peso; }
+    } else { if (v) dados.peso = v; else delete dados.peso; }
+    p.dados = dados;
+    if (!card.classList.contains('rc-wide')) card.classList.toggle('vazio', !card.querySelector('input:not(:placeholder-shown)'));
+  }
   clearTimeout(rcTimers[p.id]);
   rcTimers[p.id] = setTimeout(async () => {
     const { error } = await sb.from('produtos').update({ dados: p.dados, atualizado_em: new Date().toISOString() }).eq('id', p.id);
     if (error) return toast('Não consegui salvar o peso: ' + error.message, true);
-    toast(`Peso de ${p.nome} salvo`); renderProducao();
+    toast(`Peso de ${rotulo} salvo`); renderProducao();
   }, 700);
 });
 $('#rc-lista').addEventListener('focusout', () => setTimeout(() => {
