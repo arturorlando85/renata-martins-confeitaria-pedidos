@@ -331,7 +331,7 @@
     .c2,.c3,.c4,.c6{grid-column:span 2}
     .brand .tag{display:none}
   }
-  @media (max-width:360px){ header nav{gap:2px} header nav button{font-size:10.5px;padding:7px 0;letter-spacing:-.2px} }
+  @media (max-width:360px){ header nav button{font-size:12px} }
   /* Pedido em passos */
   #form.wz{display:block}
   .wz-nav{list-style:none;margin:0 0 18px;padding:0;display:grid;grid-template-columns:repeat(4,1fr);gap:6px;counter-reset:none}
@@ -371,8 +371,8 @@
     .brand img{height:42px}
     #btn-novo{order:2;margin-left:auto;padding:7px 14px;font-size:13px}
     #btn-sair{order:3}
-    nav{order:4;flex:1 1 100%;min-width:0}
-    nav button{flex:1 1 auto;min-width:0;padding:7px 3px;font-size:12px;letter-spacing:-.15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    nav{order:4;flex:1 1 100%;min-width:0;display:grid;grid-template-columns:repeat(3,1fr);border-radius:18px}
+    nav button{min-width:0;padding:7px 3px;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
     .excel-pill,#btn-excel,#btn-voz{display:none}
     header .spacer{display:none}
     main{padding:16px 12px 50px}
@@ -482,6 +482,27 @@
     #sync-label{display:none}
   }
 
+  /* Aba Clientes */
+  .cl-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:10px;margin-top:6px}
+  .cl-item{display:flex;flex-direction:column;gap:4px;text-align:left;font:inherit;color:inherit;background:#FFFDFB;border:1px solid var(--line);border-left:5px solid var(--rose);border-radius:14px;padding:12px 14px;cursor:pointer}
+  .cl-item:hover{border-color:var(--rose);border-left-color:var(--pink)}
+  .cl-item:focus-visible{outline:2px solid var(--pink)}
+  .cl-top{display:flex;justify-content:space-between;gap:8px;align-items:baseline}
+  .cl-nome{font-weight:700;color:var(--choc)}
+  .cl-tot{font-weight:600;white-space:nowrap}
+  .cl-sub{font-size:12.5px;color:var(--muted)}
+  .cl-ped{display:flex;gap:10px;align-items:center;width:100%;text-align:left;font:inherit;color:inherit;background:none;border:0;border-bottom:1px solid var(--line);padding:9px 2px;cursor:pointer}
+  .cl-ped:hover{background:#FFF7F4}
+  .cl-ped .d{flex:none;width:86px;font-weight:600}
+  .cl-ped .i{flex:1;min-width:0;font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .cl-ped .v{flex:none;font-weight:600}
+  .cl-ped .s{flex:none;font-size:11.5px;color:var(--muted);width:78px;text-align:right}
+  .cl-juntar{margin-top:16px}
+  .cl-juntar summary{cursor:pointer;color:var(--choc);font-weight:600;font-size:13.5px}
+  .cl-juntar-l{display:flex;gap:8px;flex-wrap:wrap}
+  .cl-juntar-l select{flex:1;min-width:200px;border:1px solid var(--line);border-radius:999px;padding:7px 12px;background:#FFFBF8}
+  @media (max-width:640px){ .cl-ped .s{display:none} .cl-ped .d{width:70px} }
+
   /* Aba Produtos */
   .pd-busca{width:100%;max-width:360px;border:1px solid var(--line);border-radius:999px;padding:8px 14px;background:#FFFBF8;margin:4px 0 4px}
   .pd-cat{font-size:15px;margin:18px 0 8px;color:var(--choc)}
@@ -575,6 +596,7 @@
   <nav>
     <button data-view="dashboard" class="active">Dashboard</button>
     <button data-view="pedidos">Pedidos</button>
+    <button data-view="clientes">Clientes</button>
     <button data-view="producao">Produção</button>
     <button data-view="produtos">Produtos</button>
     <button data-view="receitas">Receitas</button>
@@ -683,6 +705,26 @@
       <div class="seg" id="f-status" role="group" aria-label="Status"></div>
       <div class="summary" id="summary"></div>
       <div id="order-list"></div>
+    </div>
+  </section>
+
+  <!-- CLIENTES -->
+  <section class="view" id="view-clientes">
+    <div class="card">
+      <div class="card-head">
+        <h2>Clientes</h2><span class="muted">cada pedido fica ligado ao cliente pelo telefone (ou pelo nome, quando não tem telefone)</span>
+      </div>
+      <div class="toolbar">
+        <input type="search" id="cl-q" placeholder="Buscar nome, telefone ou endereço…">
+        <select id="cl-sort" aria-label="Ordenar clientes">
+          <option value="nome">Ordenar por nome</option>
+          <option value="recente">Pedido mais recente</option>
+          <option value="pedidos">Mais pedidos</option>
+          <option value="gasto">Maior valor gasto</option>
+        </select>
+      </div>
+      <div class="summary" id="cl-resumo"></div>
+      <div id="cl-lista"></div>
     </div>
   </section>
 
@@ -803,7 +845,7 @@
     <form id="form" class="wz" autocomplete="off">
       <div class="wz-step form" data-step="1">
         <h3 class="fsec">Dados do cliente</h3>
-        <div class="f c4"><label for="f-cliente">Nome *</label><input id="f-cliente" name="cliente" required></div>
+        <div class="f c4"><label for="f-cliente">Nome *</label><input id="f-cliente" name="cliente" required list="f-clientes"><datalist id="f-clientes"></datalist></div>
         <div class="f c2"><label for="f-tel">Telefone / WhatsApp</label><input id="f-tel" name="telefone" inputmode="tel" placeholder="(12) 99999-9999"></div>
       </div>
 
@@ -860,6 +902,32 @@
     <div class="modal-foot" id="fim-foot" hidden>
       <button class="btn" id="fim-novo" type="button" style="margin-right:auto">+ Outro pedido</button>
       <button class="btn primary" data-close>Fechar</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal cliente -->
+<div class="overlay" id="ov-cli">
+  <div class="modal">
+    <h2 id="cl-title">Cliente</h2>
+    <form id="cl-form" class="form" autocomplete="off">
+      <div class="f c4"><label for="cl-nome">Nome *</label><input id="cl-nome" required></div>
+      <div class="f c2"><label for="cl-tel">Telefone / WhatsApp</label><input id="cl-tel" inputmode="tel" placeholder="(12) 99999-9999"></div>
+      <div class="f c6"><label for="cl-end">Endereço</label><input id="cl-end" placeholder="Rua, número, bairro"></div>
+      <div class="f c6"><label for="cl-obs">Observações</label><textarea id="cl-obs" rows="2" placeholder="Ex.: prefere retirar à tarde, alergia a amendoim"></textarea></div>
+    </form>
+    <p class="pd-ajuda">Ao salvar, o nome e o telefone mudam também em todos os pedidos deste cliente.</p>
+    <h3 class="fsec" id="cl-ped-tit">Pedidos</h3>
+    <div id="cl-pedidos"></div>
+    <details class="cl-juntar" id="cl-juntar">
+      <summary>Este cliente está cadastrado duas vezes?</summary>
+      <p class="pd-ajuda">Escolha o outro cadastro. Os pedidos dele passam para este, e o outro cadastro é apagado.</p>
+      <div class="cl-juntar-l"><select id="cl-outro" aria-label="Outro cadastro do mesmo cliente"></select><button type="button" class="btn small" id="cl-juntar-ok">Juntar com este</button></div>
+    </details>
+    <div class="modal-foot">
+      <a class="btn" id="cl-whats" target="_blank" rel="noopener" style="margin-right:auto">WhatsApp</a>
+      <button class="btn" data-close>Cancelar</button>
+      <button class="btn primary" id="cl-save">Salvar cliente</button>
     </div>
   </div>
 </div>
@@ -965,6 +1033,7 @@ function toast(msg, err){ const t = $('#toast'); t.textContent = msg; t.classNam
 
 /* ================= Estado ================= */
 let pedidos = [];
+let CLIENTES = [];
 let editingId = null;
 let selDay = today();
 let stripStart = today();
@@ -1069,12 +1138,12 @@ function fromWorkbook(wb){
 function toRow(p){
   return { id: p.id, cliente: p.cliente, telefone: p.telefone || '', data_pedido: p.dataPedido || null, data_entrega: p.dataEntrega || null,
     horario: p.horario || '', modalidade: p.modalidade || 'Retirada', endereco: p.endereco || '', sinal: Number(p.sinal) || 0,
-    status: p.status || 'Pendente', obs: p.obs || '', itens: p.itens };
+    status: p.status || 'Pendente', obs: p.obs || '', itens: p.itens, cliente_id: p.clienteId || null };
 }
 function fromRow(r){
   return normPedido({ id: r.id, cliente: r.cliente, telefone: r.telefone || '', dataPedido: r.data_pedido || '', dataEntrega: r.data_entrega || '',
     horario: r.horario || '', modalidade: r.modalidade || 'Retirada', endereco: r.endereco || '', sinal: Number(r.sinal) || 0,
-    status: r.status || 'Pendente', obs: r.obs || '', itens: r.itens || [] });
+    status: r.status || 'Pendente', obs: r.obs || '', itens: r.itens || [], clienteId: r.cliente_id || '' });
 }
 function setSync(state, text){
   $('#sync-dot').className = 'dot' + (state === 'on' ? ' on' : state === 'err' ? ' err' : '');
@@ -1084,11 +1153,13 @@ function syncOk(){ setSync('on', `${pedidos.length} pedido(s) · salvo online`);
 function showError(msg){ $('#erro-texto').textContent = '⚠️ ' + msg; $('#erro-banner').classList.remove('hidden'); setSync('err', 'Erro de conexão'); }
 async function loadAll(){
   setSync('', 'Carregando…');
-  const [{ data, error }, prods] = await Promise.all([sb.from('pedidos').select('*'), sb.from('produtos').select('*'), carregarFeito()]);
+  const [{ data, error }, prods, clis] = await Promise.all([sb.from('pedidos').select('*'), sb.from('produtos').select('*'), sb.from('clientes').select('*'), carregarFeito()]);
   if (error){ showError('Não consegui carregar os pedidos (' + error.message + ').'); return false; }
   if (prods.error) toast('Não consegui carregar a lista de produtos: ' + prods.error.message, true);
   else { CATALOGO = prods.data.map(p => ({ ...p, dados: p.dados || {} })); ordenarCatalogo(); }
   pedidos = data.map(fromRow);
+  if (clis.error) toast('Não consegui carregar os clientes: ' + clis.error.message, true);
+  else CLIENTES = clis.data;
   $('#erro-banner').classList.add('hidden');
   syncOk(); render();
   setTimeout(() => carregarJsPdf().catch(() => {}), 1500);   // PDF pronto para o botão "PDF" dos pedidos
@@ -1118,7 +1189,7 @@ async function replaceAll(novos){
 }
 
 /* ================= Render: Dashboard ================= */
-function render(){ atualizarListaProdutos(); renderDashboard(); renderTable(); if (typeof renderProducao === "function") renderProducao(); if (typeof renderProdutos === "function") renderProdutos(); if (typeof renderReceitas === "function") renderReceitas(); }
+function render(){ atualizarListaProdutos(); renderDashboard(); renderTable(); if (typeof renderProducao === "function") renderProducao(); if (typeof renderProdutos === "function") renderProdutos(); if (typeof renderReceitas === "function") renderReceitas(); if (typeof renderClientes === "function") renderClientes(); }
 
 function diasAte(d){ return Math.round((parseYmd(d) - parseYmd(today())) / 864e5); }
 function quandoTxt(d){ const n = diasAte(d); return n === 0 ? 'hoje' : n === 1 ? 'amanhã' : n > 1 ? `em ${n} dias` : `há ${-n} dias`; }
@@ -1664,6 +1735,8 @@ async function saveForm(){
   const data = Object.fromEntries(new FormData(form));
   data.cliente = data.cliente.trim();
   data.sinal = Number(data.sinal) || 0;
+  { const c = clientePorNome(data.cliente), antigo = editingId && pedidos.find(x => x.id === editingId);
+    data.clienteId = (c ? c.id : antigo ? antigo.clienteId : '') || ''; }   // o banco confere e corrige pelo telefone
   data.itens = itens;
   let p, era = '';
   if (editingId){ const i = pedidos.findIndex(x => x.id === editingId); era = pedidos[i].status; p = pedidos[i] = { ...pedidos[i], ...data }; }
@@ -2487,6 +2560,93 @@ function renderProdutos(){
     }).join('') + '</div>').join('');
 }
 
+/* ================= Clientes ================= */
+const chaveNome = n => semAcento(String(n || '').toLowerCase()).replace(/\s+/g, ' ').trim();
+const digitos = t => { let d = String(t || '').replace(/\D/g, ''); if (d.length >= 12 && d.startsWith('55')) d = d.slice(2); return d; };
+function clientePorNome(nome){ const k = chaveNome(nome); return k ? CLIENTES.find(c => chaveNome(c.nome) === k) : null; }
+function telBonito(t){ const d = digitos(t); return d.length >= 10 ? fmtTel(d) : (t || ''); }
+function pedidosDoCliente(c){ return pedidos.filter(p => p.clienteId === c.id).sort((a, b) => (b.dataEntrega || '').localeCompare(a.dataEntrega || '')); }
+function resumoCliente(c){
+  const ps = pedidosDoCliente(c), validos = ps.filter(p => p.status !== 'Cancelado');
+  return { ps, n: validos.length, gasto: validos.reduce((s, p) => s + total(p), 0), ultimo: ps.find(p => p.dataEntrega)?.dataEntrega || '' };
+}
+function renderClientes(){
+  // sugestões no campo Nome do pedido
+  $('#f-clientes').innerHTML = CLIENTES.map(c => `<option value="${esc(c.nome)}">${esc(telBonito(c.telefone))}</option>`).join('');
+  const q = chaveNome($('#cl-q').value), qd = digitos($('#cl-q').value);
+  let lista = CLIENTES.map(c => ({ c, ...resumoCliente(c) }))
+    .filter(({ c }) => !q || chaveNome([c.nome, c.endereco, c.obs].join(' ')).includes(q) || (qd.length >= 3 && digitos(c.telefone).includes(qd)));
+  const ord = $('#cl-sort').value;
+  const porNome = (a, b) => chaveNome(a.c.nome).localeCompare(chaveNome(b.c.nome));
+  lista.sort((a, b) => (ord === 'recente' ? b.ultimo.localeCompare(a.ultimo)
+                      : ord === 'pedidos' ? b.n - a.n
+                      : ord === 'gasto' ? b.gasto - a.gasto : 0) || porNome(a, b));
+  const comTel = CLIENTES.filter(c => digitos(c.telefone).length >= 10).length;
+  $('#cl-resumo').innerHTML = `<span><b>${CLIENTES.length}</b>${CLIENTES.length === 1 ? 'cliente' : 'clientes'}</span>`
+    + `<span><b>${comTel}</b>com telefone</span>`
+    + `<span><b>${CLIENTES.filter(c => resumoCliente(c).n > 1).length}</b>já voltaram (2+ pedidos)</span>`;
+  $('#cl-lista').innerHTML = !CLIENTES.length ? '<div class="empty">Nenhum cliente ainda. Eles entram sozinhos quando um pedido é salvo.</div>'
+    : !lista.length ? '<div class="empty">Nenhum cliente encontrado.</div>'
+    : '<div class="cl-grid">' + lista.map(({ c, n, gasto, ultimo }) => `<button type="button" class="cl-item" data-cl="${esc(c.id)}">
+        <span class="cl-top"><span class="cl-nome">${esc(c.nome)}</span><span class="cl-tot">${fmtMoney(gasto)}</span></span>
+        <span class="cl-sub">${c.telefone ? esc(telBonito(c.telefone)) : 'sem telefone'} · ${plural(n, 'pedido', 'pedidos')}${ultimo ? ' · último ' + fmtDate(ultimo) : ''}</span>
+        ${c.endereco ? `<span class="cl-sub">${esc(c.endereco)}</span>` : ''}
+      </button>`).join('') + '</div>';
+}
+let clEditId = null;
+function abrirCliente(id){
+  const c = CLIENTES.find(x => x.id === id); if (!c) return;
+  clEditId = id;
+  $('#cl-title').textContent = c.nome;
+  $('#cl-nome').value = c.nome; $('#cl-tel').value = c.telefone ? telBonito(c.telefone) : ''; $('#cl-end').value = c.endereco || ''; $('#cl-obs').value = c.obs || '';
+  const { ps, n, gasto } = resumoCliente(c);
+  $('#cl-ped-tit').textContent = ps.length ? `Pedidos (${n}${n !== ps.length ? ' + cancelados' : ''}) · ${fmtMoney(gasto)}` : 'Pedidos';
+  $('#cl-pedidos').innerHTML = !ps.length ? '<p class="pd-ajuda">Nenhum pedido ligado a este cliente.</p>'
+    : ps.map(p => `<button type="button" class="cl-ped" data-ped="${esc(p.id)}"><span class="d">${p.dataEntrega ? fmtDate(p.dataEntrega) : 'Sem data'}</span>
+        <span class="i">${p.itens.map(it => `${fmtQtd(it.quantidade)}× ${esc(it.produto)}`).join(', ')}</span>
+        <span class="v">${fmtMoney(total(p))}</span><span class="s">${esc(p.status)}</span></button>`).join('');
+  const outros = CLIENTES.filter(x => x.id !== id).sort((a, b) => (chaveNome(a.nome) === chaveNome(c.nome) ? -1 : 0) - (chaveNome(b.nome) === chaveNome(c.nome) ? -1 : 0) || chaveNome(a.nome).localeCompare(chaveNome(b.nome)));
+  $('#cl-outro').innerHTML = '<option value="">Escolha o outro cadastro…</option>' + outros.map(x => `<option value="${esc(x.id)}">${esc(x.nome)}${x.telefone ? ' · ' + esc(telBonito(x.telefone)) : ''} (${plural(resumoCliente(x).ps.length, 'pedido', 'pedidos')})</option>`).join('');
+  $('#cl-juntar').open = false;
+  const w = waLink(c.telefone); $('#cl-whats').hidden = !w; if (w) $('#cl-whats').href = w;
+  open('#ov-cli');
+}
+$('#cl-q').addEventListener('input', renderClientes);
+$('#cl-sort').addEventListener('input', renderClientes);
+$('#cl-lista').addEventListener('click', e => { const b = e.target.closest('[data-cl]'); if (b) abrirCliente(b.dataset.cl); });
+$('#cl-pedidos').addEventListener('click', e => { const b = e.target.closest('[data-ped]'); if (!b) return; close('#ov-cli'); openForm(b.dataset.ped); });
+$('#cl-save').onclick = async () => {
+  const c = CLIENTES.find(x => x.id === clEditId); if (!c) return;
+  const nome = $('#cl-nome').value.trim(), tel = $('#cl-tel').value.trim();
+  if (!nome){ $('#cl-nome').focus(); toast('Digite o nome do cliente', true); return; }
+  const d = digitos(tel);
+  if (d && d.length < 10){ $('#cl-tel').focus(); toast('Telefone incompleto: coloque o DDD', true); return; }
+  const outro = d && CLIENTES.find(x => x.id !== c.id && digitos(x.telefone) === d);
+  if (outro){ toast(`Esse telefone já é de ${outro.nome}. Use “cadastrado duas vezes?” para juntar.`, true); return; }
+  const novo = { nome, telefone: d ? fmtTel(d) : '', endereco: $('#cl-end').value.trim(), obs: $('#cl-obs').value.trim() };
+  setSync('', 'Salvando…');
+  const { error } = await sb.from('clientes').update(novo).eq('id', c.id);
+  if (error){ toast('Não consegui salvar o cliente: ' + error.message, true); setSync('err', 'Erro ao salvar'); return; }
+  Object.assign(c, novo);
+  pedidos.forEach(p => { if (p.clienteId === c.id){ p.cliente = novo.nome; p.telefone = novo.telefone; } });   // o banco faz o mesmo
+  close('#ov-cli'); render(); syncOk(); toast('Cliente atualizado');
+};
+$('#cl-juntar-ok').onclick = async () => {
+  const c = CLIENTES.find(x => x.id === clEditId), o = CLIENTES.find(x => x.id === $('#cl-outro').value);
+  if (!c || !o){ toast('Escolha o outro cadastro na lista', true); return; }
+  setSync('', 'Salvando…');
+  const { error } = await sb.rpc('juntar_clientes', { manter: c.id, remover: o.id });
+  if (error){ toast('Não consegui juntar: ' + error.message, true); setSync('err', 'Erro ao salvar'); return; }
+  close('#ov-cli'); toast(`${o.nome} foi juntado com ${c.nome}`);
+  await loadAll();
+};
+// ao escolher um cliente já cadastrado no pedido, completa telefone e endereço
+$('#f-cliente').addEventListener('change', () => {
+  const c = clientePorNome(form.cliente.value); if (!c) return;
+  if (!form.telefone.value.trim() && c.telefone) form.telefone.value = c.telefone;
+  if (!form.endereco.value.trim() && c.endereco) form.endereco.value = c.endereco;
+});
+
 let pdEditId = null;
 function grupoEdHtml(g = { nome: '', min: 0, max: 1, opcoes: [{}] }){
   return `<div class="pd-grupo">
@@ -2889,6 +3049,7 @@ async function enterApp(){
     realtime = sb.channel('pedidos-mudancas')
       .on('postgres_changes', { event: '*', schema: 'public', table: 'pedidos' }, () => { clearTimeout(enterApp._t); enterApp._t = setTimeout(loadAll, 500); })
       .on('postgres_changes', { event: '*', schema: 'public', table: 'produtos' }, () => { clearTimeout(enterApp._t); enterApp._t = setTimeout(loadAll, 500); })
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'clientes' }, () => { clearTimeout(enterApp._t); enterApp._t = setTimeout(loadAll, 500); })
       .on('postgres_changes', { event: '*', schema: 'public', table: 'producao_feita' }, () => { clearTimeout(enterApp._f); enterApp._f = setTimeout(async () => { await carregarFeito(); renderProducao(); }, 800); })
       .subscribe();
   }
