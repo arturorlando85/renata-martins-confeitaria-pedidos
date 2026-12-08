@@ -877,6 +877,7 @@
         <div class="f c4 so-entrega"><label for="f-comp">Complemento</label><input id="f-comp" name="complemento" placeholder="Apto, bloco, ponto de referência"></div>
         <div class="f c3 so-entrega"><label for="f-bairro">Bairro</label><input id="f-bairro" name="bairro"></div>
         <div class="f c3 so-entrega"><label for="f-cidade">Cidade</label><input id="f-cidade" name="cidade" placeholder="Caçapava/SP"></div>
+        <div class="f c2 so-entrega"><label for="f-frete">Frete combinado (R$)</label><input id="f-frete" name="frete" type="number" min="0" step="0.01" inputmode="decimal" placeholder="a combinar"><small class="cep-msg">Soma no total do pedido</small></div>
       </div>
 
       <div class="wz-step form" data-step="4" hidden>
@@ -1004,11 +1005,11 @@ const FECHADOS = ['Entregue', 'Cancelado'];
 const XL_COLS = [
   ['id','Pedido'], ['cliente','Cliente'], ['telefone','Telefone'], ['produto','Produto'],
   ['quantidade','Quantidade'], ['valorUnit','Valor Unitário'], ['detalhes','Detalhes'], ['valorItem','Valor do Item'],
-  ['total','Total do Pedido'], ['sinal','Valor Pago'], ['dataPedido','Data do Pedido'],
+  ['frete','Frete'], ['total','Total do Pedido'], ['sinal','Valor Pago'], ['dataPedido','Data do Pedido'],
   ['dataEntrega','Data de Entrega'], ['horario','Horário'], ['modalidade','Modalidade'],
   ['endereco','Endereço'], ['status','Status'], ['obs','Observações']
 ];
-const XL_DATE = ['dataPedido','dataEntrega'], XL_MONEY = ['valorUnit','valorItem','total','sinal'];
+const XL_DATE = ['dataPedido','dataEntrega'], XL_MONEY = ['valorUnit','valorItem','frete','total','sinal'];
 
 const WD = ['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'];
 const WD_LONG = ['domingo','segunda-feira','terça-feira','quarta-feira','quinta-feira','sexta-feira','sábado'];
@@ -1023,7 +1024,10 @@ function addDays(s, n){ const d = parseYmd(s); d.setDate(d.getDate()+n); return 
 function today(){ return ymd(new Date()); }
 function fmtDate(s){ if(!s) return 'Sem data'; const [y,m,d] = s.split('-'); return `${d}/${m}/${y}`; }
 function fmtMoney(v){ return (Number(v)||0).toLocaleString('pt-BR',{style:'currency',currency:'BRL'}); }
-function total(p){ return (p.itens||[]).reduce((s,it)=>s+(Number(it.valor)||0),0); }
+/* frete combinado: só em Entrega; null = a combinar (não soma) */
+function temFrete(p){ return !!p && p.modalidade === 'Entrega' && p.frete != null && p.frete !== ''; }
+function freteDe(p){ return temFrete(p) ? Number(p.frete) || 0 : 0; }
+function total(p){ return (p.itens||[]).reduce((s,it)=>s+(Number(it.valor)||0),0) + freteDe(p); }
 function falta(p){ return Math.max(0, total(p) - (Number(p.sinal)||0)); }
 function aberto(p){ return !FECHADOS.includes(p.status); }
 function prodIdx(p){ return Math.max(0, PRODUTOS.indexOf(p.itens?.[0]?.produto)) % 5; }
@@ -1039,6 +1043,7 @@ function normPedido(p){
     o.itens = [{ produto: p.produto || PRODUTOS[0], quantidade: Number(p.quantidade)||1, detalhes: p.detalhes || '', valor: Number(p.valor)||0 }];
   delete o.produto; delete o.quantidade; delete o.detalhes; delete o.valor;
   o.sinal = Number(o.sinal) || 0;
+  o.frete = o.frete == null || o.frete === '' ? null : Number(o.frete) || 0;
   return o;
 }
 
@@ -1098,7 +1103,7 @@ function toWorkbook(){
   const aoa = [XL_COLS.map(c => c[1])];
   [...pedidos].sort(byDelivery).forEach(p => p.itens.forEach((it, i) => {
     const row = { ...p, produto: it.produto, quantidade: Number(it.quantidade)||1, detalhes: detalheItem(it),
-      valorUnit: it.valor ? round2(unitOf(it)) : '', valorItem: Number(it.valor)||0, total: i === 0 ? total(p) : '', sinal: i === 0 ? (Number(p.sinal)||0) : '' };
+      valorUnit: it.valor ? round2(unitOf(it)) : '', valorItem: Number(it.valor)||0, frete: i === 0 && temFrete(p) ? freteDe(p) : '', total: i === 0 ? total(p) : '', sinal: i === 0 ? (Number(p.sinal)||0) : '' };
     aoa.push(XL_COLS.map(([k]) => XL_DATE.includes(k) ? (row[k] ? ymdToSerial(row[k]) : '') : (row[k] ?? '')));
   }));
   const ws = XLSX.utils.aoa_to_sheet(aoa);
@@ -1109,7 +1114,7 @@ function toWorkbook(){
       if (XL_MONEY.includes(k)) cell.z = '"R$" #,##0.00';
     });
   }
-  ws['!cols'] = [10,22,16,22,11,13,50,13,15,12,13,14,9,11,28,12,50].map(w => ({wch:w}));
+  ws['!cols'] = [10,22,16,22,11,13,50,13,10,15,12,13,14,9,11,28,12,50].map(w => ({wch:w}));
   ws['!autofilter'] = { ref: XLSX.utils.encode_range({s:{r:0,c:0}, e:{r:aoa.length-1, c:XL_COLS.length-1}}) };
   const wb = XLSX.utils.book_new();
   XLSX.utils.book_append_sheet(wb, ws, 'Pedidos');
@@ -1124,7 +1129,7 @@ function fromWorkbook(wb){
   const ix = {
     id: find('Pedido','ID'), cliente: find('Cliente'), telefone: find('Telefone'), produto: find('Produto'),
     quantidade: find('Quantidade'), detalhes: find('Detalhes'), valorItem: find('Valor do Item','Valor Total','Valor'),
-    sinal: find('Valor Pago','Sinal Pago','Sinal'), dataPedido: find('Data do Pedido'), dataEntrega: find('Data de Entrega'),
+    sinal: find('Valor Pago','Sinal Pago','Sinal'), frete: find('Frete'), dataPedido: find('Data do Pedido'), dataEntrega: find('Data de Entrega'),
     horario: find('Horário'), modalidade: find('Modalidade'), endereco: find('Endereço'), status: find('Status'), obs: find('Observações','Obs')
   };
   const byId = new Map(), out = [];
@@ -1140,6 +1145,7 @@ function fromWorkbook(wb){
       byId.set(id, p); out.push(p);
     }
     p.sinal = Math.max(p.sinal, parseMoneyCell(g('sinal')));
+    if (g('frete') !== '' && p.modalidade === 'Entrega') p.frete = parseMoneyCell(g('frete'));
     if (g('produto') !== '' || g('detalhes') !== '' || g('valorItem') !== '')
     {
       const it = { produto: matchProduto(g('produto')), quantidade: Number(g('quantidade')) || 1, detalhes: String(g('detalhes')).trim(), valor: parseMoneyCell(g('valorItem')) };
@@ -1154,12 +1160,13 @@ function toRow(p){
   return { id: p.id, cliente: p.cliente, telefone: p.telefone || '', data_pedido: p.dataPedido || null, data_entrega: p.dataEntrega || null,
     horario: p.horario || '', modalidade: p.modalidade || 'Retirada', endereco: p.endereco || '', sinal: Number(p.sinal) || 0,
     status: p.status || 'Pendente', obs: p.obs || '', itens: p.itens, cliente_id: p.clienteId || null,
+    frete: p.modalidade === 'Entrega' && p.frete != null && p.frete !== '' ? Number(p.frete) || 0 : null,
     ...Object.fromEntries(END_PARTES.map(k => [k, String(p[k] || '').trim()])) };
 }
 function fromRow(r){
   return normPedido({ id: r.id, cliente: r.cliente, telefone: r.telefone || '', dataPedido: r.data_pedido || '', dataEntrega: r.data_entrega || '',
     horario: r.horario || '', modalidade: r.modalidade || 'Retirada', endereco: r.endereco || '', sinal: Number(r.sinal) || 0,
-    status: r.status || 'Pendente', obs: r.obs || '', itens: r.itens || [], clienteId: r.cliente_id || '',
+    status: r.status || 'Pendente', obs: r.obs || '', itens: r.itens || [], clienteId: r.cliente_id || '', frete: r.frete ?? null,
     ...Object.fromEntries(END_PARTES.map(k => [k, r[k] || ''])) });
 }
 function setSync(state, text){
@@ -1424,7 +1431,9 @@ function orderHtml(p, comData){
         <td class="num q">${fmtQtd(it.quantidade)}</td>
         <td class="num u">${it.valor ? fmtMoney(unitOf(it)) : '—'}</td>
         <td class="num s">${it.valor ? fmtMoney(it.valor) : '—'}</td>
-      </tr>`).join('')}</tbody>
+      </tr>`).join('')}${p.modalidade === 'Entrega' ? `<tr class="frete">
+        <td class="prod">Frete</td><td class="det">${temFrete(p) ? '' : 'a combinar'}</td><td class="num q"></td><td class="num u"></td>
+        <td class="num s">${temFrete(p) ? (freteDe(p) ? fmtMoney(freteDe(p)) : 'grátis') : '—'}</td></tr>` : ''}</tbody>
     </table>
     ${p.obs ? `<div class="order-obs">Obs.: ${esc(p.obs)}</div>` : ''}
   </article>`;
@@ -1651,12 +1660,16 @@ $('#items').addEventListener('change', e => {
     atualizaOpcoes(r); aplicarPreco(r); updCalc();
   }
 });
+function freteForm(){ return form.modalidade.value === 'Entrega' && form.frete.value !== '' ? Number(form.frete.value) || 0 : 0; }
+function totalForm(){ return round2(readItems().reduce((s,it)=>s+it.valor,0) + freteForm()); }
 function updCalc(){
-  const tot = readItems().reduce((s,it)=>s+it.valor,0);
-  $('#calc-total').textContent = fmtMoney(tot);
+  const tot = totalForm(), fr = freteForm();
+  $('#calc-total').textContent = fmtMoney(tot) + (fr ? ` (com ${fmtMoney(fr)} de frete)` : '');
   $('#calc-falta').textContent = fmtMoney(Math.max(0, tot - (+form.sinal.value||0)));
   const metade = round2(tot / 2);
-  $('#pg-cond').innerHTML = `<div class="pg-t">Condições de pagamento (vão no PDF do cliente)</div>
+  const freteTxt = form.modalidade.value !== 'Entrega' ? '' : fr ? `<div class="pg-l"><span>Frete incluído no total</span><b>${fmtMoney(fr)}</b></div>`
+    : form.frete.value === '' ? `<div class="pg-l"><span>Frete</span><b>a combinar</b></div>` : `<div class="pg-l"><span>Frete</span><b>grátis</b></div>`;
+  $('#pg-cond').innerHTML = `<div class="pg-t">Condições de pagamento (vão no PDF do cliente)</div>${freteTxt}
     <div class="pg-l"><span>50% via PIX para confirmação do pedido</span><b>${fmtMoney(metade)}</b></div>
     <div class="pg-l"><span>50% pago na ${form.modalidade.value === 'Entrega' ? 'entrega' : 'retirada'}</span><b>${fmtMoney(round2(tot - metade))}</b></div>
     <div class="pg-l"><span>Chave PIX</span><b>${PAGAMENTO.pix}</b></div>
@@ -1671,7 +1684,8 @@ $('#btn-link-cliente').onclick = async () => {
   catch (e) { window.prompt('Copie o link para os clientes:', url); }
 };
 form.sinal.oninput = updCalc;
-$('#pg-cond').addEventListener('click', e => { if (e.target.id === 'pg-sinal'){ form.sinal.value = round2(readItems().reduce((s, it) => s + it.valor, 0) / 2).toFixed(2); updCalc(); } });
+form.frete.oninput = updCalc;
+$('#pg-cond').addEventListener('click', e => { if (e.target.id === 'pg-sinal'){ form.sinal.value = round2(totalForm() / 2).toFixed(2); updCalc(); } });
 $('#items').addEventListener('input', e => {
   const r = e.target.closest('.item-row');
   // quantidade ou valor unitário mudou → recalcula o subtotal do item
@@ -1734,7 +1748,7 @@ function openForm(id){
   $('#form-title').textContent = id ? 'Editar pedido' : 'Novo pedido';
   $('#form-del').style.display = id ? '' : 'none';
   $('#form-pdf').hidden = !id;
-  ['cliente','telefone','dataPedido','dataEntrega','horario','modalidade','sinal','status','obs', ...END_PARTES].forEach(k => form[k].value = p[k] ?? '');
+  ['cliente','telefone','dataPedido','dataEntrega','horario','modalidade','sinal','frete','status','obs', ...END_PARTES].forEach(k => form[k].value = p[k] ?? '');
   if (!temEndereco(p) && p.endereco) form.rua.value = p.endereco;   // endereço antigo, num texto só
   if (id && !p.sinal) form.sinal.value = '';
   $('#f-cep-msg').textContent = '';
@@ -1755,6 +1769,7 @@ async function saveForm(){
   const data = Object.fromEntries(new FormData(form));
   data.cliente = data.cliente.trim();
   data.sinal = Number(data.sinal) || 0;
+  data.frete = data.modalidade === 'Entrega' && String(data.frete ?? '').trim() !== '' ? round2(Math.max(0, Number(data.frete) || 0)) : null;
   END_PARTES.forEach(k => data[k] = String(data[k] || '').trim());
   data.endereco = montarEndereco(data);
   { const c = clientePorNome(data.cliente), antigo = editingId && pedidos.find(x => x.id === editingId);
@@ -2883,6 +2898,15 @@ async function gerarPdf(p){
     doc.setDrawColor(...LINE); doc.setLineWidth(0.3); doc.line(M, y - 2.5, R, y - 2.5);
     y += 3;
   });
+  if (p.modalidade === 'Entrega'){
+    cabe(10);
+    fonte(10.5, 'bold'); cor(INK); doc.text('Frete', M + 3, y);
+    if (!temFrete(p)){ fonte(9); cor(MUTED); doc.text('valor a combinar', M + 3, y + 4.4); }
+    fonte(10.5, 'bold'); cor(INK); doc.text(temFrete(p) ? (freteDe(p) ? fmtMoney(freteDe(p)) : 'Grátis') : '—', cS - 3, y, { align: 'right' });
+    y += temFrete(p) ? 9 : 13.4;
+    doc.setDrawColor(...LINE); doc.setLineWidth(0.3); doc.line(M, y - 2.5, R, y - 2.5);
+    y += 3;
+  }
 
   // totais
   const tot = total(p), pago = Number(p.sinal) || 0, falta = Math.max(0, tot - pago);

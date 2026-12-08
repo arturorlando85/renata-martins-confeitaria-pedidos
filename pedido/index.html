@@ -318,6 +318,11 @@
       </div>
       <div class="campo" id="c-bairro"><label for="f-bairro">Bairro</label><input id="f-bairro" data-end="bairro"></div>
       <div class="campo" id="c-cidade"><label for="f-cidade">Cidade</label><input id="f-cidade" data-end="cidade" autocomplete="address-level2" placeholder="Caçapava/SP"></div>
+      <div class="campo" id="c-frete">
+        <label for="f-frete">Frete combinado (R$) <small>(se já combinou com a gente)</small></label>
+        <input id="f-frete" type="number" min="0" max="5000" step="0.01" inputmode="decimal" placeholder="a combinar" style="max-width:190px">
+        <p class="ajuda">Deixe em branco se ainda não combinou: o valor é acertado pelo WhatsApp.</p>
+      </div>
     </fieldset>
   </section>
 
@@ -494,7 +499,7 @@ function bloqueio(p, g, o, op){
 
 /* ===== Estado (fica salvo no aparelho) ===== */
 const GUARDA = 'rm-encomenda-v1';
-let st = { sacola: [], modalidade: 'Retirada', dataEntrega: '', horario: '', endereco: '', cliente: '', telefone: '', obs: '' };
+let st = { sacola: [], modalidade: 'Retirada', dataEntrega: '', horario: '', endereco: '', frete: '', cliente: '', telefone: '', obs: '' };
 try { Object.assign(st, JSON.parse(localStorage.getItem(GUARDA) || '{}')); } catch (e) {}
 if (!st.end || typeof st.end !== 'object') st.end = st.endereco ? { rua: st.endereco } : {};   // versão antiga guardava um texto só
 const salvar = () => { try { localStorage.setItem(GUARDA, JSON.stringify(st)); } catch (e) {} };
@@ -667,6 +672,16 @@ $('#folha-pe').addEventListener('click', e => {
 /* ===== Sacola ===== */
 const totalSacola = () => round2(st.sacola.reduce((a, it) => a + (Number(it.valor) || 0), 0));
 const temConsulta = () => st.sacola.some(it => !(Number(it.valor) > 0));
+/* frete combinado: só em Entrega; vazio = a combinar (não soma) */
+const temFrete = () => st.modalidade === 'Entrega' && String(st.frete ?? '').trim() !== '' && Number(st.frete) >= 0;
+const valorFrete = () => temFrete() ? round2(Number(st.frete) || 0) : 0;
+const totalGeral = () => round2(totalSacola() + valorFrete());
+/* pedido já enviado (tela final e PDF) */
+const totalPedido = p => round2(p.itens.reduce((a, it) => a + (Number(it.valor) || 0), 0) + (p.modalidade === 'Entrega' && p.frete != null ? Number(p.frete) || 0 : 0));
+function freteLinha(){
+  if (st.modalidade !== 'Entrega') return '';
+  return `<div class="l"><span>Frete</span><span>${temFrete() ? (valorFrete() ? fmtMoney(valorFrete()) : 'grátis') : 'a combinar'}</span></div>`;
+}
 function itensHtml(editavel){
   if (!st.sacola.length) return `<div class="vazio"><b>Sua sacola está vazia</b>Toque num doce do cardápio para começar.</div>`;
   return st.sacola.map(it => {
@@ -678,9 +693,9 @@ function itensHtml(editavel){
       ${editavel ? `<button type="button" class="tirar" data-tirar="${it.id}">Remover</button>` : ''}</div></div>`;
   }).join('');
 }
-function totaisHtml(){
-  const t = totalSacola(), m = round2(t / 2);
-  return `<div class="totais"><div class="l big"><span>Total</span><span>${fmtMoney(t)}</span></div>
+function totaisHtml(comFrete){
+  const t = comFrete ? totalGeral() : totalSacola();
+  return `<div class="totais">${comFrete ? freteLinha() : ''}<div class="l big"><span>Total</span><span>${fmtMoney(t)}</span></div>
     ${temConsulta() ? `<div class="l"><span style="color:var(--muted);font-size:12.5px">+ itens com valor a confirmar pelo WhatsApp</span></div>` : ''}</div>`;
 }
 function abrirSacola(){
@@ -710,6 +725,7 @@ function renderQuando(){
   document.querySelectorAll('#horas button').forEach(b => b.setAttribute('aria-pressed', b.dataset.h === st.horario));
   $('#c-end').hidden = st.modalidade !== 'Entrega';
   document.querySelectorAll('[data-end]').forEach(el => el.value = st.end[el.dataset.end] || '');
+  $('#f-frete').value = st.frete ?? '';
   const f = $('#f-data'); f.min = minData(); f.max = addDays(today(), 365);
   if (st.dataEntrega && st.dataEntrega < f.min) st.dataEntrega = '';
   f.value = st.dataEntrega; dataInfo();
@@ -728,6 +744,7 @@ document.querySelectorAll('[data-end]').forEach(el => el.oninput = () => {
   st.end[el.dataset.end] = el.value; st.endereco = montarEndereco(st.end);
   el.closest('.campo').classList.remove('ruim'); salvar(); atualizar();
 });
+$('#f-frete').oninput = () => { st.frete = $('#f-frete').value; $('#c-frete').classList.remove('ruim'); salvar(); atualizar(); };
 ligarCep(Object.fromEntries([...document.querySelectorAll('[data-end]')].map(el => [el.dataset.end, el])), $('#cep-msg'));
 
 /* ===== Passo 3: você ===== */
@@ -749,13 +766,13 @@ function pagHtml(t, mod, comChave = true, txid = ''){
 function renderResumo(){
   const quando = st.dataEntrega ? dataLonga(st.dataEntrega).replace(/^./, c => c.toUpperCase()) : '';
   $('#resumo').innerHTML = `
-    <div class="bloco"><h3>Doces <button type="button" data-ir="1">Alterar</button></h3>${itensHtml(true)}${totaisHtml()}</div>
+    <div class="bloco"><h3>Doces <button type="button" data-ir="1">Alterar</button></h3>${itensHtml(true)}${totaisHtml(true)}</div>
     <div class="bloco"><h3>${st.modalidade} <button type="button" data-ir="2">Alterar</button></h3>
       <p><b>${esc(quando)}</b>${st.horario ? ` · ${esc(st.horario)}` : ''}</p>
-      ${st.modalidade === 'Entrega' ? `<p>${esc(st.endereco)}</p><p style="color:var(--muted);font-size:12.5px">Taxa de entrega combinada pelo WhatsApp.</p>` : `<p style="color:var(--muted);font-size:13px">Retirada na confeitaria.</p>`}</div>
+      ${st.modalidade === 'Entrega' ? `<p>${esc(st.endereco)}</p><p style="color:var(--muted);font-size:12.5px">${temFrete() ? `Frete combinado: ${valorFrete() ? fmtMoney(valorFrete()) : 'grátis'}.` : 'Frete a combinar pelo WhatsApp.'}</p>` : `<p style="color:var(--muted);font-size:13px">Retirada na confeitaria.</p>`}</div>
     <div class="bloco"><h3>Seus dados <button type="button" data-ir="3">Alterar</button></h3>
       <p><b>${esc(st.cliente)}</b> · ${esc(fmtTel(st.telefone))}</p>${st.obs ? `<p style="color:var(--muted);font-size:13px">${esc(st.obs)}</p>` : ''}</div>
-    <div class="pag">${pagHtml(totalSacola(), st.modalidade, false)}<p style="font-size:12.5px;color:var(--muted);margin:8px 0 0">A chave PIX aparece depois de enviar.</p></div>`;
+    <div class="pag">${pagHtml(totalGeral(), st.modalidade, false)}<p style="font-size:12.5px;color:var(--muted);margin:8px 0 0">A chave PIX aparece depois de enviar.</p></div>`;
 }
 $('#resumo').addEventListener('click', e => {
   const ir = e.target.closest('[data-ir]'); if (ir) return irPara(+ir.dataset.ir);
@@ -777,6 +794,8 @@ function erroPasso(n){
       const falta = [['rua', 'Escreva a rua da entrega'], ['numero', 'Escreva o número da casa (ou s/n)'], ['bairro', 'Escreva o bairro da entrega'], ['cidade', 'Escreva a cidade da entrega']]
         .find(([k]) => !String(st.end[k] || '').trim());
       if (falta) return { p: 2, msg: falta[1], campo: '#c-' + falta[0] };
+      const fr = String(st.frete ?? '').trim();
+      if (fr !== '' && !(Number(fr) >= 0 && Number(fr) <= 5000)) return { p: 2, msg: 'Confira o valor do frete (ou deixe em branco)', campo: '#c-frete' };
     }
   }
   if (n >= 3){
@@ -833,6 +852,7 @@ async function enviar(){
     cliente: st.cliente.trim(), telefone: fmtTel(st.telefone), modalidade: st.modalidade,
     endereco: st.modalidade === 'Entrega' ? montarEndereco(st.end) : '', dataEntrega: st.dataEntrega,
     ...Object.fromEntries(END_PARTES.map(k => [k, st.modalidade === 'Entrega' ? String(st.end[k] || '').trim() : ''])),
+    frete: temFrete() ? valorFrete() : null,
     horario: st.horario, obs: st.obs.trim(),
     itens: st.sacola.map(it => ({ produto: it.produto, quantidade: it.quantidade, detalhes: '', valor: Number(it.valor) || 0, opcoes: it.opcoes || {} }))
   };
@@ -841,7 +861,7 @@ async function enviar(){
     const { data, error } = await sb.rpc('enviar_pedido_cliente', { p: ped });
     if (error) throw new Error(/fetch|network/i.test(error.message || '') ? 'Sem conexão. Confira a internet e tente de novo.' : error.message || 'Não foi possível enviar.');
     enviado = { ...ped, id: data, dataPedido: today() };
-    st.sacola = []; st.obs = ''; salvar();
+    st.sacola = []; st.obs = ''; st.frete = ''; salvar();
     mostrarFim();
   } catch (e){
     toast(e.message || 'Não foi possível enviar. Tente de novo.', true);
@@ -849,7 +869,7 @@ async function enviar(){
   }
 }
 function mostrarFim(){
-  const t = enviado.itens.reduce((a, it) => a + it.valor, 0), m = round2(t / 2), nome = enviado.cliente.split(' ')[0];
+  const t = totalPedido(enviado), m = round2(t / 2), nome = enviado.cliente.split(' ')[0];
   $('#fim-cod').textContent = `Pedido ${enviado.id}`;
   $('#fim-txt').innerHTML = `Obrigada, ${esc(nome)}! Para confirmar, faça o PIX de <b>${fmtMoney(m)}</b> e mande o comprovante pelo WhatsApp.`
     + (enviado.itens.some(it => !it.valor) ? ' Os itens com valor a consultar serão combinados por lá.' : '');
@@ -955,8 +975,18 @@ async function gerarPdf(p){
     doc.setDrawColor(...LINE); doc.setLineWidth(0.3); doc.line(M, y - 2.5, R, y - 2.5);
     y += 3;
   });
+  if (p.modalidade === 'Entrega'){
+    const temF = p.frete != null, vf = Number(p.frete) || 0;
+    cabe(10);
+    fonte(10.5, 'bold'); cor(INK); doc.text('Frete', M + 3, y);
+    if (!temF){ fonte(9); cor(MUTED); doc.text('valor a combinar pelo WhatsApp', M + 3, y + 4.4); }
+    fonte(10.5, 'bold'); cor(INK); doc.text(temF ? (vf ? fmtMoney(vf) : 'Grátis') : '—', cS - 3, y, { align: 'right' });
+    y += temF ? 9 : 13.4;
+    doc.setDrawColor(...LINE); doc.setLineWidth(0.3); doc.line(M, y - 2.5, R, y - 2.5);
+    y += 3;
+  }
 
-  const tot = p.itens.reduce((a, it) => a + (Number(it.valor) || 0), 0);
+  const tot = totalPedido(p);
   cabe(20);
   fonte(10); cor(MUTED); doc.text('Total do pedido', cU, y + 1, { align: 'right' });
   fonte(14, 'bold'); cor(CHOC); doc.text(fmtMoney(tot), cS - 3, y + 1.5, { align: 'right' });
